@@ -1,0 +1,114 @@
+[
+  {
+    "key": "hrsa-projections",
+    "name": "HRSA workforce projections 2023-2038",
+    "publisher": "HRSA National Center for Health Workforce Analysis",
+    "url": "https://data.hrsa.gov/DataDownload/StaticDocuments/Workforce_Projections_FullData.xlsx",
+    "licence": "Public domain (US federal government work)",
+    "asOf": "2025-12-18",
+    "file": "workforce_projection.csv",
+    "rowCount": 13312
+  },
+  {
+    "key": "bls-oews",
+    "name": "Occupational wages by state, May 2025",
+    "publisher": "US Bureau of Labor Statistics (OEWS)",
+    "url": "https://www.bls.gov/oes/tables.htm",
+    "licence": "Public domain (US federal government work)",
+    "asOf": "2025-05",
+    "file": "occupation_wage.csv",
+    "rowCount": 1172
+  },
+  {
+    "key": "bea-rpp",
+    "name": "Regional price parities by state",
+    "publisher": "US Bureau of Economic Analysis",
+    "url": "https://www.bea.gov/data/prices-inflation/regional-price-parities-state-and-metro-area",
+    "licence": "Public domain (US federal government work)",
+    "asOf": "2024",
+    "file": "price_parity.csv",
+    "rowCount": 884
+  },
+  {
+    "key": "cms-cost-report",
+    "name": "Hospital contract labor, state totals",
+    "publisher": "CMS Hospital Provider Cost Report",
+    "url": "https://data.cms.gov/provider-compliance/cost-report/hospital-provider-cost-report",
+    "licence": "Public domain (US federal government work)",
+    "asOf": "fiscal years beginning Oct 2023 – Sep 2024 (CMS 2024 file)",
+    "file": "hospital_contract_labor_state.csv",
+    "rowCount": 51,
+    "extraFiles": {
+      "hospitals": {
+        "file": "hospital_contract_labor.csv",
+        "rowCount": 5960
+      }
+    }
+  },
+  {
+    "key": "cms-pbj",
+    "name": "Nursing-home agency staffing, state totals",
+    "publisher": "CMS Payroll-Based Journal (PBJ) daily nurse staffing",
+    "url": "https://data.cms.gov/quality-of-care/payroll-based-journal-daily-nurse-staffing",
+    "licence": "Public domain (US federal government work)",
+    "asOf": "2026Q2",
+    "file": "nursing_home_staffing_state.csv",
+    "rowCount": 204,
+    "extraFiles": {
+      "homes": {
+        "file": "nursing_home_staffing.csv.gz",
+        "rowCount": 57780
+      }
+    }
+  },
+  {
+    "key": "indeed-postings",
+    "name": "Indeed job postings index by sector (US)",
+    "publisher": "Indeed Hiring Lab",
+    "url": "https://github.com/hiring-lab/job_postings_tracker",
+    "licence": "CC BY 4.0, credit Indeed Hiring Lab",
+    "asOf": "2026-11-06",
+    "file": "postings_index.csv",
+    "rowCount": 2471
+  },
+  {
+    "key": "hrsa-hpsa",
+    "name": "Health professional shortage areas by county (primary care, dental, mental health)",
+    "publisher": "HRSA Data Warehouse (HPSA Find)",
+    "url": "https://data.hrsa.gov/data/download",
+    "licence": "Public domain (US federal government work)",
+    "asOf": "2026-10-03",
+    "file": "shortage_area_county.csv",
+    "rowCount": 8459
+  },
+  {
+    "key": "census-county",
+    "name": "County profile: population, rent and income",
+    "publisher": "US Census Bureau (ACS 5-year 2020-2024, Population Estimates 2025)",
+    "url": "https://www.census.gov/data/developers/data-sets/acs-5year.html",
+    "licence": "Public domain (US federal government work)",
+    "asOf": "2020-2024",
+    "file": "county_profile.csv",
+    "rowCount": 3144
+  },
+  {
+    "key": "geonames-zip",
+    "name": "Real ZIP codes with place, population and county",
+    "publisher": "GeoNames postal codes, with the HUD USER ZIP-county crosswalk",
+    "url": "https://download.geonames.org/export/zip/US.zip",
+    "licence": "CC BY 4.0 (GeoNames, credit geonames.org); county from HUD-USPS ZIP Code Crosswalk (HUD USER)",
+    "asOf": "2026-10",
+    "file": "zip_place.csv.gz",
+    "rowCount": 40908
+  },
+  {
+    "key": "census-boundaries",
+    "name": "County boundaries, 1:5,000,000 cartographic file 2024",
+    "publisher": "US Census Bureau (TIGER/Line cartographic boundaries)",
+    "url": "https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_us_county_5m.zip",
+    "licence": "Public domain (US federal government work)",
+    "asOf": "2024",
+    "file": "counties/{STATE}.json",
+    "rowCount": 3144
+  }
+]

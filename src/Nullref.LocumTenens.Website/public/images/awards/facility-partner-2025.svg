@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img">
+<circle cx="80" cy="80" r="74" fill="#fff" stroke="#0f766e" stroke-width="8"/>
+<path d="M80 30l8 17 19 2-14 13 4 19-17-10-17 10 4-19-14-13 19-2z" fill="#0f766e"/>
+<g font-family="Inter, Segoe UI, Arial, sans-serif" text-anchor="middle" fill="#1f2937" font-weight="700">
+<text x="80" y="105" font-size="15">Facility Partner</text><text x="80" y="124" font-size="12" font-weight="500">2025 (fictional)</text></g>
+</svg>

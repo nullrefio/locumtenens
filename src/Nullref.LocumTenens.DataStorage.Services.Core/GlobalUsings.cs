@@ -1,0 +1,15 @@
+global using Microsoft.EntityFrameworkCore;
+global using Nullref.Analyzers.CommandQueryGenerator;
+global using Nullref.Common.Caching;
+global using Nullref.Common.DependencyInjection;
+global using Nullref.Common.EFFunctional;
+global using Nullref.Common.Logging;
+global using Nullref.Common.ModelBases;
+global using Nullref.Common.ModelBases.Attributes;
+global using Nullref.Common.ModelBases.Models;
+global using Nullref.Common.TextToQuery;
+global using Nullref.LocumTenens.Domain.Types;
+global using Nullref.LocumTenens.DataStorage;
+global using Nullref.LocumTenens.DataStorage.Services.Core.Resolvers;
+global using Nullref.LocumTenens.Infrastructure;
+global using DbEntity = Nullref.LocumTenens.DataStorage.Entity;

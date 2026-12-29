@@ -1,0 +1,170 @@
+<!-- MAINT: Sources are listed in build.py PAGES. This page owns the hiring side of the product: the application pipeline, the posting lifecycle, templates, interviews, offers, seats and invitations, hiring analytics, messaging, notifications and saved-search alerts. Read from Services.Core Features/{JobApplication,Job,JobTemplate,Interview,Offer,FacilityUser,Analytics,Message,Notification,SavedSearch} and Domain.Types/*Constants.cs at a2605038. The enum values quoted here are the stored integers; re-check with cat Domain.Types/{JobApplicationStatus,JobStatus,InterviewStatus,OfferStatus,NotificationCategory}Constants.cs. Screenshots are the platform-tour captures and may pre-date small UI changes. -->
+<span class="eyebrow">Section 08 · Hiring Workflow &amp; Messaging</span>
+<h1>Hiring Workflow &amp; Messaging</h1>
+<p class="lede">How an application moves from "New" to "Hired", how a posting is published, paused and filled, how interviews and offers hang off the pipeline without adding stages to it, and how the two sides talk to each other.</p>
+
+<p>The hiring workflow was ported from the therapy board codebase and adapted to this schema rather than copied. Its shape is dictated by one hard requirement — <b>five pipeline stages, and only five</b> — and by a principle that recurs throughout: <b>keep what did not happen</b>. A withdrawn application, a declined offer, a cancelled interview and a rescinded offer are all kept, because "we offered three times in March and they declined all three" is exactly what a facility wants to know when the same person applies again.</p>
+
+<h2 id="pipeline">The application pipeline</h2>
+<pre><code><span class="k">public enum</span> <span class="t">JobApplicationStatusConstants</span> { New, Reviewed, Interviewing, Offer, Hired }</code></pre>
+<p>The platform being replaced has far more stages, and the result is a board nobody keeps current. Five is a requirement, and the test projects assert the enum's shape: a sixth stage is a change of requirement, not a refactor. <b>Rejection and withdrawal are not stages.</b> They are exits, stored as the orthogonal flags <code>IsArchived</code> and <code>IsWithdrawn</code>, so the stage an application actually reached survives being set aside.</p>
+
+<figure><img src="assets/diagrams/application-pipeline.svg" alt="Five stage boxes left to right: New, Reviewed, Interviewing, Offer, Hired, with the transitions that move between them. Below the first two stages are the exit flags IsWithdrawn and IsArchived. Interview rounds hang off Interviewing and offers hang off Offer; accepting an offer leads to a box that moves the application to Hired, rescinds the application's other offers and fills the job when open positions run out."><figcaption><b>Figure 8.1 — The application pipeline.</b> Interviews and offers hang off an application; they never add a stage to it. The green path is the one side effect with reach beyond the application: accepting an offer can close out the posting.</figcaption></figure>
+
+<h3 id="pipeline-rules">The rules</h3>
+<div class="table-wrap"><table class="tight">
+<thead><tr><th>Rule</th><th>Implementation</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Applying creates a <code>New</code> application and opens a message thread</td><td><code>ClinicianService.ApplyJob</code>; the thread goes to the facility's earliest active seat</td><td>A facility that can see an applicant but not reply is the most common complaint about job boards.</td></tr>
+<tr><td>Opening an application promotes <code>New</code> to <code>Reviewed</code>, once</td><td><code>GetApplication</code> stamps <code>ViewedTimestamp</code> the first time and promotes only a <code>New</code> row</td><td>Reading is reviewing; making someone also drag the card guarantees the board drifts. Re-opening a later-stage row never rewinds it.</td></tr>
+<tr><td>The board can move a card to any stage</td><td><code>PUT application/{id}</code> (<code>UpdateApplicationStatus</code>) sets the status and <code>StatusChangedTimestamp</code></td><td>The five stages are the facility's own view of its process; no transition table second-guesses it.</td></tr>
+<tr><td>Proposing an interview or extending an offer moves the card forward only</td><td><code>StagesBehindInterviewing</code> / <code>StagesBehindOffer</code></td><td>Scheduling a second round for someone already at Offer must not walk them back.</td></tr>
+<tr><td>A withdrawn application is frozen</td><td>Status moves, new interviews and new offers answer 403</td><td>Withdrawal is the clinician's statement about their own availability.</td></tr>
+<tr><td>A null <code>FacilityNote</code> keeps the note; an empty one clears it</td><td><code>UpdateJobApplicationStatusModel.FacilityNote</code></td><td>Every card drag sends a status update; an empty string would silently erase the recruiter's note.</td></tr>
+<tr><td>Archiving preserves the stage</td><td><code>PUT application/{id}/archive</code> toggles <code>IsArchived</code> and <code>ArchivedTimestamp</code></td><td>"Archived at Interviewing" is the useful fact next year.</td></tr>
+<tr><td>Withdrawing keeps the row</td><td><code>POST clinician/jobs/{id}/withdraw</code> sets <code>IsWithdrawn</code>; re-applying is a 409 (unique <code>ClinicianId + JobId</code>)</td><td>A facility that already interviewed someone keeps the record.</td></tr>
+</tbody></table></div>
+<div class="note"><span class="note-title">Withdrawal does not reach live interviews or offers</span><code>OfferService.Create</code> and <code>InterviewService.Propose</code> refuse a withdrawn application, but <code>Extend</code> and the clinician's <code>Accept</code> do not re-check it. A clinician who withdraws while an offer is live can still accept it, which moves the "frozen" application to Hired. It is recorded on the <a href="backlog.html#gaps">backlog</a>.</div>
+
+<div class="shots">
+<figure class="shot"><img src="../shots/emp-applications-board.png" alt="The facility Applicants page in board view: five columns headed New, Reviewed, Interviewing, Offer and Hired, each with a count and a stack of applicant cards showing name, credential, years of experience and the posting." loading="lazy"><figcaption><b>Figure 8.2 — The pipeline board.</b> One column per stage and nothing else: withdrawn and archived rows are filtered by the "Live applications" selector, not given columns of their own.</figcaption></figure>
+<figure class="shot"><img src="../shots/emp-application-detail.png" alt="An application detail page: the applicant's header with a five-step stage indicator, their cover message and profile, a stage selector and Archive button, a private note box marked as never shown to the applicant, and the posting summary." loading="lazy"><figcaption><b>Figure 8.3 — Application detail.</b> Opening this page is what promotes New to Reviewed. The private note is <code>FacilityNote</code>; "Archive" keeps the stage reached.</figcaption></figure>
+</div>
+
+<h2 id="job-lifecycle">The posting lifecycle</h2>
+<p>A posting carries <b>two lifecycles that are not the same thing</b>. <code>IsActive</code>/<code>IsDeleted</code> is the soft-delete pair the whole service layer filters on. <code>Job.Status</code> — <code>Draft</code>, <code>Published</code>, <code>Paused</code>, <code>Filled</code>, <code>Closed</code> — is the editorial workflow a facility drives, and it sits on top. Collapsing them would mean either that unpublishing looks like deleting, or that an unfinished draft is reachable from a search engine.</p>
+
+<figure><img src="assets/diagrams/job-lifecycle.svg" alt="Entry points on the left (POST jobs as draft or published, duplicate, create from template) lead into a frame labeled IsActive true and IsDeleted false containing the five statuses, with Published in the middle and paired transitions to Draft, Paused, Filled and Closed. Below the frame, deletion sets IsActive false and IsDeleted true. On the right, the SetStatus and bulk-status rules."><figcaption><b>Figure 8.4 — Job status over the soft-delete pair.</b> Only the drawn transitions are shown, but SetStatus allows every pair except a move to Published after the assignment has ended.</figcaption></figure>
+
+<div class="table-wrap"><table class="tight">
+<thead><tr><th>Concern</th><th>Behavior</th></tr></thead>
+<tbody>
+<tr><td>Who sees what</td><td>Public reads require <code>IsActive &amp;&amp; !IsDeleted &amp;&amp; Status == Published</code>. The owning facility (<code>GET jobs/mine</code>) sees every status except a deleted row.</td></tr>
+<tr><td>Create</td><td><code>POST jobs</code> creates a <code>Draft</code> unless <code>PublishImmediately</code> is true. The editor's "Save as draft" / "Publish now" buttons set that flag.</td></tr>
+<tr><td>One transition route</td><td><code>POST jobs/{id}/status/{status}</code> (<code>SetStatus</code>), not four verbs: one rule, one place that applies the stamps.</td></tr>
+<tr><td>The rule</td><td>Any move is legal <b>unless</b> the target is <code>Published</code> and <code>EndDate</code> is before today; that is refused with "Duplicate it and set new dates instead". Reopening a closed posting or un-filling one filled by mistake is a facility correcting itself, and refusing it would force a new posting and lose a reference id already in people's inboxes.</td></tr>
+<tr><td><code>FilledDate</code></td><td>Stamped with <code>??=</code> on the first move to <code>Filled</code> and never overwritten. With <code>PostedDate</code> it is the whole time-to-fill metric; a posting briefly reopened and refilled must not report two days.</td></tr>
+<tr><td>Bulk status</td><td><code>POST jobs/bulk-status</code> takes up to 200 ids and skips rows that are not the caller's, deleted, already at the target or refused by the rule. It returns <code>Requested</code>, <code>Changed</code> and <code>SkippedJobIds</code>, because a partial success is the normal case and "200, trust me" is a claim the client cannot check.</td></tr>
+<tr><td>Duplicate</td><td><code>POST jobs/{id}/duplicate</code> copies the content into a new <code>Draft</code> with a new reference id and today's <code>PostedDate</code>; it is also the answer to "reopen a posting whose dates have passed".</td></tr>
+<tr><td>The owner's read</td><td><code>GET jobs/mine/{id}</code> (<code>FindMineJobQuery</code>) exists because the public detail read filters on <code>Published</code>, so the edit screen would 404 on precisely the draft it is finishing.</td></tr>
+<tr><td>Delete</td><td><code>DELETE jobs/{id}</code> from any status sets <code>IsActive = false</code>, <code>IsDeleted = true</code>.</td></tr>
+<tr><td>Who may</td><td>Every write goes through <code>GetCallerJobWriter</code>: an active Admin, Recruiter or Hiring manager seat of the owning facility.</td></tr>
+</tbody></table></div>
+<!-- MAINT: The client's MOVES map in JobsPage.tsx only decides which buttons to offer; SetStatus is the state machine. The refusal is raised with ModelErrorCollection.ThrowError (Nullref.Common), which surfaces as a validation failure; its exact status was not re-read from the package source. ApplyStatus's comment "Re-posting resets the clock" does not match its code (PostedDate is only set when default) — see service-layer MAINT. -->
+<div class="note"><span class="note-title">Applying does not check the status</span><code>ClinicianService.ApplyJob</code> requires only <code>IsActive &amp;&amp; !IsDeleted</code>, not <code>Published</code>. A clinician holding the id of a paused, filled or closed posting (from a saved job, say) can still apply to it through the API. The UI does not offer the button; the service should refuse. Recorded on the <a href="backlog.html#gaps">backlog</a>.</div>
+
+<h2 id="templates">Templates</h2>
+<p><code>JobTemplate</code> is a reusable posting skeleton, deliberately <b>not</b> a <code>Job</code> in a "template" status. A job carries a reference id, a publishing lifecycle, applications and a view count; a template has no business owning any of them, and every public read would otherwise have to learn to filter them out. The reverse argument is why a <code>Draft</code> is not a substitute: a draft is one posting nobody has published, a template is the shape of many.</p>
+<ul>
+  <li><code>POST job-template/{id}/create-job</code> merges the caller's overrides onto the template (title, location, dates, pay, positions, <code>PublishImmediately</code>…) and calls <code>IJobService.Create</code>, so the new posting gets exactly the same validation, geocoding and seat check as a hand-written one. It then bumps <code>UseCount</code> and <code>LastUsedTimestamp</code>.</li>
+  <li>Nothing links the posting back to its template. Editing the template next month does not rewrite a job published from it last month — that is the feature.</li>
+  <li>Template writes use <code>GetCallerTemplateWriter</code> (same roles as jobs).</li>
+</ul>
+
+<h2 id="interviews">Interviews</h2>
+<p>An <code>Interview</code> is one round on a <code>JobApplication</code>; <code>Round</code> is 1-based and there is no unique index on the application, because a pipeline can have several rounds. The facility proposes times as <code>InterviewSlot</code> rows and the clinician picks one.</p>
+<div class="table-wrap"><table class="tight">
+<thead><tr><th>Status (value)</th><th>Reached by</th><th>Who</th></tr></thead>
+<tbody>
+<tr><td><code>Proposed</code> (0)</td><td><code>POST interview/application/{id}</code> with 2 to 5 slots; moves the application to Interviewing if it is still New or Reviewed</td><td>facility</td></tr>
+<tr><td><code>Confirmed</code> (1)</td><td><code>POST interview/{id}/select-slot</code>: sets <code>IsSelected</code> on one slot and stamps <code>ScheduledStart</code></td><td>clinician only</td></tr>
+<tr><td><code>Declined</code> (2)</td><td><code>POST interview/{id}/decline</code> with a note</td><td>clinician</td></tr>
+<tr><td><code>Rescheduled</code> (3)</td><td><code>POST interview/{id}/reschedule</code> on an open round: clears every slot's selection, adds new slots, clears <code>ScheduledStart</code></td><td>facility</td></tr>
+<tr><td><code>Completed</code> (4) / <code>Cancelled</code> (5)</td><td><code>…/complete</code>, <code>…/cancel</code> on an open round (Proposed, Confirmed or Rescheduled)</td><td>facility</td></tr>
+<tr><td><code>NoShow</code> (6)</td><td><code>…/no-show</code>, only on a <code>Confirmed</code> round — there is nothing to miss before a time is agreed</td><td>facility</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>Only the clinician selects.</b> A facility that could confirm on the clinician's behalf is a facility that will. The unselected slots stay after a pick or a reschedule, so "these were the times you were offered" survives.</li>
+  <li><b><code>FacilityNote</code> never reaches the clinician.</b> The facility's <code>InterviewModel</code> carries it; the clinician's <code>ClinicianInterviewModel</code> does not have the field at all. That decision lives in one place, the mappers in <code>Features/Interview/Utilities/Extensions.cs</code>.</li>
+  <li><b>Times are <code>LocalDateTime</code>, as typed.</b> The website pads the input to <code>yyyy-MM-ddTHH:mm:ss</code> and sends it with no zone conversion: "Tuesday at 9" means nine where the interview happens. The known consequence is that the API's "not in the past" check compares against UTC, so a slot a few hours from now can be refused in a western time zone. That is the API's rule; the client must not shift the number the recruiter typed.</li>
+</ul>
+
+<h2 id="offers">Offers</h2>
+<p>An <code>Offer</code> is one offer on an application; a revised offer is a new row, not an edit. <code>CompValue</code> is one figure with its own <code>CompUnit</code>, because a posting advertises a range and an offer names a number — and the unit can differ from the posting's when a locum placement converts to permanent.</p>
+<div class="table-wrap"><table class="tight">
+<thead><tr><th>Status (value)</th><th>Reached by</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td><code>Draft</code> (0)</td><td><code>POST offer/application/{id}</code></td><td>Invisible to the clinician: their reads exclude drafts entirely, so an offer still being worded never appears in someone's portal at 2 a.m. Refused on a withdrawn application.</td></tr>
+<tr><td><code>Extended</code> (1)</td><td><code>POST offer/{id}/extend</code>, from Draft only</td><td>Refused if already past <code>ExpiresOn</code>. Moves the application to Offer if it is behind; notifies the clinician.</td></tr>
+<tr><td><code>Accepted</code> (2)</td><td><code>POST offer/{id}/accept</code>, while live</td><td>See below.</td></tr>
+<tr><td><code>Declined</code> (3)</td><td><code>POST offer/{id}/decline</code>, while live</td><td>The application stays where it is: declining an offer is not withdrawing.</td></tr>
+<tr><td><code>Rescinded</code> (4)</td><td><code>POST offer/{id}/rescind</code> from Draft or Extended; or automatically when another offer is accepted</td><td>The clinician is notified only if they had seen it.</td></tr>
+<tr><td><code>Expired</code> (5)</td><td>Computed: an <code>Extended</code> offer past <code>ExpiresOn</code> <em>reads</em> as Expired and cannot be accepted</td><td>Nothing writes it. With no scheduler, a status only a background job could maintain would usually be wrong. The facility model carries both <code>Status</code> (effective) and <code>RecordedStatus</code>.</td></tr>
+</tbody></table></div>
+<h3 id="accept-offer">Accepting an offer</h3>
+<ol>
+  <li>The offer becomes <code>Accepted</code> with the clinician's response note.</li>
+  <li>The application moves to <code>Hired</code>.</li>
+  <li>Every other <code>Extended</code> offer <b>on the same application</b> becomes <code>Rescinded</code> — rescinded rather than expired, because the acceptance ended them, not a date.</li>
+  <li><code>FillJobIfPositionsExhausted</code> counts the posting's other Hired applications; once hires reach <code>OpenPositions</code>, it stamps <code>FilledDate ??= now</code> and moves a <code>Published</code> or <code>Paused</code> posting to <code>Filled</code>, because a posting left Published keeps collecting applications nobody can act on.</li>
+  <li>After the save, the facility user who created the offer is notified.</li>
+</ol>
+
+<h2 id="seats">Seats and invitations</h2>
+<p>A facility's people are <b>seats</b>: <code>FacilityUser</code> rows with a <code>Role</code> of Admin, Recruiter, HiringManager or Viewer. The role is enforced in the service layer and is not in the token; the capability table is on <a href="security.html#seat-roles">Identity &amp; Security</a>.</p>
+<ul>
+  <li><b>Seats are invited, not registered.</b> <code>POST facility-user/seats</code> (Admin only) creates the row <b>inactive</b>, issues a <code>PasswordResetToken</code> with <code>IsInvitation = true</code> valid for 7 days, and hands it to <code>IPasswordResetDelivery.SendInvitation</code> — today, the log.</li>
+  <li><b>Accepting is a password reset.</b> <code>POST facility-user/invitation/accept</code> calls the same <code>IPasswordService.Reset</code>; because the token is an invitation, redeeming it also activates the seat and stamps <code>AcceptedTimestamp</code>. It is the only way that seat ever signs in.</li>
+  <li><b>Deactivated, not deleted.</b> Removing a seat sets <code>IsActive = false</code>, so everything the person created stays attributed to a name. The last active Admin cannot be demoted or removed, and an Admin cannot remove themselves.</li>
+</ul>
+<p>The website renders this as <code>TeamSeats.tsx</code> inside <code>/facility/account</code>: every role can read the list, only an Admin sees the controls.</p>
+
+<h2 id="analytics">Hiring analytics</h2>
+<p><code>GET analytics</code> (<code>HiringAnalyticsService.Get</code>) returns one <code>HiringAnalyticsModel</code> for the caller's facility, resolved from the token — there is no facility parameter to tamper with. Every seat may read it, Viewer included.</p>
+<div class="table-wrap"><table class="tight">
+<thead><tr><th>Section</th><th>Fields</th></tr></thead>
+<tbody>
+<tr><td>Headline</td><td><code>JobsPosted</code>, <code>JobsFilled</code>, <code>FillRate</code>, <code>TotalApplications</code>, <code>TotalHires</code></td></tr>
+<tr><td>Postings by status</td><td><code>JobsByStatus</code> (one row per <code>JobStatusConstants</code>)</td></tr>
+<tr><td>Funnel</td><td><code>Funnel</code>: count and share per pipeline stage</td></tr>
+<tr><td>Over time</td><td><code>PerWeek</code>: applications and hires per week</td></tr>
+<tr><td>Speed</td><td>median and mean time to fill (days), median and mean time to first response (hours)</td></tr>
+<tr><td>Where they came from</td><td><code>SourceMix</code> by <code>ApplicationSourceConstants</code></td></tr>
+<tr><td>Leaders</td><td><code>TopJobs</code>, <code>TopSpecialties</code>, <code>TopStates</code> (<code>TopCount</code>, default applied server-side)</td></tr>
+<tr><td>Conversion</td><td>applications interviewed, interviews scheduled/completed, applications offered, offers extended/accepted/declined, and the three rates between them</td></tr>
+</tbody></table></div>
+<p>The query takes an optional <code>From</code>/<code>To</code> (default: the last 90 days, maximum 730) and discipline, specialty, state and job filters. It is <b>one request for the whole page</b>, so nothing on it can disagree with anything else, and the window lives in the query string so a report is a link someone can send. On the client, <code>src/components/Charts.tsx</code> draws it with inline SVG and a fixed set of rules: color only from the <code>--chart-*</code> custom properties (their order is the colorblind-safety mechanism), text never in the data color, one axis per chart (applications and hires are two small multiples), one hue for nominal categories and the ordinal ramp only for the funnel, and every value readable without hovering. See <a href="web-app.html">Web Application</a>.</p>
+
+<h2 id="messaging">Messaging</h2>
+<p>Both account types resolve to a single <code>Party</code>, and conversations reference parties, not accounts. That is what lets messaging have <b>one set of endpoints</b> for both sides, authorizing on participation in a thread rather than on which account type is calling.</p>
+<div class="table-wrap"><table class="tight">
+<thead><tr><th>Route (under <code>message/</code>)</th><th>Does</th></tr></thead>
+<tbody>
+<tr><td><span class="badge b-get">GET</span> <code>conversation</code></td><td>The caller's threads, newest first, each with its unread count; archived ones only with <code>includeArchived</code>.</td></tr>
+<tr><td><span class="badge b-get">GET</span> <code>conversation/{id}</code></td><td>One thread with its messages; a sender whose party is gone shows as "Former member".</td></tr>
+<tr><td><span class="badge b-post">POST</span> <code>conversation</code></td><td>Starts a thread with one or more party ids (the caller is added; unknown parties are a 404).</td></tr>
+<tr><td><span class="badge b-post">POST</span> <code>conversation/{id}</code></td><td>Sends a message.</td></tr>
+<tr><td><span class="badge b-put">PUT</span> <code>conversation/{id}/read</code></td><td>Moves the caller's <code>LastReadTimestamp</code> to now.</td></tr>
+<tr><td><span class="badge b-put">PUT</span> <code>conversation/{id}/archive</code></td><td>Archives or restores the thread <b>for the caller only</b>.</td></tr>
+<tr><td><span class="badge b-get">GET</span> <code>unread-count</code></td><td><code>{"count": n}</code> across the caller's non-archived threads.</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>Read and archive state are per participant</b>, on <code>ConversationParticipant</code>. One side archiving a thread does not hide it from the other.</li>
+  <li><b>Unread</b> means a non-deleted message newer than the caller's <code>LastReadTimestamp</code> that the caller did not send — a thread you just replied to is not unread because of your own reply. Counted in one query for all threads, not one per thread.</li>
+  <li><b>Membership before existence.</b> Every thread operation checks the caller's party is a participant before loading the thread, so a non-member gets 403 whether or not the id exists.</li>
+  <li><b>Applying opens the thread</b>: the clinician's cover text becomes the first message, addressed to the facility's earliest active seat, with the job title and reference id as the subject.</li>
+</ul>
+<figure class="shot"><img src="../shots/cand-messages.png" alt="The clinician Messages page: a list of threads on the left, each showing the facility contact, the facility and posting, a preview and an unread badge; the open thread on the right shows the clinician's application text as its first message, with an Archive button and a reply box." loading="lazy"><figcaption><b>Figure 8.5 — Messages, clinician side.</b> The open thread was created by applying: its first message is the cover text, its subject the posting title and reference id. The facility side is the same component over the same endpoints; only the party differs.</figcaption></figure>
+
+<h2 id="notifications">Notifications</h2>
+<p>Notification plumbing is real up to the point of delivery. <code>DeviceTokenService</code> stores device tokens (<code>POST</code>/<code>GET</code>/<code>DELETE notification/device</code>, platforms Android, Ios and Web, at most 12 active per account). Services raise <code>NotificationMessage</code>s through <code>INotificationService</code>, whose only implementation, <code>LoggingNotificationService</code>, resolves the recipient and their live tokens and then <b>logs</b> what it would have sent. It never throws: a notification follows an operation that has already committed, and failing a status change because a push could not be delivered would be the wrong trade every time.</p>
+<div class="table-wrap"><table class="tight">
+<thead><tr><th><code>NotificationCategoryConstants</code></th><th>Raised by</th></tr></thead>
+<tbody>
+<tr><td><code>InterviewInvite</code></td><td><code>InterviewService</code> — to the clinician on propose and reschedule; to the facility user who set the round up when the clinician confirms or declines (deliberately no separate "response" category)</td></tr>
+<tr><td><code>OfferExtended</code></td><td><code>OfferService.Extend</code>, and <code>Rescind</code> of an extended offer ("An offer has been withdrawn")</td></tr>
+<tr><td><code>OfferResponse</code></td><td><code>OfferService.Accept</code> / <code>Decline</code>, to the facility user who created the offer</td></tr>
+<tr><td><code>FacilitySeatInvite</code></td><td><code>FacilityUserService.Invite</code></td></tr>
+<tr><td><code>JobAlert</code></td><td><code>SavedSearchService.DispatchAlerts</code> — which nothing calls</td></tr>
+<tr><td><code>ApplicationReceived</code>, <code>ApplicationStatus</code>, <code>Message</code>, <code>LicenseExpiring</code></td><td><b>Nothing.</b> Defined, never raised.</td></tr>
+</tbody></table></div>
+<!-- MAINT: re-derive with grep -rn "Category = NotificationCategoryConstants\." Features. When a real push transport replaces LoggingNotificationService, follow service-layer.html#replacing-a-seam and move [ScopedLifetime] in the same commit. -->
+
+<h2 id="saved-search-alerts">Saved searches and alerts</h2>
+<p>A clinician may keep up to 25 saved searches. Each stores its filters and two timestamps, and the difference between them is the whole design:</p>
+<dl class="defs">
+  <dt><code>LastMatchTimestamp</code></dt><dd>"New since" for the badge. <code>GET saved-search/{id}/results</code> advances it (together with <code>LastRunTimestamp</code>), because running the search is the only honest proof the clinician looked. An equivalent search on the search page does not clear it.</dd>
+  <dt><code>LastRunTimestamp</code></dt><dd>When the alert sweep last evaluated the search.</dd>
+</dl>
+<p><code>DispatchAlerts(maxSearches = 500)</code> is the sweep: for each search it counts matches posted since <code>LastMatchTimestamp</code> (stopping at 50 — "50+" and "63" lead to the same click), sends a <code>JobAlert</code>, and stamps <code>LastRunTimestamp</code> on every search it evaluated but advances <code>LastMatchTimestamp</code> <b>only</b> for those it notified. Advancing both would swallow a posting that appeared while the sweep was mid-flight — which is the reason there are two columns.</p>
+<div class="maint"><span class="maint-title">Maintainer note</span><code>DispatchAlerts</code> is written and tested, and <b>nothing calls it</b>: there is no scheduler, Hangfire or hosted service in this solution. It is deliberately a plain service method rather than an endpoint, because a scheduled job calling a public endpoint is a job with a credential to leak. When a worker host exists, the sweep becomes a task there. Until then, saved searches show badges but no one is alerted.</div>

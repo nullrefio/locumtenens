@@ -1,0 +1,94 @@
+{
+ "beat-01": {
+  "hash": "5fc551d39f92",
+  "id": "home"
+ },
+ "beat-02": {
+  "hash": "a354748ed15e",
+  "id": "search"
+ },
+ "beat-03": {
+  "hash": "5e8d6696223f",
+  "id": "seo"
+ },
+ "beat-04": {
+  "hash": "248233cbc870",
+  "id": "job"
+ },
+ "beat-05": {
+  "hash": "0f6d8863ec66",
+  "id": "pay"
+ },
+ "beat-06": {
+  "hash": "aa613dc1d0ca",
+  "id": "dashboard"
+ },
+ "beat-07": {
+  "hash": "a17e39000032",
+  "id": "cv"
+ },
+ "beat-08": {
+  "hash": "d136af531ee2",
+  "id": "credentials"
+ },
+ "beat-09": {
+  "hash": "001e9292b59a",
+  "id": "licensing"
+ },
+ "beat-10": {
+  "hash": "bfd3421644a4",
+  "id": "facility"
+ },
+ "beat-11": {
+  "hash": "5dad3b025a45",
+  "id": "templates"
+ },
+ "beat-12": {
+  "hash": "72391c6eb2ce",
+  "id": "ratecheck"
+ },
+ "beat-13": {
+  "hash": "b199a6a26a43",
+  "id": "publish"
+ },
+ "beat-14": {
+  "hash": "6cf54638c831",
+  "id": "apply"
+ },
+ "beat-15": {
+  "hash": "790b374c319c",
+  "id": "arrives"
+ },
+ "beat-16": {
+  "hash": "e712312c4b6f",
+  "id": "detail"
+ },
+ "beat-17": {
+  "hash": "b47ffcd1d63c",
+  "id": "interview"
+ },
+ "beat-18": {
+  "hash": "e0daa7a894dc",
+  "id": "offer"
+ },
+ "beat-19": {
+  "hash": "64b2bd276900",
+  "id": "hired"
+ },
+ "beat-20": {
+  "hash": "8b950e85a8a3",
+  "id": "messages"
+ },
+ "beat-21": {
+  "hash": "fe7f535c8213",
+  "id": "analytics"
+ },
+ "beat-22": {
+  "hash": "462f7ccafffa",
+  "id": "team"
+ },
+ "beat-23": {
+  "hash": "cd16ef5befbe",
+  "id": "close"
+ }
+}

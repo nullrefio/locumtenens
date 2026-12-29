@@ -1,0 +1,258 @@
+specialty_slug,specialty_name,discipline,demand_weight,status,registry_slug,registry_name,registry_provider_count,alternatives,review_note
+abdominal-radiology,Abdominal Radiology,Physician,1,none,,,,,
+abdominal-surgery,Abdominal Surgery,Physician,1,none,,,,,
+addiction-medicine,Addiction Medicine,Physician,7,ambiguous,,,,family-medicine-addiction-medicine | psychiatry-and-neurology-addiction-psychiatry | internal-medicine-addiction-medicine,
+addiction-psychiatry,Addiction Psychiatry,Physician,1,ambiguous,,,,psychiatry-and-neurology-addiction-psychiatry | psychiatry-and-neurology-addiction-medicine,
+administration,Administration,Other,1,none,,,,,
+adolescent-medicine,Adolescent Medicine,Physician,1,ambiguous,,,,psychiatry-and-neurology-child-and-adolescent-psychiatry | pediatrics-adolescent-medicine | internal-medicine-adolescent-medicine,
+adult-cardiac-anesthesiology,Adult Cardiac Anesthesiology,Physician,1,none,,,,,
+adult-congenital-heart-disease,Adult Congenital Heart Disease,Physician,1,mapped,internal-medicine-adult-congenital-heart-disease,Adult Congenital Heart Disease (Internal Medicine),133,internal-medicine-adult-congenital-heart-disease,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+adult-reconstructive-orthopedics,Adult Reconstructive Orthopedics,Physician,1,none,,,,,
+advanced-heart-failure-and-transplant-cardiology,Advanced Heart Failure and Transplant Cardiology,Physician,1,mapped,internal-medicine-advanced-heart-failure-and-transplant-cardiology,Advanced Heart Failure and Transplant Cardiology (Internal Medicine),1183,internal-medicine-advanced-heart-failure-and-transplant-cardiology,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+aerospace-medicine,Aerospace Medicine,Physician,1,mapped,preventive-medicine-aerospace-medicine,Aerospace Medicine (Preventive Medicine),499,preventive-medicine-aerospace-medicine,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+allergy,Allergy,Physician,8,mapped,allergy-and-immunology,Allergy & Immunology,3892,allergy-and-immunology | allergy-and-immunology-allergy | internal-medicine-allergy-and-immunology,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+allergy-immunology,Allergy/Immunology,Physician,7,mapped,allergy-and-immunology,Allergy & Immunology,3892,allergy-and-immunology | allergy-and-immunology-allergy | internal-medicine-allergy-and-immunology,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+anatomic-pathology,Anatomic Pathology,Physician,1,mapped,pathology-anatomic-pathology,Anatomic Pathology (Pathology),2651,pathology-anatomic-pathology-and-clinical-pathology | pathology-anatomic-pathology,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+anatomic-clinical-pathology,Anatomic/Clinical Pathology,Physician,6,mapped,pathology-anatomic-pathology-and-clinical-pathology,Anatomic Pathology & Clinical Pathology (Pathology),15637,pathology-anatomic-pathology-and-clinical-pathology,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+anesthesiology,Anesthesiology,Physician,22,mapped,anesthesiology,Anesthesiology,58365,,
+anesthesiology-critical-care-medicine,Anesthesiology Critical Care Medicine,Physician,1,mapped,anesthesiology-critical-care-medicine,Critical Care Medicine (Anesthesiology),1243,,
+anterior-segment,Anterior Segment,Physician,1,none,,,,,
+applied-behavioral-analysis,Applied Behavioral Analysis,BCBA,4,none,,,,,
+behavioral-and-cognitive-psychology,Behavioral and Cognitive Psychology,PsyD,1,none,,,,,
+bloodbanking-transfusion-medicine,Bloodbanking/Transfusion Medicine,Physician,1,none,,,,,
+brain-injury-medicine,Brain Injury Medicine,Physician,1,hold,physical-medicine-and-rehabilitation-brain-injury-medicine,Brain Injury Medicine (Physical Medicine & Rehabilitation),90,physical-medicine-and-rehabilitation-brain-injury-medicine | psychiatry-and-neurology-brain-injury-medicine,Two registry specialties (PM&R and neurology); counts would understate.
+breast-surgery,Breast Surgery,Physician,1,none,,,,,
+burn-surgery,Burn Surgery,Physician,1,none,,,,,
+cardiac-electrophysiology,Cardiac Electrophysiology,Physician,5,mapped,internal-medicine-clinical-cardiac-electrophysiology,Clinical Cardiac Electrophysiology (Internal Medicine),3471,internal-medicine-clinical-cardiac-electrophysiology,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+cardiothoracic-radiology,Cardiothoracic Radiology,Physician,1,none,,,,,
+cardiothoracic-surgery,Cardiothoracic Surgery,Physician,1,mapped,thoracic-surgery-cardiothoracic-vascular-surgery,Thoracic Surgery (Cardiothoracic Vascular Surgery),6111,thoracic-surgery-cardiothoracic-vascular-surgery,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+cardiovascular-diseases,Cardiovascular Diseases,Physician,13,mapped,internal-medicine-cardiovascular-disease,Cardiovascular Disease (Internal Medicine),26048,,
+career-counseling,Career Counseling,LPC,1,none,,,,,
+chemical-pathology,Chemical Pathology,Physician,1,mapped,pathology-chemical-pathology,Chemical Pathology (Pathology),30,pathology-chemical-pathology,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+child-and-adolescent-psychiatry,Child & Adolescent Psychiatry,Physician,9,mapped,psychiatry-and-neurology-child-and-adolescent-psychiatry,Child & Adolescent Psychiatry (Psychiatry & Neurology),7564,psychiatry-and-neurology-child-and-adolescent-psychiatry,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+child-and-adolescent-social-work,Child & Adolescent Social Work,LCSW,1,none,,,,,
+child-and-family-welfare,Child & Family Welfare,LCSW,1,none,,,,,
+child-abuse-pediatrics,Child Abuse Pediatrics,Physician,1,mapped,pediatrics-child-abuse-pediatrics,Child Abuse Pediatrics (Pediatrics),199,pediatrics-child-abuse-pediatrics,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+child-neurology,Child Neurology,Physician,1,ambiguous,,,,psychiatry-and-neurology-child-and-adolescent-psychiatry | psychiatry-and-neurology-neurology-with-special-qualifications-in-child-neurolog,
+clinical-and-lab-derm-immunology,Clinical & Lab Derm Immunology,Physician,1,none,,,,,
+clinical-audiology,Clinical Audiology,AuD,4,none,,,,,
+clinical-biochemical-genetics,Clinical Biochemical Genetics,Physician,1,mapped,medical-genetics-clinical-biochemical-genetics,Clinical Biochemical Genetics (Medical Genetics),69,medical-genetics-clinical-biochemical-genetics,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+clinical-child-and-adolescent-psychology,Clinical Child and Adolescent Psychology,PsyD,1,none,,,,,
+clinical-counseling,Clinical Counseling,LPC,1,none,,,,,
+clinical-cytogenetics,Clinical Cytogenetics,Physician,1,mapped,medical-genetics-clinical-cytogenetics,Clinical Cytogenetics (Medical Genetics),93,medical-genetics-clinical-cytogenetics,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+clinical-genetics,Clinical Genetics,Physician,1,mapped,medical-genetics-clinical-genetics-m-d,Clinical Genetics (M.D.) (Medical Genetics),991,medical-genetics-clinical-genetics-m-d | medical-genetics-clinical-molecular-genetics | medical-genetics-clinical-cytogenetics,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+clinical-health-psychology,Clinical Health Psychology,PsyD,1,none,,,,,
+clinical-informatics,Clinical Informatics,Physician,1,ambiguous,,,,preventive-medicine-clinical-informatics | pathology-clinical-informatics,
+clinical-lab-immunology-and-allergy,Clinical Lab Immunology & Allergy,Physician,1,none,,,,,
+clinical-mental-health-counseling,Clinical Mental Health Counseling,LPC,5,none,,,,,
+clinical-molecular-genetics,Clinical Molecular Genetics,Physician,1,mapped,medical-genetics-clinical-molecular-genetics,Clinical Molecular Genetics (Medical Genetics),131,medical-genetics-clinical-molecular-genetics,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+clinical-neurophysiology,Clinical Neurophysiology,Physician,1,mapped,psychiatry-and-neurology-clinical-neurophysiology,Clinical Neurophysiology (Psychiatry & Neurology),495,psychiatry-and-neurology-clinical-neurophysiology,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+clinical-neuropsychology,Clinical Neuropsychology,PsyD,4,none,,,,,
+clinical-pathology,Clinical Pathology,Physician,1,mapped,pathology-clinical-pathology,Clinical Pathology (Pathology),432,pathology-anatomic-pathology-and-clinical-pathology | pathology-clinical-pathology-laboratory-medicine | pathology-clinical-pathology,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+clinical-psychopharmacology,Clinical Psychopharmacology,Physician,1,none,,,,,
+clinical-social-work,Clinical Social Work,LCSW,5,none,,,,,
+clinical-laboratory-immunology,Clinical/Laboratory Immunology,Physician,1,ambiguous,,,,allergy-and-immunology-clinical-and-laboratory-immunology | dermatology-clinical-and-laboratory-dermatological-immunology | internal-medicine-clinical-and-laboratory-immunology,
+cochlear-implant-audiology,Cochlear Implant Audiology,AuD,1,none,,,,,
+colon-and-rectal-surgery,Colon & Rectal Surgery,Physician,1,mapped,colon-and-rectal-surgery,Colon & Rectal Surgery,2335,,
+community-organizing-welfare,Community Organizing/Welfare,LCSW,1,none,,,,,
+complex-family-planning,Complex Family Planning,Physician,1,mapped,obstetrics-and-gynecology-complex-family-planning,Complex Family Planning (Obstetrics & Gynecology),80,obstetrics-and-gynecology-complex-family-planning,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+comprehensive-ophthalmology,Comprehensive Ophthalmology,Physician,1,none,,,,,
+congenital-cardiac-surgery,Congenital Cardiac Surgery,Physician,1,none,,,,,
+consultation-liaison-psychiatry,Consultation-Liaison Psychiatry,Physician,1,none,,,,,
+cosmetic-surgery,Cosmetic Surgery,Physician,1,none,,,,,
+counseling-psychology,Counseling Psychology,PsyD,1,none,,,,,
+couple-and-family-psychology,Couple and Family Psychology,PsyD,1,none,,,,,
+couples-therapy,Couples Therapy,LPC,1,none,,,,,
+craniofacial-surgery,Craniofacial Surgery,Physician,1,none,,,,,
+criminal-justice-corrections,Criminal Justice/Corrections,LCSW,1,none,,,,,
+crisis-social-work,Crisis Social Work,LCSW,1,none,,,,,
+critical-care-medicine,Critical Care Medicine,Physician,11,mapped,internal-medicine-critical-care-medicine,Critical Care Medicine (Internal Medicine),6181,internal-medicine-critical-care-medicine | surgery-surgical-critical-care | anesthesiology-critical-care-medicine,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+cytopathology,Cytopathology,Physician,1,mapped,pathology-cytopathology,Cytopathology (Pathology),514,pathology-cytopathology,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+dermatologic-surgery,Dermatologic Surgery,Physician,1,none,,,,,
+dermatology,Dermatology,Physician,11,mapped,dermatology,Dermatology,15812,,
+dermatopathology,Dermatopathology,Physician,1,ambiguous,,,,dermatology-dermatopathology | pathology-dermatopathology,
+developmental-behavioral-pediatrics,Developmental-Behavioral Pediatrics,Physician,1,mapped,pediatrics-developmental-behavioral-pediatrics,Developmental - Behavioral Pediatrics (Pediatrics),1260,pediatrics-developmental-behavioral-pediatrics,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+diabetes,Diabetes,Physician,1,mapped,internal-medicine-endocrinology-diabetes-and-metabolism,"Endocrinology, Diabetes & Metabolism (Internal Medicine)",10108,internal-medicine-endocrinology-diabetes-and-metabolism,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+diagnostic-radiology,Diagnostic Radiology,Physician,9,mapped,radiology-diagnostic-radiology,Diagnostic Radiology (Radiology),42772,,
+dosimetry,Dosimetry,CMD,1,none,,,,,
+emergency-medical-services,Emergency Medical Services,Physician,1,mapped,emergency-medicine-emergency-medical-services,Emergency Medical Services (Emergency Medicine),2870,emergency-medicine-emergency-medical-services,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+emergency-medicine,Emergency Medicine,Physician,28,mapped,emergency-medicine,Emergency Medicine,68831,,
+emergency-radiology,Emergency Radiology,Physician,1,none,,,,,
+endocrinology,Endocrinology,Physician,8,mapped,internal-medicine-endocrinology-diabetes-and-metabolism,"Endocrinology, Diabetes & Metabolism (Internal Medicine)",10108,internal-medicine-endocrinology-diabetes-and-metabolism | obstetrics-and-gynecology-reproductive-endocrinology,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+endodontics,Endodontics,DDS,1,mapped,dentist-endodontics,Endodontics (Dentist),6669,dentist-endodontics,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+endovascular-neurosurgery,Endovascular Neurosurgery,Physician,1,none,,,,,
+epilepsy,Epilepsy,Physician,1,mapped,psychiatry-and-neurology-epilepsy,Epilepsy (Psychiatry & Neurology),574,psychiatry-and-neurology-epilepsy | epilepsy-unit,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+facial-plastic-surgery,Facial Plastic Surgery,Physician,1,ambiguous,,,,otolaryngology-otolaryngology-facial-plastic-surgery | otolaryngology-facial-plastic-surgery,
+family-practice,Family Practice,Physician,30,mapped,family-medicine,Family Medicine,155570,,
+female-pelvic-medicine-and-reconstructive-surgery,Female Pelvic Medicine and Reconstructive Surgery,Physician,1,none,,,,,
+foot-and-ankle-orthopedics,Foot & Ankle Orthopedics,Physician,1,none,,,,,
+forensic-pathology,Forensic Pathology,Physician,1,mapped,pathology-forensic-pathology,Forensic Pathology (Pathology),552,pathology-forensic-pathology,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+forensic-psychiatry,Forensic Psychiatry,Physician,1,mapped,psychiatry-and-neurology-forensic-psychiatry,Forensic Psychiatry (Psychiatry & Neurology),485,psychiatry-and-neurology-forensic-psychiatry,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+forensic-psychology,Forensic Psychology,PsyD,1,none,,,,,
+forensic-social-work,Forensic Social Work,LCSW,1,none,,,,,
+gastroenterology,Gastroenterology,Physician,12,mapped,internal-medicine-gastroenterology,Gastroenterology (Internal Medicine),20480,internal-medicine-gastroenterology,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+general-dentistry,General Dentistry,DDS,4,rejected,dentist-pediatric-dentistry,Pediatric Dentistry (Dentist),10925,dentist-pediatric-dentistry,"Registry group is pediatric dentistry, not general dentistry."
+general-practice,General Practice,Physician,10,mapped,general-practice,General Practice,16304,,
+general-preventive-medicine,General Preventive Medicine,Physician,1,ambiguous,,,,preventive-medicine-occupational-medicine | preventive-medicine-public-health-and-general-preventive-medicine | preventive-medicine-preventive-medicine-occupational-environmental-medicine,
+general-surgery,General Surgery,Physician,15,mapped,surgery,Surgery,33190,,
+geriatric-audiology,Geriatric Audiology,AuD,1,none,,,,,
+geriatric-medicine-fp,Geriatric Medicine - FP,Physician,6,none,,,,,
+geriatric-medicine-im,Geriatric Medicine - IM,Physician,6,none,,,,,
+geriatric-psychiatry,Geriatric Psychiatry,Physician,1,mapped,psychiatry-and-neurology-geriatric-psychiatry,Geriatric Psychiatry (Psychiatry & Neurology),763,psychiatry-and-neurology-geriatric-psychiatry,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+gerontology,Gerontology,LCSW,1,none,,,,,
+geropsychology,Geropsychology,PsyD,1,none,,,,,
+glaucoma,Glaucoma,Physician,1,mapped,ophthalmology-glaucoma-specialist,Glaucoma Specialist (Ophthalmology),463,ophthalmology-glaucoma-specialist,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+group-therapy,Group Therapy,LPC,1,none,,,,,
+gynecological-oncology,Gynecological Oncology,Physician,1,none,,,,,
+gynecology,Gynecology,Physician,5,rejected,obstetrics-and-gynecology,Obstetrics & Gynecology,45471,obstetrics-and-gynecology | obstetrics-and-gynecology-gynecology | obstetrics-and-gynecology-maternal-and-fetal-medicine,"Registry group is all of OB/GYN, which includes obstetrics; already used for obstetrics-and-gynecology."
+hand-surgery,Hand Surgery,Physician,1,hold,orthopaedic-surgery-hand-surgery,Hand Surgery (Orthopaedic Surgery),2877,orthopaedic-surgery-hand-surgery | surgery-surgery-of-the-hand | plastic-surgery-surgery-of-the-hand,"Three registry specialties (orthopaedic, general and plastic surgery)."
+head-and-neck-surgery,Head & Neck Surgery,Physician,1,hold,otolaryngology-plastic-surgery-within-the-head-and-neck,Plastic Surgery within the Head & Neck (Otolaryngology),690,otolaryngology-plastic-surgery-within-the-head-and-neck | plastic-surgery-plastic-surgery-within-the-head-and-neck,Two registry specialties; not clearly plastic surgery of the head and neck.
+healthcare-and-hospice-social-work,Healthcare & Hospice Social Work,LCSW,1,none,,,,,
+hearing-aid-specialist,Hearing Aid Specialist,AuD,1,none,,,,,
+hematology,Hematology,Physician,1,mapped,internal-medicine-hematology,Hematology (Internal Medicine),1431,internal-medicine-hematology-and-oncology | internal-medicine-hematology | pathology-hematology,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+hematology-oncology,Hematology/Oncology,Physician,8,mapped,internal-medicine-hematology-and-oncology,Hematology & Oncology (Internal Medicine),13705,internal-medicine-hematology-and-oncology,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+hematopathology,Hematopathology,Physician,1,none,,,,,
+hepatology,Hepatology,Physician,1,mapped,internal-medicine-hepatology,Hepatology (Internal Medicine),301,internal-medicine-hepatology | internal-medicine-transplant-hepatology,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+hospice-and-palliative-care,Hospice and Palliative Care,Physician,6,none,,,,,
+hospitalist,Hospitalist,Physician,26,mapped,hospitalist,Hospitalist,27324,,
+im-pediatrics,IM/Pediatrics,Physician,1,none,,,,,
+immunology,Immunology,Physician,1,rejected,allergy-and-immunology,Allergy & Immunology,3892,allergy-and-immunology | allergy-and-immunology-allergy | internal-medicine-allergy-and-immunology,Registry group is allergy and immunology; immunology alone is not that.
+industrial-organizational-psychology,Industrial/Organizational Psychology,PsyD,1,none,,,,,
+infectious-disease,Infectious Disease,Physician,8,mapped,internal-medicine-infectious-disease,Infectious Disease (Internal Medicine),10454,internal-medicine-infectious-disease,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+internal-medicine,Internal Medicine,Physician,24,mapped,internal-medicine,Internal Medicine,146768,,
+internal-medicine-critical-care-medicine,Internal Medicine-Critical Care Medicine,Physician,1,mapped,internal-medicine-critical-care-medicine,Critical Care Medicine (Internal Medicine),6181,,
+interventional-cardiology,Interventional Cardiology,Physician,5,mapped,internal-medicine-interventional-cardiology,Interventional Cardiology (Internal Medicine),7283,internal-medicine-interventional-cardiology,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+interventional-neurology,Interventional Neurology,Physician,1,none,,,,,
+interventional-radiology-and-diagnostic-radiology,Interventional Radiology and Diagnostic Radiology,Physician,1,none,,,,,
+lgbtqia-plus-identities,LGBTQIA+ Identities,LPC,1,none,,,,,
+marriage-and-family-therapy,Marriage & Family Therapy,LPC,4,none,,,,,
+maternal-and-fetal-medicine,Maternal & Fetal Medicine,Physician,1,mapped,obstetrics-and-gynecology-maternal-and-fetal-medicine,Maternal & Fetal Medicine (Obstetrics & Gynecology),3167,obstetrics-and-gynecology-maternal-and-fetal-medicine,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+medical-genetics,Medical Genetics,Physician,1,hold,medical-genetics-clinical-genetics-m-d,Clinical Genetics (M.D.) (Medical Genetics),991,medical-genetics-clinical-genetics-m-d | medical-genetics-ph-d-medical-genetics | medical-genetics-clinical-molecular-genetics,Registry splits M.D. and Ph.D. genetics; unclear which this posting means.
+medical-microbiology,Medical Microbiology,Physician,1,mapped,pathology-medical-microbiology,Medical Microbiology (Pathology),65,pathology-medical-microbiology,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+medical-oncology,Medical Oncology,Physician,8,mapped,internal-medicine-medical-oncology,Medical Oncology (Internal Medicine),5638,internal-medicine-medical-oncology,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+medical-physics-diagnostic-nuclear-therapeutic,Medical Physics (Diagnostic/Nuclear/Therapeutic),MP,1,none,,,,,
+medical-retina,Medical Retina,Physician,1,none,,,,,
+medical-toxicology,Medical Toxicology,Physician,1,hold,emergency-medicine-medical-toxicology,Medical Toxicology (Emergency Medicine),175,emergency-medicine-medical-toxicology | preventive-medicine-medical-toxicology,Two registry specialties (emergency and preventive medicine).
+mental-health-and-substance-abuse,Mental Health & Substance Abuse,LPC,1,none,,,,,
+molecular-genetic-pathology,Molecular Genetic Pathology,Physician,1,mapped,pathology-molecular-genetic-pathology,Molecular Genetic Pathology (Pathology),160,pathology-molecular-genetic-pathology | medical-genetics-molecular-genetic-pathology,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+musculoskeletal-oncology,Musculoskeletal Oncology,Physician,1,none,,,,,
+musculoskeletal-radiology,Musculoskeletal Radiology,Physician,4,none,,,,,
+neonatal-perinatal-medicine,Neonatal-Perinatal Medicine,Physician,6,mapped,pediatrics-neonatal-perinatal-medicine,Neonatal-Perinatal Medicine (Pediatrics),7509,pediatrics-neonatal-perinatal-medicine,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+nephrology,Nephrology,Physician,10,mapped,internal-medicine-nephrology,Nephrology (Internal Medicine),13297,internal-medicine-nephrology,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+neurocritical-care,Neurocritical Care,Physician,1,mapped,psychiatry-and-neurology-neurocritical-care,Neurocritical Care (Psychiatry & Neurology),573,psychiatry-and-neurology-neurocritical-care,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+neurodevelopmental-disabilities,Neurodevelopmental Disabilities,Physician,1,mapped,psychiatry-and-neurology-neurodevelopmental-disabilities,Neurodevelopmental Disabilities (Psychiatry & Neurology),44,psychiatry-and-neurology-neurodevelopmental-disabilities,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+neurointerventional-radiology,Neurointerventional Radiology,Physician,1,none,,,,,
+neurological-surgery,Neurological Surgery,Physician,7,mapped,neurological-surgery,Neurological Surgery,8382,,
+neurology,Neurology,Physician,12,mapped,psychiatry-and-neurology-neurology,Neurology (Psychiatry & Neurology),21262,,
+neurology-diag-rad-neuroradiology,Neurology/Diag Rad/Neuroradiology,Physician,1,none,,,,,
+neuromuscular-medicine,Neuromuscular Medicine,Physician,1,ambiguous,,,,psychiatry-and-neurology-neuromuscular-medicine | physical-medicine-and-rehabilitation-neuromuscular-medicine,
+neuro-ophthalmology,Neuro-Ophthalmology,Physician,1,mapped,ophthalmology-neuro-ophthalmology,Neuro-ophthalmology (Ophthalmology),179,ophthalmology-neuro-ophthalmology,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+neuropathology,Neuropathology,Physician,1,mapped,pathology-neuropathology,Neuropathology (Pathology),233,pathology-neuropathology,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+neuroradiology,Neuroradiology,Physician,5,mapped,radiology-neuroradiology,Neuroradiology (Radiology),1588,radiology-neuroradiology,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+nuclear-cardiology,Nuclear Cardiology,Physician,1,mapped,nuclear-medicine-nuclear-cardiology,Nuclear Cardiology (Nuclear Medicine),164,nuclear-medicine-nuclear-cardiology,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+nuclear-medicine,Nuclear Medicine,Physician,1,mapped,nuclear-medicine,Nuclear Medicine,727,,
+nuclear-radiology,Nuclear Radiology,Physician,1,mapped,radiology-nuclear-radiology,Nuclear Radiology (Radiology),418,radiology-nuclear-radiology,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+nutrition,Nutrition,Physician,1,rejected,nutritionist-nutrition-education,"Nutrition, Education (Nutritionist)",1681,nutritionist-nutrition-education | durable-medical-equipment-and-medical-supplies-parenteral-and-enteral-nutrition | family-medicine-physician-nutrition-specialist,"Registry group is nutrition education, not dietetics."
+obstetric-critical-care-medicine,Obstetric Critical Care Medicine,Physician,1,mapped,obstetrics-and-gynecology-critical-care-medicine,Critical Care Medicine (Obstetrics & Gynecology),27,obstetrics-and-gynecology-critical-care-medicine,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+obstetrics,Obstetrics,Physician,5,rejected,obstetrics-and-gynecology,Obstetrics & Gynecology,45471,obstetrics-and-gynecology | obstetrics-and-gynecology-gynecology | obstetrics-and-gynecology-maternal-and-fetal-medicine,"Registry group is all of OB/GYN, which includes gynecology; already used for obstetrics-and-gynecology."
+obstetrics-and-gynecology,Obstetrics & Gynecology,Physician,16,mapped,obstetrics-and-gynecology,Obstetrics & Gynecology,45471,,
+occupational-medicine,Occupational Medicine,Physician,6,ambiguous,,,,preventive-medicine-occupational-medicine | preventive-medicine-preventive-medicine-occupational-environmental-medicine,
+oculoplastic,Oculoplastic,Physician,1,none,,,,,
+ophthalmic-trauma,Ophthalmic Trauma,Physician,1,none,,,,,
+ophthalmology,Ophthalmology,Physician,9,mapped,ophthalmology,Ophthalmology,22366,,
+oral-and-maxillofacial-surgery,Oral & Maxillofacial Surgery,DDS,1,mapped,oral-and-maxillofacial-surgery,Oral & Maxillofacial Surgery,1442,,
+orthodontics,Orthodontics,DDS,1,mapped,dentist-orthodontics-and-dentofacial-orthopedics,Orthodontics and Dentofacial Orthopedics (Dentist),13571,dentist-orthodontics-and-dentofacial-orthopedics,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+orthopedic-hand-surgery,Orthopedic Hand Surgery,Physician,1,none,,,,,
+orthopedic-surgery,Orthopedic Surgery,Physician,14,mapped,orthopaedic-surgery,Orthopaedic Surgery,24537,,
+orthopedic-trauma-surgery,Orthopedic Trauma Surgery,Physician,1,none,,,,,
+otolaryngology,Otolaryngology,Physician,9,mapped,otolaryngology,Otolaryngology,11168,,
+otology,Otology,Physician,1,mapped,otolaryngology-otology-and-neurotology,Otology & Neurotology (Otolaryngology),410,otolaryngology-otology-and-neurotology,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+otology-neurotology,Otology/Neurotology,Physician,1,mapped,otolaryngology-otology-and-neurotology,Otology & Neurotology (Otolaryngology),410,otolaryngology-otology-and-neurotology,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+pain-management,Pain Management,Physician,10,none,,,,,
+pain-medicine,Pain Medicine,Physician,1,ambiguous,,,,anesthesiology-pain-medicine | pain-medicine-interventional-pain-medicine | physical-medicine-and-rehabilitation-pain-medicine,
+pediatric-allergy,Pediatric Allergy,Physician,1,mapped,pediatrics-pediatric-allergy-immunology,Pediatric Allergy/Immunology (Pediatrics),568,pediatrics-pediatric-allergy-immunology,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+pediatric-anesthesiology,Pediatric Anesthesiology,Physician,1,mapped,anesthesiology-pediatric-anesthesiology,Pediatric Anesthesiology (Anesthesiology),1996,anesthesiology-pediatric-anesthesiology,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+pediatric-audiology,Pediatric Audiology,AuD,1,none,,,,,
+pediatric-cardiology,Pediatric Cardiology,Physician,1,mapped,pediatrics-pediatric-cardiology,Pediatric Cardiology (Pediatrics),3572,pediatrics-pediatric-cardiology,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+pediatric-cardiothoracic-surgery,Pediatric Cardiothoracic Surgery,Physician,1,none,,,,,
+pediatric-clinical-and-lab-immunology,Pediatric Clinical & Lab Immunology,Physician,1,none,,,,,
+pediatric-critical-care-medicine,Pediatric Critical Care Medicine,Physician,1,mapped,pediatrics-pediatric-critical-care-medicine,Pediatric Critical Care Medicine (Pediatrics),3590,pediatrics-pediatric-critical-care-medicine,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+pediatric-dentistry,Pediatric Dentistry,DDS,1,mapped,dentist-pediatric-dentistry,Pediatric Dentistry (Dentist),10925,dentist-pediatric-dentistry,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+pediatric-dermatology,Pediatric Dermatology,Physician,1,mapped,dermatology-pediatric-dermatology,Pediatric Dermatology (Dermatology),256,dermatology-pediatric-dermatology,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+pediatric-emergency-medicine,Pediatric Emergency Medicine,Physician,6,hold,pediatrics-pediatric-emergency-medicine,Pediatric Emergency Medicine (Pediatrics),2826,pediatrics-pediatric-emergency-medicine | emergency-medicine-pediatric-emergency-medicine,Two registry specialties (pediatrics and emergency medicine).
+pediatric-endocrinology,Pediatric Endocrinology,Physician,1,mapped,pediatrics-pediatric-endocrinology,Pediatric Endocrinology (Pediatrics),2024,pediatrics-pediatric-endocrinology,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+pediatric-gastroenterology,Pediatric Gastroenterology,Physician,1,mapped,pediatrics-pediatric-gastroenterology,Pediatric Gastroenterology (Pediatrics),2392,pediatrics-pediatric-gastroenterology,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+pediatric-hematology-oncology,Pediatric Hematology/Oncology,Physician,1,mapped,pediatrics-pediatric-hematology-oncology,Pediatric Hematology-Oncology (Pediatrics),3591,pediatrics-pediatric-hematology-oncology,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+pediatric-hospitalist,Pediatric Hospitalist,Physician,6,none,,,,,
+pediatric-infectious-disease,Pediatric Infectious Disease,Physician,1,mapped,pediatrics-pediatric-infectious-diseases,Pediatric Infectious Diseases (Pediatrics),1466,pediatrics-pediatric-infectious-diseases,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+pediatric-medical-toxicology,Pediatric Medical Toxicology,Physician,1,mapped,pediatrics-medical-toxicology,Medical Toxicology (Pediatrics),14,pediatrics-medical-toxicology,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+pediatric-nephrology,Pediatric Nephrology,Physician,1,mapped,pediatrics-pediatric-nephrology,Pediatric Nephrology (Pediatrics),1002,pediatrics-pediatric-nephrology,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+pediatric-ophthalmology,Pediatric Ophthalmology,Physician,1,mapped,ophthalmology-pediatric-ophthalmology-and-strabismus-specialist,Pediatric Ophthalmology and Strabismus Specialist (Ophthalmology),335,ophthalmology-pediatric-ophthalmology-and-strabismus-specialist,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+pediatric-orthopedics,Pediatric Orthopedics,Physician,1,none,,,,,
+pediatric-otolaryngology,Pediatric Otolaryngology,Physician,1,mapped,otolaryngology-pediatric-otolaryngology,Pediatric Otolaryngology (Otolaryngology),751,otolaryngology-pediatric-otolaryngology,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+pediatric-pathology,Pediatric Pathology,Physician,1,mapped,pathology-pediatric-pathology,Pediatric Pathology (Pathology),228,pathology-pediatric-pathology,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+pediatric-pulmonology,Pediatric Pulmonology,Physician,1,mapped,pediatrics-pediatric-pulmonology,Pediatric Pulmonology (Pediatrics),1515,pediatrics-pediatric-pulmonology,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+pediatric-radiology,Pediatric Radiology,Physician,1,mapped,radiology-pediatric-radiology,Pediatric Radiology (Radiology),958,radiology-pediatric-radiology,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+pediatric-rehabilitation-medicine,Pediatric Rehabilitation Medicine,Physician,1,mapped,physical-medicine-and-rehabilitation-pediatric-rehabilitation-medicine,Pediatric Rehabilitation Medicine (Physical Medicine & Rehabilitation),456,physical-medicine-and-rehabilitation-pediatric-rehabilitation-medicine,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+pediatric-rheumatology,Pediatric Rheumatology,Physician,1,mapped,pediatrics-pediatric-rheumatology,Pediatric Rheumatology (Pediatrics),592,pediatrics-pediatric-rheumatology,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+pediatric-surgery,Pediatric Surgery,Physician,1,mapped,surgery-pediatric-surgery,Pediatric Surgery (Surgery),1456,surgery-pediatric-surgery | orthopaedic-surgery-pediatric-orthopaedic-surgery,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+pediatric-surgery-neurological,Pediatric Surgery - Neurological,Physician,1,none,,,,,
+pediatric-transplant-hepatology,Pediatric Transplant Hepatology,Physician,1,mapped,pediatrics-pediatric-transplant-hepatology,Pediatric Transplant Hepatology (Pediatrics),47,pediatrics-pediatric-transplant-hepatology,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+pediatric-urology,Pediatric Urology,Physician,1,mapped,urology-pediatric-urology,Pediatric Urology (Urology),512,urology-pediatric-urology,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+pediatrics,Pediatrics,Physician,16,mapped,pediatrics,Pediatrics,73640,,
+periodontics,Periodontics,DDS,1,mapped,dentist-periodontics,Periodontics (Dentist),6566,dentist-periodontics,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+physical-medicine-and-rehabilitation,Physical Medicine & Rehabilitation,Physician,10,mapped,physical-medicine-and-rehabilitation,Physical Medicine & Rehabilitation,15640,,
+plastic-surgery,Plastic Surgery,Physician,6,mapped,plastic-surgery,Plastic Surgery,5625,,
+plastic-surgery-within-head-and-neck,Plastic Surgery within Head & Neck,Physician,1,mapped,otolaryngology-plastic-surgery-within-the-head-and-neck,Plastic Surgery within the Head & Neck (Otolaryngology),690,otolaryngology-plastic-surgery-within-the-head-and-neck | plastic-surgery-plastic-surgery-within-the-head-and-neck,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+podiatry,Podiatry,DPM,6,none,,,,,
+police-and-public-safety-psychology,Police & Public Safety Psychology,PsyD,1,none,,,,,
+proctology,Proctology,Physician,1,none,,,,,
+prosthodontics,Prosthodontics,DDS,1,mapped,dentist-prosthodontics,Prosthodontics (Dentist),3830,dentist-prosthodontics,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+psychiatry,Psychiatry,Physician,26,mapped,psychiatry-and-neurology-psychiatry,Psychiatry (Psychiatry & Neurology),56937,,
+psychoanalysis,Psychoanalysis,PsyD,1,rejected,psychologist-psychoanalysis,Psychoanalysis (Psychologist),339,psychologist-psychoanalysis,"Registry group is psychologists, not psychoanalysis as practiced here."
+psychology,Psychology,PsyD,5,none,,,,,
+public-health-and-general-prev-med,Public Health & General Prev. Med,Physician,1,none,,,,,
+pulmonary-critical-care-medicine,Pulmonary Critical Care Medicine,Physician,11,none,,,,,
+pulmonary-disease,Pulmonary Disease,Physician,1,mapped,internal-medicine-pulmonary-disease,Pulmonary Disease (Internal Medicine),15150,internal-medicine-pulmonary-disease | pulmonary-function-technologist,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+radiation-oncology,Radiation Oncology,Physician,7,mapped,radiology-radiation-oncology,Radiation Oncology (Radiology),6720,radiology-radiation-oncology,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+radiological-physics,Radiological Physics,MP,1,rejected,radiology-radiological-physics,Radiological Physics (Radiology),113,radiology-radiological-physics,Medical physicists are not clinician placements.
+radiology,Radiology,Physician,18,mapped,radiology-diagnostic-radiology,Diagnostic Radiology (Radiology),42772,,
+refractive-ophthalmology,Refractive Ophthalmology,Physician,1,none,,,,,
+rehabilitation-counseling,Rehabilitation Counseling,LPC,1,none,,,,,
+rehabilitation-psychology,Rehabilitation Psychology,PsyD,1,none,,,,,
+reproductive-endocrinology,Reproductive Endocrinology,Physician,1,mapped,obstetrics-and-gynecology-reproductive-endocrinology,Reproductive Endocrinology (Obstetrics & Gynecology),1762,obstetrics-and-gynecology-reproductive-endocrinology,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+rheumatology,Rheumatology,Physician,8,mapped,internal-medicine-rheumatology,Rheumatology (Internal Medicine),7857,internal-medicine-rheumatology,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+school-counseling,School Counseling,LPC,1,none,,,,,
+school-psychology,School Psychology,PsyD,1,none,,,,,
+school-social-work,School Social Work,LCSW,1,none,,,,,
+selective-pathology,Selective Pathology,Physician,1,none,,,,,
+sleep-medicine,Sleep Medicine,Physician,6,ambiguous,,,,internal-medicine-sleep-medicine | psychiatry-and-neurology-sleep-medicine | family-medicine-sleep-medicine,
+spinal-cord-injury,Spinal Cord Injury,Physician,1,mapped,physical-medicine-and-rehabilitation-spinal-cord-injury-medicine,Spinal Cord Injury Medicine (Physical Medicine & Rehabilitation),238,physical-medicine-and-rehabilitation-spinal-cord-injury-medicine,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+spine-surgery,Spine Surgery,Physician,1,hold,orthopaedic-surgery-orthopaedic-surgery-of-the-spine,Orthopaedic Surgery of the Spine (Orthopaedic Surgery),2266,orthopaedic-surgery-orthopaedic-surgery-of-the-spine,Orthopaedic and neurosurgical spine are separate in the registry.
+sports-medicine-pm-and-r,Sports Medicine - (PM & R),Physician,1,none,,,,,
+sports-medicine-em,Sports Medicine - EM,Physician,1,none,,,,,
+sports-medicine-fp,Sports Medicine - FP,Physician,1,none,,,,,
+sports-medicine-orthopedics,Sports Medicine - Orthopedics,Physician,1,none,,,,,
+sports-medicine-pediatric,Sports Medicine - Pediatric,Physician,1,mapped,pediatrics-sports-medicine,Sports Medicine (Pediatrics),257,pediatrics-sports-medicine,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+sports-medicine-im,Sports Medicine-IM,Physician,1,none,,,,,
+substance-abuse-and-addiction-counseling,Substance Abuse & Addiction Counseling,LPC,1,none,,,,,
+surgical-critical-care,Surgical Critical Care,Physician,5,mapped,surgery-surgical-critical-care,Surgical Critical Care (Surgery),1867,surgery-surgical-critical-care,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+surgical-oncology,Surgical Oncology,Physician,1,mapped,surgery-surgical-oncology,Surgical Oncology (Surgery),1908,surgery-surgical-oncology,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+thoracic-surgery,Thoracic Surgery,Physician,5,mapped,thoracic-surgery-cardiothoracic-vascular-surgery,Thoracic Surgery (Cardiothoracic Vascular Surgery),6111,thoracic-surgery-cardiothoracic-vascular-surgery,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+transplant-hepatology,Transplant Hepatology,Physician,1,mapped,internal-medicine-transplant-hepatology,Transplant Hepatology (Internal Medicine),270,internal-medicine-transplant-hepatology,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+transplant-surgery,Transplant Surgery,Physician,1,mapped,transplant-surgery,Transplant Surgery,967,,
+trauma,Trauma,Physician,1,ambiguous,,,,surgery-trauma-surgery | orthopaedic-surgery-orthopaedic-trauma,
+trauma-surgery,Trauma Surgery,Physician,5,mapped,surgery-trauma-surgery,Trauma Surgery (Surgery),1367,surgery-trauma-surgery | orthopaedic-surgery-orthopaedic-trauma,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+undersea-and-hyperbaric-medicine,Undersea & Hyperbaric Medicine,Physician,1,ambiguous,,,,preventive-medicine-undersea-and-hyperbaric-medicine | emergency-medicine-undersea-and-hyperbaric-medicine,
+urgent-care,Urgent Care,Physician,15,none,,,,,
+urogynecology,Urogynecology,Physician,1,mapped,obstetrics-and-gynecology-urogynecology-and-reconstructive-pelvic-surgery,Urogynecology and Reconstructive Pelvic Surgery (Obstetrics & Gynecology),1067,obstetrics-and-gynecology-urogynecology-and-reconstructive-pelvic-surgery | urology-urogynecology-and-reconstructive-pelvic-surgery,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+urological-surgery,Urological Surgery,Physician,1,none,,,,,
+urology,Urology,Physician,11,mapped,urology,Urology,14132,,
+uveitis,Uveitis,Physician,1,mapped,ophthalmology-uveitis-and-ocular-inflammatory-disease,Uveitis and Ocular Inflammatory Disease (Ophthalmology),48,ophthalmology-uveitis-and-ocular-inflammatory-disease,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+vascular-medicine,Vascular Medicine,Physician,1,ambiguous,,,,thoracic-surgery-cardiothoracic-vascular-surgery | surgery-vascular-surgery | radiology-vascular-and-interventional-radiology,
+vascular-neurology,Vascular Neurology,Physician,1,mapped,psychiatry-and-neurology-vascular-neurology,Vascular Neurology (Psychiatry & Neurology),820,psychiatry-and-neurology-vascular-neurology,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+vascular-surgery,Vascular Surgery,Physician,7,mapped,surgery-vascular-surgery,Vascular Surgery (Surgery),5346,thoracic-surgery-cardiothoracic-vascular-surgery | surgery-vascular-surgery,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+vascular-interventional-radiology,Vascular/Interventional Radiology,Physician,1,mapped,radiology-vascular-and-interventional-radiology,Vascular & Interventional Radiology (Radiology),4699,radiology-vascular-and-interventional-radiology,Reviewed 2026-11-01; live market endpoint answered (State=WY).
+vitreoretinal,Vitreoretinal,Physician,1,none,,,,,
+women-s-imaging,Women's Imaging,Physician,1,none,,,,,
+wound-care,Wound Care,Physician,6,none,,,,,

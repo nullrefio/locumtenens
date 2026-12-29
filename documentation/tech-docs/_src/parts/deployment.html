@@ -1,0 +1,136 @@
+<!-- MAINT: Sources are listed in build.py PAGES. This page owns deploy.bat, reset-db.bat and deploy/ (docker-compose.yml, Dockerfile.api, Dockerfile.migrations, README-shared-server.md, .env.example). The nginx and certbot configuration it describes lives in the shared-host repo (deploy/nginx.conf, deploy-private/docker-compose.yml), not here: if that repo changes its web service, re-check the topology section and deployment.svg. The host address and key path at the top of deploy.bat are deliberately not repeated on this page. -->
+<span class="eyebrow">Section 13 · Build &amp; Deployment</span>
+<h1>Build &amp; Deployment</h1>
+<p class="lede">LocumTenens ships from a Windows workstation to a single Ubuntu host on AWS Lightsail that it shares with two other sites. Everything is compiled on Windows, packed into one archive, and started on the server as runtime-only Docker containers behind another project's nginx. This page walks through the topology, each stage of <code>deploy.bat</code> and the reason it exists, the secrets, the one-time server setup, and the production behaviors that differ from a developer machine.</p>
+
+<div class="stats">
+  <div class="stat"><div class="v">6</div><div class="l">deploy.bat stages</div></div>
+  <div class="stat"><div class="v">3</div><div class="l">Containers (postgres, migrate, lt-api)</div></div>
+  <div class="stat"><div class="v">3</div><div class="l">Compose projects on the host</div></div>
+  <div class="stat"><div class="v">:5434</div><div class="l">Host port for PostgreSQL</div></div>
+  <div class="stat"><div class="v">0</div><div class="l">CI pipelines</div></div>
+</div>
+
+<h2 id="target">Target</h2>
+<p>Production is <strong>locumtenens.cc</strong> on one Lightsail Ubuntu instance that already runs <strong>shared-host</strong> and <strong>second-site</strong>. Each site is an independent Docker Compose project in its own home-directory folder (<code>~/locumtenens</code> here), and each redeploys without touching the others. The constraint that shapes everything else is that only one container can bind host ports 80 and 443, and the shared host's nginx already does &mdash; so this project has <strong>no web server or certbot of its own</strong>. It is an extra <code>server_name</code> block inside the shared host's nginx, the same pattern second-site already used.</p>
+
+<h2 id="topology">Topology</h2>
+<figure><img src="assets/diagrams/deployment.svg" alt="Deployment diagram: the six deploy.bat stages across the top; the Windows dev machine producing deploy-out; a tar.gz uploaded by scp to the shared Lightsail host, where the shared host's nginx serves the dist folder and proxies /api/ over the shared-web network to lt-api, which talks to postgres on host port 5434 with the pgdata volume; the migrate container runs once before the API."><figcaption><b>Figure 13.1 — From workstation to shared host.</b> Compilation happens only on Windows (the private Nullref feed is reachable only there). The server receives finished binaries and runs them in runtime-only images. nginx and certbot belong to shared-host; this project contributes three containers, a static <code>dist/</code> folder and a server-only <code>.env</code>.</figcaption></figure>
+
+<div class="table-wrap"><table>
+<thead><tr><th>Piece</th><th>Owned by</th><th>Detail</th></tr></thead>
+<tbody>
+<tr><td>nginx (<code>web</code>)</td><td>shared-host</td><td>Owns host :80/:443. Serves <code>~/locumtenens/dist</code> through a bind mount and proxies <code>/api/</code> to <code>http://lt-api:8080</code>. Picks up changed static files without a restart.</td></tr>
+<tr><td>certbot</td><td>shared-host</td><td>Issues and renews the <code>locumtenens.cc</code> certificate as its own cert (not folded into another site's); renewal is the shared host's weekly <code>restart web</code> cron.</td></tr>
+<tr><td><code>shared-web</code></td><td>the host</td><td>External Docker network created once (<code>docker network create shared-web</code>) when second-site was added. It is how nginx resolves <code>lt-api</code> by name.</td></tr>
+<tr><td><code>postgres</code></td><td>this project</td><td><code>postgres:16-alpine</code>, database and user <code>locumtenens</code>, data in the named volume <code>pgdata</code>. Published on host <strong>5434</strong> because shared-host uses 5432 and second-site 5433. Health-checked with <code>pg_isready</code>.</td></tr>
+<tr><td><code>migrate</code></td><td>this project</td><td>One-off job: the published migration runner (<code>Database.Migrate()</code> then <code>CalcDistanceFunction.EnsureAsync</code>), started once PostgreSQL is healthy; exits.</td></tr>
+<tr><td><code>api</code> (<code>container_name: lt-api</code>)</td><td>this project</td><td>Starts only after <code>migrate</code> completes successfully (<code>service_completed_successfully</code>). Listens on <code>http://+:8080</code>. Attached to <code>default</code> (to reach postgres) and <code>shared-web</code> (to be reached by nginx). The fixed container name is what nginx's upstream points at.</td></tr>
+</tbody></table></div>
+
+<p>The deploy scripts and server files live in <code>deploy-private/</code>, which is gitignored: they describe one private host, so a clone of the repository does not contain them.</p>
+
+<h2 id="deploy-bat">deploy.bat, stage by stage</h2>
+<p><code>deploy-private/deploy.bat</code> is the whole pipeline: double-click it, or run it from a terminal. Three values at the top (host, SSH key path, remote directory) are edited once. Before the stages it locks the key file to the current user with <code>icacls</code>, because Windows leaves private keys readable by other local accounts by default and OpenSSH refuses such keys ("bad permissions").</p>
+
+<h3 id="auto-log">The auto-logging relaunch</h3>
+<p>The script runs itself a second time with a <code>__RUN__</code> marker and pipes the child's combined output through PowerShell's <code>Tee-Object</code>, so every line goes both to the console and to <code>deploy-run.log</code>. There is always a current log on disk without anyone remembering to redirect output &mdash; which is what had not been happening. Because <code>cmd.exe</code> reports the pipe's last process (PowerShell) rather than the real result, the inner run writes <code>0</code> or <code>1</code> to <code>.deploy-exit.tmp</code> and the outer run reads it back and exits with it.</p>
+
+<div class="table-wrap"><table>
+<thead><tr><th>Stage</th><th>What it does</th><th>Why it exists</th></tr></thead>
+<tbody>
+<tr><td><strong>1 · Clean</strong></td><td>Deletes every <code>bin</code> and <code>obj</code> folder under <code>src/</code>, skipping any path containing <code>node_modules</code>.</td><td>An incremental build can decide nothing changed (a checkout that does not bump mtimes) and reuse stale output; Docker's cache then never recreates the container. The skip matters because npm packages such as TypeScript ship their own <code>bin/</code>, and deleting it breaks the frontend build. It uses batch substring substitution because <code>findstr</code>'s backslash escaping let <code>node_modules</code> paths through.</td></tr>
+<tr><td><strong>2 · Publish solution</strong></td><td><code>dotnet publish LocumTenens.slnx -c Release</code>.</td><td>A full Release compile of all 11 projects, test projects included, before anything is packaged. It runs no tests.</td></tr>
+<tr><td><strong>3 · Publish API</strong></td><td>Publishes <code>WebsiteApi</code> to <code>deploy-out/api</code> (cleared first).</td><td>Framework-dependent output for the runtime-only image.</td></tr>
+<tr><td><strong>4 · Publish migrations</strong></td><td>Publishes the migration runner to <code>deploy-out/migrations</code>, then deletes <code>appsettings.Development.json</code> from <code>api/</code> and <code>appsettings.development.json</code> from <code>migrations/</code>.</td><td>Local-only settings are gitignored but still copied by publish; shipped, they would silently win over the compose environment values.</td></tr>
+<tr><td><strong>5 · Build frontend</strong></td><td><code>npm ci</code> then <code>npm run build</code> in the website (with <code>VITE_DEMO_DATA=true</code> set, so the demo notes on the pay and market pages show), copying <code>dist/</code> to <code>deploy-out/dist</code>.</td><td><code>npm ci</code> installs exactly the lockfile. Note that this is <code>build</code>, not <code>verify</code>: no type-check-only, lint, Vitest or <code>check:api</code> gate runs here.</td></tr>
+<tr><td><strong>6 · Ship + restart</strong></td><td>Copies <code>docker-compose.yml</code> and both Dockerfiles into <code>deploy-out</code>, then: <b>6a</b> <code>mkdir -p</code> the remote dir; <b>6b</b> <code>tar -czf deploy-out.tar.gz</code>; <b>6c</b> <code>scp</code> it; <b>6d</b> extract into <code>~/locumtenens</code> and delete the archive; <b>6e</b> <code>docker compose up -d --build --force-recreate</code>.</td><td>See below.</td></tr>
+</tbody></table></div>
+
+<h3 id="stage-6">Why stage 6 looks the way it does</h3>
+<dl class="defs">
+<dt>tar + one scp, not per-file scp</dt>
+<dd>A framework-dependent publish is 100+ small files; each <code>scp</code> is its own round trip. One archive is dramatically faster. <code>tar.exe</code> (bsdtar) ships with Windows 10 1803 and later.</dd>
+<dt>Retries (five attempts) on every ssh/scp</dt>
+<dd>The link to Lightsail drops occasionally; each remote step loops with "connection dropped, retrying…" before failing the deploy.</dd>
+<dt>BatchMode, ConnectTimeout=20, StrictHostKeyChecking=accept-new</dt>
+<dd>No interactive prompt that would hang a double-clicked script, a fast failure when the network is down, and first-connect host keys accepted rather than blocking.</dd>
+<dt>--force-recreate</dt>
+<dd>If Docker decides the rebuilt image is identical, Compose can leave the old container running and the deploy "succeeds" while serving stale code. Forcing recreation removes that possibility.</dd>
+<dt>Extract on top</dt>
+<dd>Extraction never deletes files removed locally, and never touches the server's <code>.env</code>.</dd>
+</dl>
+
+<h2 id="images">Runtime-only images</h2>
+<p><code>Dockerfile.api</code> and <code>Dockerfile.migrations</code> are both <code>FROM mcr.microsoft.com/dotnet/aspnet:10.0</code>, <code>COPY . .</code> and an <code>ENTRYPOINT</code> on the published DLL. There is no SDK stage and no <code>dotnet restore</code> in Docker, deliberately: the <code>Nullref.*</code> packages (and Docuparse) come from a private feed reachable only from the Windows workstation, so the server could not restore them. The consequence is that the server can never build from source &mdash; a deploy is always whatever the workstation compiled.</p>
+
+<h2 id="secrets">Secrets and configuration</h2>
+<div class="table-wrap"><table class="tight">
+<thead><tr><th>Setting</th><th>Source</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td><code>POSTGRES_PASSWORD</code></td><td>server <code>.env</code></td><td>Used by the <code>postgres</code> service and interpolated into both <code>ConnectionStrings__Default</code> values.</td></tr>
+<tr><td><code>JWT_SIGNING_KEY</code></td><td>server <code>.env</code></td><td>Becomes <code>Jwt__SigningKey</code>. Must stay stable across restarts or every issued token dies. <code>Startup</code> refuses to boot without it.</td></tr>
+<tr><td><code>Jwt__Audience</code></td><td>compose, literal <code>locumtenens-api</code></td><td>Already in <code>appsettings.json</code>; repeated in compose to match the sibling projects so it cannot drift. An empty audience would let login succeed and every later call 401.</td></tr>
+<tr><td><code>ASPNETCORE_URLS</code></td><td>compose</td><td><code>http://+:8080</code>; TLS terminates at nginx.</td></tr>
+<tr><td><code>MockData__Seed</code></td><td>compose, <code>"true"</code></td><td><strong>Read by nothing.</strong> See <a href="#reset-db">reset-db.bat</a>.</td></tr>
+</tbody></table></div>
+<p><code>.env</code> lives only on the server; neither script ships or overwrites it, and <code>deploy-private/.env.example</code> is the template. No secret is committed anywhere in this repo, unlike the reference the sister platform solution.</p>
+<div class="warn"><span class="warn-title">Where the .env file goes</span>
+<p><code>deploy-private/.env.example</code> says to place <code>.env</code> "inside <code>~/locumtenens/deploy/</code>". But <code>deploy.bat</code> copies <code>docker-compose.yml</code> to the <em>root</em> of <code>deploy-out</code>, which is extracted into <code>~/locumtenens</code>, and Compose reads <code>.env</code> from the project directory. The file must therefore be <code>~/locumtenens/.env</code>. A file in <code>deploy-private/</code> would leave both variables blank.</p></div>
+<!-- MAINT: The .env.example path drift is recorded on backlog.html#doc-drift. Remove this callout once .env.example says ~/locumtenens/.env. -->
+
+<h2 id="one-time-setup">One-time shared-server setup</h2>
+<p>From <code>deploy-private/README-shared-server.md</code>. The shared-host-side edits (a bind mount for <code>../locumtenens/dist</code> in its compose file and a <code>locumtenens.cc</code> server block in its <code>nginx.conf</code>) live in that repo.</p>
+<ol>
+<li><strong>Shared network</strong> &mdash; <code>shared-web</code> already exists from the second-site setup.</li>
+<li><strong>Deploy shared-host first</strong> so the server has its updated compose file and nginx config; its <code>deploy.bat</code> ends with <code>docker compose restart web</code>.</li>
+<li><strong>Deploy this project</strong> so <code>~/locumtenens</code>, its <code>dist/</code> and the <code>lt-api</code> container exist. Order matters only the first time: the bind mount must exist before <code>dist/</code> lands beside it.</li>
+<li><strong>DNS</strong> &mdash; A records for <code>locumtenens.cc</code> and <code>www.locumtenens.cc</code> to the instance; wait for <code>dig +short</code> to answer.</li>
+<li><strong>Firewall</strong> &mdash; 80/443 are already open. 5434 is not, and should be opened only when needed and scoped to one IP.</li>
+<li><strong>Certificate</strong> &mdash; run certbot from <code>~/shared-host</code> (<code>docker compose run --rm --entrypoint certbot certbot certonly --webroot … -d locumtenens.cc -d www.locumtenens.cc</code>).</li>
+<li><strong>HTTPS cutover</strong> &mdash; in the shared host's <code>nginx.conf</code>, enable the <code>listen 443 ssl</code> block for this domain and change port 80's <code>location /</code> to a 301 redirect, keeping <code>/.well-known/acme-challenge/</code> on port 80; redeploy shared-host.</li>
+<li><strong>Renewal</strong> &mdash; already covered by the shared host's certbot service and weekly restart.</li>
+</ol>
+
+<h2 id="reset-db">reset-db.bat, and the reseed that does not happen</h2>
+<p><code>reset-db.bat</code> asks for a typed <code>YES</code>, then runs <code>docker compose down -v --remove-orphans</code> (removing the three containers <em>and the <code>pgdata</code> volume</em>, a real drop of the database files) and <code>docker compose up -d --build</code>, then prints <code>docker compose ps</code>. It touches no other project's containers or certificates, and leaves <code>.env</code> alone. It is also the required path for any database created before the migrations were re-squashed into one <code>InitialCreate</code> with the <code>__ef_migration</code> history table: such a database cannot be migrated forward and must be recreated.</p>
+<div class="danger"><span class="danger-title">Finding: nothing reseeds the database</span>
+<p>The script's header says it "lets the API reseed mock data (<code>MockData__Seed=true</code>)", and compose sets that variable. But <code>Startup</code> neither migrates nor seeds &mdash; its own comment says a real database "gets its dataset from the MockData.TestHarness console app" &mdash; and nothing in <code>WebsiteApi</code> reads <code>MockData:Seed</code>. After <code>reset-db.bat</code>, production has a correct, <strong>empty</strong> schema: no taxonomy, no jobs, no accounts, so every SEO landing page is empty and no demo login works until TestHarness is run against it.</p></div>
+
+<p>A database seeded before phase 3 has the old all-designations shortage badge data (the <code>AddShortageGeographicSplit</code> columns are empty until the market loader runs again) and unscaled seeded pay; reseed it to get the geographic badge and state-scaled pay.</p>
+<p>Phase 4 adds migrations <code>AddBuyerTables</code> and <code>AddHospitalMedicareRuralClass</code>; apply them and reseed to load the hospital and nursing-home tables.</p>
+
+<p>A database seeded before phase 2 of the market data work has jobs with no county, so the shortage badge, the location card and the shortage filter show nothing for them until it is reseeded: the migration <code>AddJobCountyFips</code> adds the column and tables but cannot know a job's ZIP.</p>
+
+<h3 id="reseeding">Reseeding production: an option, not a tested procedure</h3>
+<p>TestHarness reads <code>StandardConfig</code>, so environment variables override its settings without editing a file. One way to seed the server from the workstation:</p>
+<ol>
+<li>Open port 5434 in the Lightsail firewall, <strong>scoped to your own IP</strong>.</li>
+<li>From <code>src/</code>, run TestHarness with the server's connection string, for example <code>set ConnectionStrings__Default=Host=&lt;host&gt;;Port=5434;Database=locumtenens;Username=locumtenens;Password=&lt;POSTGRES_PASSWORD&gt;</code> then <code>dotnet run --project Nullref.LocumTenens.MockData.TestHarness</code>. Consider <code>MockData__JobsPerWeightUnit=5</code> (about 4,200 jobs) instead of the default 25 (about 20,800) over a remote link.</li>
+<li>Close the firewall rule again.</li>
+</ol>
+<p>TestHarness is destructive (<code>PurgeData</code> defaults to true) and has not been run against PostgreSQL since the re-squash, so check the connection string twice.</p>
+<!-- MAINT: Provisional. Once a real procedure exists (a seed container in compose, or a documented run), replace this section and remove MockData__Seed from compose and the reset-db.bat header. -->
+
+<h2 id="production-differences">How production differs from a dev machine</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Behavior</th><th>Effect in production</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Docuparse structured pass</td><td><code>clinician_employment</code> and <code>clinician_education</code> come out empty for every uploaded CV.</td><td>The hrXML pass loads <code>SrpAllInOne</code>, which P/Invokes <code>kernel32.dll</code>; on Linux it throws <code>DllNotFoundException</code>, Docuparse downgrades that to a warning, and the CV page says the sections were not extracted. Licenses, certifications, publications and the rest still parse. Fixing it needs a Windows host, a Windows sidecar for the parse, or a Docuparse build without <code>SrpAllInOne</code>.</td></tr>
+<tr><td>GeoLocation ApiGateway</td><td>Job writes store no coordinates; the mile-radius facet finds nothing and the city filter falls back to substring matching.</td><td>Nothing in this repo or its compose file hosts the gateway, and <code>GeoLocation:BaseUrl</code> defaults to <code>http://localhost:5200</code>, which inside <code>lt-api</code> is the container itself. The failure is silent by design. Provide a gateway and set <code>GeoLocation__BaseUrl</code> to enable it.</td></tr>
+<tr><td><code>calc_distance</code></td><td>Exists only because the <code>migrate</code> container runs the runner.</td><td>The function is not in a migration; a database migrated with bare <code>dotnet ef database update</code> has the columns but not the function, and every radius query fails.</td></tr>
+<tr><td>Rate limiting behind nginx</td><td>All visitors likely share <strong>one</strong> 100-requests-per-minute bucket.</td><td>The limiter partitions on <code>Connection.RemoteIpAddress</code> and the API has no <code>UseForwardedHeaders</code>, so every proxied request arrives from nginx's container address. A handful of concurrent visitors could start collecting 429s.</td></tr>
+<tr><td>Swagger</td><td>Not served.</td><td>Registered in Development only.</td></tr>
+</tbody></table></div>
+<!-- MAINT: The rate-limit row was derived from RateLimiterInstaller.cs (partitionKey: RemoteIpAddress) and the absence of any Forwarded/UseForwardedHeaders in WebsiteApi. Not observed live. Re-check if ForwardedHeaders middleware is added, and see security.html. -->
+
+<h2 id="before-deploying">Before you run deploy.bat</h2>
+<p>There is no CI (<code>.github/workflows</code> is empty) and <code>deploy.bat</code> runs no tests, so the gate is whatever you run first. From <code>src/</code>:</p>
+<div class="code-label">Windows workstation</div>
+<pre><code>dotnet test LocumTenens.slnx -c Release     <span class="c"># Release: ApiSpecTest fails on a stale openapi.json instead of rewriting it</span>
+cd Nullref.LocumTenens.Website
+npm run verify                               <span class="c"># check:api → typecheck → lint → test → build</span>
+npm run verify:smoke                         <span class="c"># optional: against a running, seeded local API</span></code></pre>
+<p>If the change touched the schema, apply it to a local PostgreSQL through the runner first (<code>dotnet run --project Nullref.LocumTenens.DataStorage.Migrations</code>); nothing else in the pipeline will have exercised it on the real provider. The <a href="testing.html">Testing Strategy</a> page lists what each suite proves.</p>
+<div class="maint"><span class="maint-title">Maintainer note</span>
+<p>Per <code>src/AGENTS.md</code>, the .NET build and tests have been verified on Linux only; the website's <code>node_modules</code> on the Windows host needs a fresh <code>npm install</code> before <code>npm run verify</code> will run there. The first Windows run of these commands is the one that matters before the next deploy.</p></div>

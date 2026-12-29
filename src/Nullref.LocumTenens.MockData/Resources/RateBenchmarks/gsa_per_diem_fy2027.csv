@@ -1,0 +1,643 @@
+StateAbbr,Destination,County,SeasonBegin,SeasonEnd,LodgingNightly,MealsDaily
+,Standard CONUS,,2026-10-01,2027-09-30,113,68
+AL,Birmingham,Jefferson,2026-10-01,2027-09-30,135,80
+AL,Gulf Shores,Baldwin,2026-10-01,2027-02-28,144,74
+AL,Gulf Shores,Baldwin,2027-03-01,2027-05-31,177,74
+AL,Gulf Shores,Baldwin,2027-06-01,2027-07-31,221,74
+AL,Gulf Shores,Baldwin,2027-08-01,2027-09-30,144,74
+AL,Huntsville,Madison,2026-10-01,2027-09-30,146,74
+AL,Mobile,Mobile,2026-10-01,2027-09-30,126,74
+AR,Hot Springs,Garland,2026-10-01,2027-09-30,115,68
+AZ,Grand Canyon / Flagstaff,Coconino / Yavapai less the city of Sedona,2026-10-01,2026-10-31,152,80
+AZ,Grand Canyon / Flagstaff,Coconino / Yavapai less the city of Sedona,2026-11-01,2027-02-28,113,80
+AZ,Grand Canyon / Flagstaff,Coconino / Yavapai less the city of Sedona,2027-03-01,2027-09-30,152,80
+AZ,Kayenta,Navajo,2026-10-01,2027-09-30,147,74
+AZ,Phoenix / Scottsdale,Maricopa,2026-10-01,2027-01-31,165,86
+AZ,Phoenix / Scottsdale,Maricopa,2027-02-01,2027-03-31,232,86
+AZ,Phoenix / Scottsdale,Maricopa,2027-04-01,2027-05-31,171,86
+AZ,Phoenix / Scottsdale,Maricopa,2027-06-01,2027-08-31,122,86
+AZ,Phoenix / Scottsdale,Maricopa,2027-09-01,2027-09-30,165,86
+AZ,Sedona,City Limits of Sedona,2026-10-01,2026-12-31,220,92
+AZ,Sedona,City Limits of Sedona,2027-01-01,2027-02-28,172,92
+AZ,Sedona,City Limits of Sedona,2027-03-01,2027-04-30,282,92
+AZ,Sedona,City Limits of Sedona,2027-05-01,2027-08-31,189,92
+AZ,Sedona,City Limits of Sedona,2027-09-01,2027-09-30,220,92
+AZ,Tucson,Pima,2026-10-01,2026-12-31,154,80
+AZ,Tucson,Pima,2027-01-01,2027-03-31,208,80
+AZ,Tucson,Pima,2027-04-01,2027-09-30,154,80
+CA,Antioch / Brentwood / Concord,Contra Costa,2026-10-01,2027-09-30,147,86
+CA,Bakersfield / Ridgecrest,Kern,2026-10-01,2027-09-30,164,74
+CA,Barstow / Ontario / Victorville,San Bernardino,2026-10-01,2027-09-30,129,86
+CA,Death Valley,Inyo / NAWS China Lake,2026-10-01,2027-09-30,154,80
+CA,Eureka / Arcata / McKinleyville,Humboldt,2026-10-01,2027-05-31,130,86
+CA,Eureka / Arcata / McKinleyville,Humboldt,2027-06-01,2027-08-31,181,86
+CA,Eureka / Arcata / McKinleyville,Humboldt,2027-09-01,2027-09-30,130,86
+CA,Fresno,Fresno,2026-10-01,2027-09-30,136,86
+CA,Los Angeles,Los Angeles / Orange / Ventura / Edwards AFB less the city of Santa Monica,2026-10-01,2027-09-30,199,86
+CA,Mammoth Lakes,Mono,2026-10-01,2026-11-30,146,86
+CA,Mammoth Lakes,Mono,2026-12-01,2027-03-31,208,86
+CA,Mammoth Lakes,Mono,2027-04-01,2027-09-30,146,86
+CA,Mill Valley / San Rafael / Novato,Marin,2026-10-01,2027-09-30,169,92
+CA,Monterey,Monterey,2026-10-01,2027-01-31,196,92
+CA,Monterey,Monterey,2027-02-01,2027-06-30,209,92
+CA,Monterey,Monterey,2027-07-01,2027-08-31,293,92
+CA,Monterey,Monterey,2027-09-01,2027-09-30,196,92
+CA,Napa,Napa,2026-10-01,2026-11-30,266,92
+CA,Napa,Napa,2026-12-01,2027-03-31,194,92
+CA,Napa,Napa,2027-04-01,2027-09-30,266,92
+CA,Oakhurst,Madera,2026-10-01,2027-09-30,137,80
+CA,Oakland,Alameda,2026-10-01,2027-09-30,152,92
+CA,Palm Springs,Riverside,2026-10-01,2027-01-31,186,86
+CA,Palm Springs,Riverside,2027-02-01,2027-04-30,192,86
+CA,Palm Springs,Riverside,2027-05-01,2027-09-30,141,86
+CA,Point Arena / Gualala,Mendocino,2026-10-01,2027-09-30,134,86
+CA,Sacramento,Sacramento,2026-10-01,2027-09-30,156,86
+CA,San Diego,San Diego,2026-10-01,2027-05-31,208,86
+CA,San Diego,San Diego,2027-06-01,2027-07-31,249,86
+CA,San Diego,San Diego,2027-08-01,2027-09-30,208,86
+CA,San Francisco,San Francisco,2026-10-01,2026-12-31,279,92
+CA,San Francisco,San Francisco,2027-01-01,2027-03-31,325,92
+CA,San Francisco,San Francisco,2027-04-01,2027-08-31,232,92
+CA,San Francisco,San Francisco,2027-09-01,2027-09-30,279,92
+CA,San Luis Obispo,San Luis Obispo,2026-10-01,2027-05-31,170,86
+CA,San Luis Obispo,San Luis Obispo,2027-06-01,2027-07-31,213,86
+CA,San Luis Obispo,San Luis Obispo,2027-08-01,2027-09-30,170,86
+CA,San Mateo / Foster City / Belmont,San Mateo,2026-10-01,2026-11-30,217,86
+CA,San Mateo / Foster City / Belmont,San Mateo,2026-12-01,2027-08-31,194,86
+CA,San Mateo / Foster City / Belmont,San Mateo,2027-09-01,2027-09-30,217,86
+CA,Santa Barbara,Santa Barbara,2026-10-01,2027-06-30,214,92
+CA,Santa Barbara,Santa Barbara,2027-07-01,2027-08-31,277,92
+CA,Santa Barbara,Santa Barbara,2027-09-01,2027-09-30,214,92
+CA,Santa Cruz,Santa Cruz,2026-10-01,2027-05-31,149,86
+CA,Santa Cruz,Santa Cruz,2027-06-01,2027-08-31,181,86
+CA,Santa Cruz,Santa Cruz,2027-09-01,2027-09-30,149,86
+CA,Santa Monica,City limits of Santa Monica,2026-10-01,2027-09-30,283,92
+CA,Santa Rosa,Sonoma,2026-10-01,2027-09-30,163,86
+CA,South Lake Tahoe,El Dorado,2026-10-01,2026-11-30,198,86
+CA,South Lake Tahoe,El Dorado,2026-12-01,2027-03-31,262,86
+CA,South Lake Tahoe,El Dorado,2027-04-01,2027-05-31,168,86
+CA,South Lake Tahoe,El Dorado,2027-06-01,2027-09-30,198,86
+CA,Stockton,San Joaquin,2026-10-01,2027-09-30,137,74
+CA,Sunnyvale / Palo Alto / San Jose,Santa Clara,2026-10-01,2027-09-30,218,92
+CA,Tahoe City,Placer,2026-10-01,2027-09-30,132,86
+CA,Truckee,Nevada,2026-10-01,2026-11-30,148,86
+CA,Truckee,Nevada,2026-12-01,2027-02-28,178,86
+CA,Truckee,Nevada,2027-03-01,2027-05-31,151,86
+CA,Truckee,Nevada,2027-06-01,2027-09-30,174,86
+CA,Visalia,Tulare,2026-10-01,2027-09-30,136,80
+CA,West Sacramento / Davis,Yolo,2026-10-01,2027-09-30,148,80
+CA,Yosemite National Park,Mariposa,2026-10-01,2026-11-30,184,86
+CA,Yosemite National Park,Mariposa,2026-12-01,2027-04-30,212,86
+CA,Yosemite National Park,Mariposa,2027-05-01,2027-09-30,184,86
+CO,Aspen,Pitkin,2026-10-01,2026-11-30,173,92
+CO,Aspen,Pitkin,2026-12-01,2027-03-31,419,92
+CO,Aspen,Pitkin,2027-04-01,2027-09-30,217,92
+CO,Boulder / Broomfield,Boulder / Broomfield,2026-10-01,2026-10-31,173,80
+CO,Boulder / Broomfield,Boulder / Broomfield,2026-11-01,2027-04-30,125,80
+CO,Boulder / Broomfield,Boulder / Broomfield,2027-05-01,2027-09-30,173,80
+CO,Colorado Springs,El Paso,2026-10-01,2027-05-31,128,86
+CO,Colorado Springs,El Paso,2027-06-01,2027-08-31,176,86
+CO,Colorado Springs,El Paso,2027-09-01,2027-09-30,128,86
+CO,Cortez,Montezuma,2026-10-01,2026-10-31,140,74
+CO,Cortez,Montezuma,2026-11-01,2027-04-30,113,74
+CO,Cortez,Montezuma,2027-05-01,2027-09-30,140,74
+CO,Crested Butte / Gunnison,Gunnison,2026-10-01,2026-10-31,179,86
+CO,Crested Butte / Gunnison,Gunnison,2026-11-01,2027-03-31,150,86
+CO,Crested Butte / Gunnison,Gunnison,2027-04-01,2027-05-31,140,86
+CO,Crested Butte / Gunnison,Gunnison,2027-06-01,2027-09-30,179,86
+CO,Denver / Aurora,Denver / Adams / Arapahoe / Jefferson,2026-10-01,2026-10-31,227,92
+CO,Denver / Aurora,Denver / Adams / Arapahoe / Jefferson,2026-11-01,2027-03-31,170,92
+CO,Denver / Aurora,Denver / Adams / Arapahoe / Jefferson,2027-04-01,2027-09-30,227,92
+CO,Douglas,Douglas,2026-10-01,2027-05-31,113,80
+CO,Douglas,Douglas,2027-06-01,2027-08-31,139,80
+CO,Douglas,Douglas,2027-09-01,2027-09-30,113,80
+CO,Durango,La Plata,2026-10-01,2027-05-31,122,80
+CO,Durango,La Plata,2027-06-01,2027-09-30,190,80
+CO,Fort Collins / Loveland,Larimer,2026-10-01,2027-05-31,120,80
+CO,Fort Collins / Loveland,Larimer,2027-06-01,2027-08-31,157,80
+CO,Fort Collins / Loveland,Larimer,2027-09-01,2027-09-30,120,80
+CO,Grand Lake,Grand,2026-10-01,2026-11-30,152,86
+CO,Grand Lake,Grand,2026-12-01,2027-03-31,182,86
+CO,Grand Lake,Grand,2027-04-01,2027-05-31,128,86
+CO,Grand Lake,Grand,2027-06-01,2027-09-30,152,86
+CO,Montrose,Montrose,2026-10-01,2026-10-31,194,74
+CO,Montrose,Montrose,2026-11-01,2027-05-31,143,74
+CO,Montrose,Montrose,2027-06-01,2027-09-30,194,74
+CO,Silverthorne / Breckenridge,Summit,2026-10-01,2026-11-30,164,92
+CO,Silverthorne / Breckenridge,Summit,2026-12-01,2027-03-31,296,92
+CO,Silverthorne / Breckenridge,Summit,2027-04-01,2027-09-30,164,92
+CO,Steamboat Springs,Routt,2026-10-01,2026-11-30,135,92
+CO,Steamboat Springs,Routt,2026-12-01,2027-03-31,299,92
+CO,Steamboat Springs,Routt,2027-04-01,2027-05-31,126,92
+CO,Steamboat Springs,Routt,2027-06-01,2027-09-30,188,92
+CO,Telluride,San Miguel,2026-10-01,2026-11-30,186,92
+CO,Telluride,San Miguel,2026-12-01,2027-03-31,367,92
+CO,Telluride,San Miguel,2027-04-01,2027-09-30,186,92
+CO,Vail,Eagle,2026-10-01,2026-11-30,205,92
+CO,Vail,Eagle,2026-12-01,2027-03-31,417,92
+CO,Vail,Eagle,2027-04-01,2027-09-30,205,92
+CT,Bridgeport / Danbury,Fairfield,2026-10-01,2027-09-30,156,86
+CT,Hartford,Hartford,2026-10-01,2027-09-30,146,80
+CT,New Haven,New Haven,2026-10-01,2027-09-30,132,80
+CT,New London / Groton,New London,2026-10-01,2027-09-30,149,86
+DC,District of Columbia,"Washington DC (also the cities of Alexandria, Falls Church and Fairfax, and the counties of Arlington and Fairfax, in Virginia; and the counties of Montgomery and Prince George's in Maryland)",2026-10-01,2026-10-31,287,92
+DC,District of Columbia,"Washington DC (also the cities of Alexandria, Falls Church and Fairfax, and the counties of Arlington and Fairfax, in Virginia; and the counties of Montgomery and Prince George's in Maryland)",2026-11-01,2027-02-28,203,92
+DC,District of Columbia,"Washington DC (also the cities of Alexandria, Falls Church and Fairfax, and the counties of Arlington and Fairfax, in Virginia; and the counties of Montgomery and Prince George's in Maryland)",2027-03-01,2027-06-30,295,92
+DC,District of Columbia,"Washington DC (also the cities of Alexandria, Falls Church and Fairfax, and the counties of Arlington and Fairfax, in Virginia; and the counties of Montgomery and Prince George's in Maryland)",2027-07-01,2027-08-31,192,92
+DC,District of Columbia,"Washington DC (also the cities of Alexandria, Falls Church and Fairfax, and the counties of Arlington and Fairfax, in Virginia; and the counties of Montgomery and Prince George's in Maryland)",2027-09-01,2027-09-30,287,92
+DE,Lewes,Sussex,2026-10-01,2027-05-31,126,74
+DE,Lewes,Sussex,2027-06-01,2027-08-31,216,74
+DE,Lewes,Sussex,2027-09-01,2027-09-30,126,74
+DE,Wilmington,New Castle,2026-10-01,2027-09-30,127,74
+FL,Boca Raton / Delray Beach / Jupiter,Palm Beach / Hendry,2026-10-01,2026-12-31,186,86
+FL,Boca Raton / Delray Beach / Jupiter,Palm Beach / Hendry,2027-01-01,2027-04-30,265,86
+FL,Boca Raton / Delray Beach / Jupiter,Palm Beach / Hendry,2027-05-01,2027-09-30,157,86
+FL,Bradenton,Manatee,2026-10-01,2027-01-31,157,80
+FL,Bradenton,Manatee,2027-02-01,2027-03-31,237,80
+FL,Bradenton,Manatee,2027-04-01,2027-09-30,151,80
+FL,Cocoa Beach,Brevard,2026-10-01,2027-01-31,166,74
+FL,Cocoa Beach,Brevard,2027-02-01,2027-03-31,212,74
+FL,Cocoa Beach,Brevard,2027-04-01,2027-09-30,166,74
+FL,Daytona Beach,Volusia,2026-10-01,2026-12-31,128,80
+FL,Daytona Beach,Volusia,2027-01-01,2027-04-30,158,80
+FL,Daytona Beach,Volusia,2027-05-01,2027-07-31,138,80
+FL,Daytona Beach,Volusia,2027-08-01,2027-09-30,128,80
+FL,Fort Lauderdale,Broward,2026-10-01,2026-12-31,180,86
+FL,Fort Lauderdale,Broward,2027-01-01,2027-04-30,232,86
+FL,Fort Lauderdale,Broward,2027-05-01,2027-09-30,150,86
+FL,Fort Myers,Lee,2026-10-01,2026-12-31,141,80
+FL,Fort Myers,Lee,2027-01-01,2027-04-30,213,80
+FL,Fort Myers,Lee,2027-05-01,2027-09-30,141,80
+FL,Fort Walton Beach / De Funiak Springs,Okaloosa / Walton,2026-10-01,2026-10-31,171,86
+FL,Fort Walton Beach / De Funiak Springs,Okaloosa / Walton,2026-11-01,2027-02-28,113,86
+FL,Fort Walton Beach / De Funiak Springs,Okaloosa / Walton,2027-03-01,2027-05-31,190,86
+FL,Fort Walton Beach / De Funiak Springs,Okaloosa / Walton,2027-06-01,2027-07-31,274,86
+FL,Fort Walton Beach / De Funiak Springs,Okaloosa / Walton,2027-08-01,2027-09-30,171,86
+FL,Gulf Breeze,Santa Rosa,2026-10-01,2027-02-28,131,74
+FL,Gulf Breeze,Santa Rosa,2027-03-01,2027-05-31,164,74
+FL,Gulf Breeze,Santa Rosa,2027-06-01,2027-07-31,210,74
+FL,Gulf Breeze,Santa Rosa,2027-08-01,2027-09-30,131,74
+FL,Key West,Monroe,2026-10-01,2026-11-30,279,86
+FL,Key West,Monroe,2026-12-01,2027-01-31,383,86
+FL,Key West,Monroe,2027-02-01,2027-04-30,452,86
+FL,Key West,Monroe,2027-05-01,2027-09-30,267,86
+FL,Miami,Miami-Dade,2026-10-01,2026-11-30,151,92
+FL,Miami,Miami-Dade,2026-12-01,2027-01-31,219,92
+FL,Miami,Miami-Dade,2027-02-01,2027-03-31,244,92
+FL,Miami,Miami-Dade,2027-04-01,2027-05-31,194,92
+FL,Miami,Miami-Dade,2027-06-01,2027-09-30,151,92
+FL,Naples,Collier,2026-10-01,2026-11-30,170,80
+FL,Naples,Collier,2026-12-01,2027-01-31,267,80
+FL,Naples,Collier,2027-02-01,2027-04-30,326,80
+FL,Naples,Collier,2027-05-01,2027-09-30,170,80
+FL,Orlando,Orange,2026-10-01,2026-12-31,145,80
+FL,Orlando,Orange,2027-01-01,2027-03-31,178,80
+FL,Orlando,Orange,2027-04-01,2027-09-30,145,80
+FL,Panama City,Bay,2026-10-01,2027-02-28,115,80
+FL,Panama City,Bay,2027-03-01,2027-05-31,149,80
+FL,Panama City,Bay,2027-06-01,2027-07-31,195,80
+FL,Panama City,Bay,2027-08-01,2027-09-30,115,80
+FL,Pensacola,Escambia,2026-10-01,2027-02-28,127,74
+FL,Pensacola,Escambia,2027-03-01,2027-05-31,154,74
+FL,Pensacola,Escambia,2027-06-01,2027-07-31,188,74
+FL,Pensacola,Escambia,2027-08-01,2027-09-30,127,74
+FL,Punta Gorda,Charlotte,2026-10-01,2027-01-31,127,74
+FL,Punta Gorda,Charlotte,2027-02-01,2027-03-31,202,74
+FL,Punta Gorda,Charlotte,2027-04-01,2027-09-30,127,74
+FL,Sarasota,Sarasota,2026-10-01,2027-01-31,146,86
+FL,Sarasota,Sarasota,2027-02-01,2027-04-30,205,86
+FL,Sarasota,Sarasota,2027-05-01,2027-09-30,131,86
+FL,Sebring,Highlands,2026-10-01,2027-01-31,148,74
+FL,Sebring,Highlands,2027-02-01,2027-03-31,236,74
+FL,Sebring,Highlands,2027-04-01,2027-09-30,148,74
+FL,St. Augustine,St. Johns,2026-10-01,2026-11-30,157,80
+FL,St. Augustine,St. Johns,2026-12-01,2027-03-31,178,80
+FL,St. Augustine,St. Johns,2027-04-01,2027-09-30,157,80
+FL,Stuart,Martin,2026-10-01,2027-01-31,154,80
+FL,Stuart,Martin,2027-02-01,2027-03-31,238,80
+FL,Stuart,Martin,2027-04-01,2027-09-30,154,80
+FL,Tallahassee,Leon,2026-10-01,2026-12-31,113,80
+FL,Tallahassee,Leon,2027-01-01,2027-04-30,138,80
+FL,Tallahassee,Leon,2027-05-01,2027-09-30,113,80
+FL,Tampa / St. Petersburg,Pinellas / Hillsborough,2026-10-01,2027-01-31,155,80
+FL,Tampa / St. Petersburg,Pinellas / Hillsborough,2027-02-01,2027-04-30,212,80
+FL,Tampa / St. Petersburg,Pinellas / Hillsborough,2027-05-01,2027-09-30,155,80
+FL,Vero Beach,Indian River,2026-10-01,2026-11-30,181,74
+FL,Vero Beach,Indian River,2026-12-01,2027-04-30,259,74
+FL,Vero Beach,Indian River,2027-05-01,2027-09-30,181,74
+GA,Athens,Clarke,2026-10-01,2027-09-30,154,74
+GA,Atlanta,Fulton / Dekalb,2026-10-01,2026-12-31,188,86
+GA,Atlanta,Fulton / Dekalb,2027-01-01,2027-03-31,207,86
+GA,Atlanta,Fulton / Dekalb,2027-04-01,2027-09-30,188,86
+GA,Augusta,Richmond,2026-10-01,2027-04-30,131,74
+GA,Augusta,Richmond,2027-05-01,2027-06-30,113,74
+GA,Augusta,Richmond,2027-07-01,2027-09-30,131,74
+GA,Jekyll Island / Brunswick,Glynn,2026-10-01,2027-02-28,176,86
+GA,Jekyll Island / Brunswick,Glynn,2027-03-01,2027-07-31,230,86
+GA,Jekyll Island / Brunswick,Glynn,2027-08-01,2027-09-30,176,86
+GA,Marietta,Cobb,2026-10-01,2027-09-30,131,74
+GA,Savannah,Chatham,2026-10-01,2027-02-28,153,80
+GA,Savannah,Chatham,2027-03-01,2027-04-30,186,80
+GA,Savannah,Chatham,2027-05-01,2027-09-30,153,80
+IA,Dallas,Dallas,2026-10-01,2027-09-30,117,80
+IA,Des Moines,Polk,2026-10-01,2027-09-30,122,80
+ID,Boise,Ada,2026-10-01,2026-10-31,201,86
+ID,Boise,Ada,2026-11-01,2027-05-31,176,86
+ID,Boise,Ada,2027-06-01,2027-09-30,201,86
+ID,Coeur d'Alene,Kootenai,2026-10-01,2027-05-31,148,74
+ID,Coeur d'Alene,Kootenai,2027-06-01,2027-08-31,227,74
+ID,Coeur d'Alene,Kootenai,2027-09-01,2027-09-30,148,74
+ID,Sun Valley / Ketchum,Blaine / Elmore,2026-10-01,2026-11-30,184,80
+ID,Sun Valley / Ketchum,Blaine / Elmore,2026-12-01,2027-03-31,316,80
+ID,Sun Valley / Ketchum,Blaine / Elmore,2027-04-01,2027-05-31,183,80
+ID,Sun Valley / Ketchum,Blaine / Elmore,2027-06-01,2027-09-30,293,80
+IL,Bolingbrook / Romeoville / Lemont,Will,2026-10-01,2027-09-30,119,74
+IL,Chicago,Cook / Lake,2026-10-01,2026-11-30,232,92
+IL,Chicago,Cook / Lake,2026-12-01,2027-03-31,148,92
+IL,Chicago,Cook / Lake,2027-04-01,2027-06-30,238,92
+IL,Chicago,Cook / Lake,2027-07-01,2027-08-31,213,92
+IL,Chicago,Cook / Lake,2027-09-01,2027-09-30,232,92
+IL,East St. Louis / O'Fallon / Fairview Heights,St. Clair,2026-10-01,2027-09-30,156,86
+IL,Oakbrook Terrace,DuPage,2026-10-01,2027-09-30,123,80
+IN,Bloomington,Monroe,2026-10-01,2027-04-30,121,74
+IN,Bloomington,Monroe,2027-05-01,2027-08-31,154,74
+IN,Bloomington,Monroe,2027-09-01,2027-09-30,121,74
+IN,Indianapolis / Carmel,Marion / Hamilton,2026-10-01,2027-09-30,140,80
+IN,Lafayette / West Lafayette,Tippecanoe,2026-10-01,2027-09-30,132,74
+KS,Kansas City / Overland Park,Wyandotte / Johnson / Leavenworth,2026-10-01,2027-09-30,139,80
+KY,Boone,Boone,2026-10-01,2027-09-30,119,68
+KY,Kenton,Kenton,2026-10-01,2027-09-30,170,86
+KY,Lexington,Fayette,2026-10-01,2027-09-30,125,80
+KY,Louisville,Jefferson,2026-10-01,2026-10-31,180,80
+KY,Louisville,Jefferson,2026-11-01,2027-01-31,132,80
+KY,Louisville,Jefferson,2027-02-01,2027-05-31,185,80
+KY,Louisville,Jefferson,2027-06-01,2027-08-31,158,80
+KY,Louisville,Jefferson,2027-09-01,2027-09-30,180,80
+LA,Alexandria / Leesville / Natchitoches,Allen / Jefferson Davis / Natchitoches / Rapides / Vernon Parishes,2026-10-01,2027-09-30,118,68
+LA,New Orleans,Orleans / Jefferson Parishes,2026-10-01,2027-01-31,162,80
+LA,New Orleans,Orleans / Jefferson Parishes,2027-02-01,2027-05-31,188,80
+LA,New Orleans,Orleans / Jefferson Parishes,2027-06-01,2027-08-31,138,80
+LA,New Orleans,Orleans / Jefferson Parishes,2027-09-01,2027-09-30,162,80
+MA,Andover,Essex,2026-10-01,2027-09-30,137,80
+MA,Boston / Cambridge,"Suffolk, city of Cambridge",2026-10-01,2026-10-31,365,92
+MA,Boston / Cambridge,"Suffolk, city of Cambridge",2026-11-01,2027-02-28,213,92
+MA,Boston / Cambridge,"Suffolk, city of Cambridge",2027-03-01,2027-08-31,305,92
+MA,Boston / Cambridge,"Suffolk, city of Cambridge",2027-09-01,2027-09-30,365,92
+MA,Burlington / Woburn,Middlesex less the city of Cambridge,2026-10-01,2026-10-31,187,86
+MA,Burlington / Woburn,Middlesex less the city of Cambridge,2026-11-01,2027-04-30,152,86
+MA,Burlington / Woburn,Middlesex less the city of Cambridge,2027-05-01,2027-09-30,187,86
+MA,Falmouth,City limits of Falmouth,2026-10-01,2027-05-31,138,86
+MA,Falmouth,City limits of Falmouth,2027-06-01,2027-08-31,247,86
+MA,Falmouth,City limits of Falmouth,2027-09-01,2027-09-30,138,86
+MA,Hyannis,Barnstable less the city of Falmouth,2026-10-01,2027-06-30,131,92
+MA,Hyannis,Barnstable less the city of Falmouth,2027-07-01,2027-08-31,220,92
+MA,Hyannis,Barnstable less the city of Falmouth,2027-09-01,2027-09-30,131,92
+MA,Martha's Vineyard,Dukes,2026-10-01,2027-05-31,199,92
+MA,Martha's Vineyard,Dukes,2027-06-01,2027-09-30,473,92
+MA,Nantucket,Nantucket,2026-10-01,2027-05-31,171,92
+MA,Nantucket,Nantucket,2027-06-01,2027-09-30,487,92
+MA,Northampton,Hampshire,2026-10-01,2027-09-30,157,80
+MA,Pittsfield,Berkshire,2026-10-01,2027-06-30,142,86
+MA,Pittsfield,Berkshire,2027-07-01,2027-08-31,188,86
+MA,Pittsfield,Berkshire,2027-09-01,2027-09-30,142,86
+MA,Plymouth / Taunton / New Bedford,Plymouth / Bristol,2026-10-01,2027-09-30,127,80
+MA,Quincy,Norfolk,2026-10-01,2026-10-31,190,80
+MA,Quincy,Norfolk,2026-11-01,2027-04-30,146,80
+MA,Quincy,Norfolk,2027-05-01,2027-09-30,190,80
+MA,Springfield,Hampden,2026-10-01,2027-09-30,131,74
+MA,Worcester,Worcester,2026-10-01,2027-09-30,140,80
+MD,Aberdeen / Bel Air / Belcamp,Harford,2026-10-01,2027-09-30,117,74
+MD,Annapolis,Anne Arundel,2026-10-01,2026-10-31,169,80
+MD,Annapolis,Anne Arundel,2026-11-01,2027-04-30,130,80
+MD,Annapolis,Anne Arundel,2027-05-01,2027-09-30,169,80
+MD,Baltimore City,Baltimore City,2026-10-01,2027-09-30,166,86
+MD,Cambridge / St. Michaels,Dorchester / Talbot,2026-10-01,2027-05-31,147,80
+MD,Cambridge / St. Michaels,Dorchester / Talbot,2027-06-01,2027-08-31,195,80
+MD,Cambridge / St. Michaels,Dorchester / Talbot,2027-09-01,2027-09-30,147,80
+MD,Centreville,Queen Anne,2026-10-01,2026-10-31,164,74
+MD,Centreville,Queen Anne,2026-11-01,2027-04-30,127,74
+MD,Centreville,Queen Anne,2027-05-01,2027-09-30,164,74
+MD,Columbia,Howard,2026-10-01,2027-09-30,116,86
+MD,Ocean City,Worcester,2026-10-01,2027-05-31,115,80
+MD,Ocean City,Worcester,2027-06-01,2027-08-31,306,80
+MD,Ocean City,Worcester,2027-09-01,2027-09-30,115,80
+ME,Bar Harbor / Rockport,Hancock / Knox,2026-10-01,2026-10-31,276,92
+ME,Bar Harbor / Rockport,Hancock / Knox,2026-11-01,2027-04-30,137,92
+ME,Bar Harbor / Rockport,Hancock / Knox,2027-05-01,2027-06-30,212,92
+ME,Bar Harbor / Rockport,Hancock / Knox,2027-07-01,2027-08-31,320,92
+ME,Bar Harbor / Rockport,Hancock / Knox,2027-09-01,2027-09-30,276,92
+ME,Kennebunk / Kittery / Sanford,York,2026-10-01,2026-10-31,184,86
+ME,Kennebunk / Kittery / Sanford,York,2026-11-01,2027-06-30,130,86
+ME,Kennebunk / Kittery / Sanford,York,2027-07-01,2027-08-31,229,86
+ME,Kennebunk / Kittery / Sanford,York,2027-09-01,2027-09-30,184,86
+ME,Portland,Cumberland / Sagadahoc,2026-10-01,2026-10-31,216,80
+ME,Portland,Cumberland / Sagadahoc,2026-11-01,2027-05-31,119,80
+ME,Portland,Cumberland / Sagadahoc,2027-06-01,2027-09-30,216,80
+MI,Ann Arbor,Washtenaw,2026-10-01,2027-09-30,140,80
+MI,Detroit,Wayne,2026-10-01,2027-09-30,160,74
+MI,Grand Rapids,Kent,2026-10-01,2027-09-30,120,80
+MI,Holland,Ottawa,2026-10-01,2027-04-30,118,74
+MI,Holland,Ottawa,2027-05-01,2027-08-31,158,74
+MI,Holland,Ottawa,2027-09-01,2027-09-30,118,74
+MI,Mackinac Island,Mackinac,2026-10-01,2026-10-31,142,86
+MI,Mackinac Island,Mackinac,2026-11-01,2027-06-30,122,86
+MI,Mackinac Island,Mackinac,2027-07-01,2027-08-31,197,86
+MI,Mackinac Island,Mackinac,2027-09-01,2027-09-30,142,86
+MI,Midland,Midland,2026-10-01,2027-09-30,138,74
+MI,Muskegon,Muskegon,2026-10-01,2027-05-31,113,68
+MI,Muskegon,Muskegon,2027-06-01,2027-08-31,157,68
+MI,Muskegon,Muskegon,2027-09-01,2027-09-30,113,68
+MI,Petoskey,Emmet,2026-10-01,2026-10-31,179,86
+MI,Petoskey,Emmet,2026-11-01,2027-05-31,123,86
+MI,Petoskey,Emmet,2027-06-01,2027-08-31,230,86
+MI,Petoskey,Emmet,2027-09-01,2027-09-30,179,86
+MI,Pontiac / Auburn Hills,Oakland,2026-10-01,2027-09-30,120,80
+MI,South Haven,Van Buren,2026-10-01,2027-05-31,113,68
+MI,South Haven,Van Buren,2027-06-01,2027-08-31,148,68
+MI,South Haven,Van Buren,2027-09-01,2027-09-30,113,68
+MI,Traverse City,Grand Traverse,2026-10-01,2026-10-31,158,80
+MI,Traverse City,Grand Traverse,2026-11-01,2027-06-30,134,80
+MI,Traverse City,Grand Traverse,2027-07-01,2027-08-31,235,80
+MI,Traverse City,Grand Traverse,2027-09-01,2027-09-30,158,80
+MN,Duluth,St. Louis,2026-10-01,2026-10-31,220,86
+MN,Duluth,St. Louis,2026-11-01,2027-05-31,159,86
+MN,Duluth,St. Louis,2027-06-01,2027-09-30,220,86
+MN,Minneapolis / St. Paul,Hennepin / Ramsey,2026-10-01,2027-09-30,153,92
+MN,Rochester,Olmsted,2026-10-01,2027-09-30,139,80
+MO,Kansas City,Jackson / Clay / Cass / Platte,2026-10-01,2027-09-30,139,80
+MO,St. Louis,St. Louis / St. Louis City / St. Charles,2026-10-01,2027-09-30,156,86
+MS,Oxford,Lafayette,2026-10-01,2027-09-30,146,68
+MS,Southaven,Desoto,2026-10-01,2027-09-30,132,68
+MS,Starkville,Oktibbeha,2026-10-01,2027-09-30,133,68
+MT,Big Sky / West Yellowstone/Gardiner,Gallatin/Park,2026-10-01,2027-05-31,169,80
+MT,Big Sky / West Yellowstone/Gardiner,Gallatin/Park,2027-06-01,2027-09-30,326,80
+MT,Helena,Lewis and Clark,2026-10-01,2027-09-30,140,74
+MT,Kalispell/Whitefish,Flathead,2026-10-01,2027-06-30,126,80
+MT,Kalispell/Whitefish,Flathead,2027-07-01,2027-09-30,244,80
+MT,Missoula,Missoula,2026-10-01,2027-05-31,135,74
+MT,Missoula,Missoula,2027-06-01,2027-09-30,199,74
+NC,Asheville,Buncombe,2026-10-01,2026-12-31,145,80
+NC,Asheville,Buncombe,2027-01-01,2027-09-30,125,80
+NC,Atlantic Beach / Morehead City,Carteret,2026-10-01,2026-10-31,141,74
+NC,Atlantic Beach / Morehead City,Carteret,2026-11-01,2027-04-30,123,74
+NC,Atlantic Beach / Morehead City,Carteret,2027-05-01,2027-08-31,178,74
+NC,Atlantic Beach / Morehead City,Carteret,2027-09-01,2027-09-30,141,74
+NC,Chapel Hill,Orange,2026-10-01,2027-09-30,153,80
+NC,Charlotte,Mecklenburg,2026-10-01,2027-09-30,143,80
+NC,Durham,Durham,2026-10-01,2027-09-30,124,74
+NC,Fayetteville,Cumberland,2026-10-01,2027-09-30,129,68
+NC,Greensboro,Guilford,2026-10-01,2026-10-31,130,74
+NC,Greensboro,Guilford,2026-11-01,2027-03-31,116,74
+NC,Greensboro,Guilford,2027-04-01,2027-09-30,130,74
+NC,Kill Devil Hills,Dare,2026-10-01,2026-10-31,166,74
+NC,Kill Devil Hills,Dare,2026-11-01,2027-03-31,120,74
+NC,Kill Devil Hills,Dare,2027-04-01,2027-05-31,190,74
+NC,Kill Devil Hills,Dare,2027-06-01,2027-08-31,267,74
+NC,Kill Devil Hills,Dare,2027-09-01,2027-09-30,166,74
+NC,Raleigh,Wake,2026-10-01,2027-09-30,142,74
+NC,Wilmington,New Hanover,2026-10-01,2026-10-31,144,74
+NC,Wilmington,New Hanover,2026-11-01,2027-02-28,113,74
+NC,Wilmington,New Hanover,2027-03-01,2027-05-31,145,74
+NC,Wilmington,New Hanover,2027-06-01,2027-07-31,170,74
+NC,Wilmington,New Hanover,2027-08-01,2027-09-30,144,74
+NE,Omaha,Douglas,2026-10-01,2027-09-30,128,80
+NH,Concord,Merrimack,2026-10-01,2027-09-30,127,74
+NH,Conway,Carroll,2026-10-01,2026-10-31,168,80
+NH,Conway,Carroll,2026-11-01,2027-05-31,131,80
+NH,Conway,Carroll,2027-06-01,2027-09-30,168,80
+NH,Durham,Strafford,2026-10-01,2027-05-31,127,74
+NH,Durham,Strafford,2027-06-01,2027-08-31,156,74
+NH,Durham,Strafford,2027-09-01,2027-09-30,127,74
+NH,Laconia,Belknap,2026-10-01,2026-10-31,191,74
+NH,Laconia,Belknap,2026-11-01,2027-05-31,145,74
+NH,Laconia,Belknap,2027-06-01,2027-09-30,191,74
+NH,Lebanon / Lincoln / West Lebanon,Grafton,2026-10-01,2026-10-31,186,74
+NH,Lebanon / Lincoln / West Lebanon,Grafton,2026-11-01,2027-05-31,150,74
+NH,Lebanon / Lincoln / West Lebanon,Grafton,2027-06-01,2027-09-30,186,74
+NH,Manchester,Hillsborough,2026-10-01,2027-09-30,136,74
+NH,Portsmouth,Rockingham,2026-10-01,2026-10-31,186,74
+NH,Portsmouth,Rockingham,2026-11-01,2027-05-31,129,74
+NH,Portsmouth,Rockingham,2027-06-01,2027-09-30,186,74
+NJ,Cherry Hill / Moorestown,Camden / Burlington,2026-10-01,2027-09-30,115,80
+NJ,Eatontown / Freehold,Monmouth,2026-10-01,2027-09-30,148,86
+NJ,Edison / Piscataway,Middlesex,2026-10-01,2027-09-30,123,80
+NJ,Flemington,Hunterdon,2026-10-01,2027-09-30,128,80
+NJ,Newark,Essex / Bergen / Hudson / Passaic,2026-10-01,2026-12-31,175,86
+NJ,Newark,Essex / Bergen / Hudson / Passaic,2027-01-01,2027-08-31,164,86
+NJ,Newark,Essex / Bergen / Hudson / Passaic,2027-09-01,2027-09-30,175,86
+NJ,Parsippany,Morris,2026-10-01,2027-09-30,148,80
+NJ,Princeton / Trenton,Mercer,2026-10-01,2027-09-30,151,86
+NJ,Somerset,Somerset,2026-10-01,2027-09-30,147,80
+NJ,Springfield / Cranford / New Providence,Union,2026-10-01,2027-09-30,141,80
+NJ,Toms River,Ocean,2026-10-01,2027-05-31,169,74
+NJ,Toms River,Ocean,2027-06-01,2027-08-31,217,74
+NJ,Toms River,Ocean,2027-09-01,2027-09-30,169,74
+NM,Albuquerque,Bernalillo,2026-10-01,2027-03-31,208,80
+NM,Albuquerque,Bernalillo,2027-04-01,2027-09-30,154,80
+NM,Carlsbad,Eddy,2026-10-01,2027-09-30,164,74
+NM,Santa Fe,Santa Fe,2026-10-01,2026-10-31,175,80
+NM,Santa Fe,Santa Fe,2026-11-01,2026-12-31,148,80
+NM,Santa Fe,Santa Fe,2027-01-01,2027-02-28,129,80
+NM,Santa Fe,Santa Fe,2027-03-01,2027-09-30,175,80
+NM,Taos,Taos,2026-10-01,2027-09-30,128,74
+NV,Incline Village / Reno / Sparks,Washoe,2026-10-01,2027-05-31,156,80
+NV,Incline Village / Reno / Sparks,Washoe,2027-06-01,2027-08-31,183,80
+NV,Incline Village / Reno / Sparks,Washoe,2027-09-01,2027-09-30,156,80
+NV,Las Vegas,Clark,2026-10-01,2026-12-31,147,86
+NV,Las Vegas,Clark,2027-01-01,2027-03-31,173,86
+NV,Las Vegas,Clark,2027-04-01,2027-08-31,120,86
+NV,Las Vegas,Clark,2027-09-01,2027-09-30,147,86
+NY,Albany,Albany,2026-10-01,2027-09-30,133,86
+NY,Binghamton,Broome,2026-10-01,2027-09-30,127,74
+NY,Buffalo,Erie,2026-10-01,2027-09-30,144,80
+NY,Floral Park / Garden City / Great Neck,Nassau,2026-10-01,2027-09-30,172,86
+NY,Glens Falls,Warren,2026-10-01,2027-06-30,121,86
+NY,Glens Falls,Warren,2027-07-01,2027-08-31,195,86
+NY,Glens Falls,Warren,2027-09-01,2027-09-30,121,86
+NY,Ithaca,Tompkins,2026-10-01,2027-09-30,145,80
+NY,Kingston,Ulster,2026-10-01,2027-09-30,141,86
+NY,Lake Placid,Essex,2026-10-01,2027-02-28,170,86
+NY,Lake Placid,Essex,2027-03-01,2027-06-30,145,86
+NY,Lake Placid,Essex,2027-07-01,2027-08-31,225,86
+NY,Lake Placid,Essex,2027-09-01,2027-09-30,170,86
+NY,New York City,Bronx / Kings / New York / Queens / Richmond,2026-10-01,2026-12-31,358,92
+NY,New York City,Bronx / Kings / New York / Queens / Richmond,2027-01-01,2027-02-28,189,92
+NY,New York City,Bronx / Kings / New York / Queens / Richmond,2027-03-01,2027-06-30,296,92
+NY,New York City,Bronx / Kings / New York / Queens / Richmond,2027-07-01,2027-08-31,250,92
+NY,New York City,Bronx / Kings / New York / Queens / Richmond,2027-09-01,2027-09-30,358,92
+NY,Niagara Falls,Niagara,2026-10-01,2027-05-31,113,80
+NY,Niagara Falls,Niagara,2027-06-01,2027-08-31,148,80
+NY,Niagara Falls,Niagara,2027-09-01,2027-09-30,113,80
+NY,Nyack / Palisades,Rockland,2026-10-01,2027-09-30,134,80
+NY,Poughkeepsie,Dutchess,2026-10-01,2027-09-30,124,80
+NY,Riverhead / Ronkonkoma / Melville,Suffolk,2026-10-01,2027-09-30,163,86
+NY,Rochester,Monroe,2026-10-01,2027-09-30,136,80
+NY,Saratoga Springs / Schenectady,Saratoga / Schenectady,2026-10-01,2027-06-30,137,80
+NY,Saratoga Springs / Schenectady,Saratoga / Schenectady,2027-07-01,2027-08-31,219,80
+NY,Saratoga Springs / Schenectady,Saratoga / Schenectady,2027-09-01,2027-09-30,137,80
+NY,Syracuse / Oswego,Onondaga / Oswego,2026-10-01,2027-09-30,136,80
+NY,Tarrytown / White Plains / New Rochelle,Westchester,2026-10-01,2027-09-30,168,92
+NY,Troy,Rensselaer,2026-10-01,2027-09-30,129,80
+NY,West Point,Orange,2026-10-01,2027-09-30,129,80
+OH,Cincinnati,Hamilton / Clermont,2026-10-01,2027-09-30,170,86
+OH,Cleveland,Cuyahoga,2026-10-01,2027-09-30,167,80
+OH,Columbus,Franklin,2026-10-01,2027-09-30,138,80
+OH,Dayton / Fairborn,Greene / Montgomery,2026-10-01,2027-09-30,120,74
+OH,Hamilton,Butler / Warren,2026-10-01,2027-09-30,131,74
+OH,Sandusky,Erie,2026-10-01,2026-11-30,120,68
+OH,Sandusky,Erie,2026-12-01,2027-05-31,127,68
+OH,Sandusky,Erie,2027-06-01,2027-08-31,174,68
+OH,Sandusky,Erie,2027-09-01,2027-09-30,120,68
+OK,Oklahoma City,Oklahoma,2026-10-01,2027-09-30,121,80
+OR,Beaverton,Washington,2026-10-01,2027-09-30,138,80
+OR,Bend,Deschutes,2026-10-01,2026-10-31,154,86
+OR,Bend,Deschutes,2026-11-01,2027-05-31,123,86
+OR,Bend,Deschutes,2027-06-01,2027-08-31,195,86
+OR,Bend,Deschutes,2027-09-01,2027-09-30,154,86
+OR,Clackamas,Clackamas,2026-10-01,2027-09-30,137,80
+OR,Eugene / Florence,Lane,2026-10-01,2027-05-31,146,80
+OR,Eugene / Florence,Lane,2027-06-01,2027-07-31,202,80
+OR,Eugene / Florence,Lane,2027-08-01,2027-09-30,146,80
+OR,Lincoln City,Lincoln,2026-10-01,2027-06-30,127,92
+OR,Lincoln City,Lincoln,2027-07-01,2027-08-31,178,92
+OR,Lincoln City,Lincoln,2027-09-01,2027-09-30,127,92
+OR,Portland,Multnomah,2026-10-01,2027-09-30,161,86
+OR,Seaside,Clatsop,2026-10-01,2027-06-30,145,86
+OR,Seaside,Clatsop,2027-07-01,2027-08-31,237,86
+OR,Seaside,Clatsop,2027-09-01,2027-09-30,145,86
+PA,Bucks,Bucks,2026-10-01,2027-09-30,121,80
+PA,Chester / Radnor / Essington,Delaware,2026-10-01,2027-09-30,129,80
+PA,Gettysburg,Adams,2026-10-01,2027-09-30,120,68
+PA,Harrisburg,Dauphin County excluding Hershey,2026-10-01,2027-09-30,129,74
+PA,Hershey,Hershey,2026-10-01,2027-05-31,151,80
+PA,Hershey,Hershey,2027-06-01,2027-08-31,207,80
+PA,Hershey,Hershey,2027-09-01,2027-09-30,151,80
+PA,Lancaster,Lancaster,2026-10-01,2027-09-30,125,74
+PA,Malvern / Frazer / Berwyn,Chester,2026-10-01,2027-09-30,132,80
+PA,Montgomery,Montgomery,2026-10-01,2027-09-30,129,80
+PA,Philadelphia,Philadelphia,2026-10-01,2026-11-30,227,92
+PA,Philadelphia,Philadelphia,2026-12-01,2027-06-30,185,92
+PA,Philadelphia,Philadelphia,2027-07-01,2027-08-31,174,92
+PA,Philadelphia,Philadelphia,2027-09-01,2027-09-30,227,92
+PA,Pittsburgh,Allegheny,2026-10-01,2027-09-30,144,80
+PA,Reading,Berks,2026-10-01,2027-09-30,122,74
+PA,State College,Centre,2026-10-01,2027-09-30,132,74
+RI,Jamestown / Middletown / Newport,Newport,2026-10-01,2026-10-31,236,80
+RI,Jamestown / Middletown / Newport,Newport,2026-11-01,2027-05-31,150,80
+RI,Jamestown / Middletown / Newport,Newport,2027-06-01,2027-08-31,274,80
+RI,Jamestown / Middletown / Newport,Newport,2027-09-01,2027-09-30,236,80
+RI,Providence / Bristol,Providence / Bristol,2026-10-01,2027-09-30,161,80
+SC,Charleston,Charleston / Berkeley / Dorchester,2026-10-01,2026-10-31,244,92
+SC,Charleston,Charleston / Berkeley / Dorchester,2026-11-01,2027-02-28,218,92
+SC,Charleston,Charleston / Berkeley / Dorchester,2027-03-01,2027-05-31,288,92
+SC,Charleston,Charleston / Berkeley / Dorchester,2027-06-01,2027-09-30,244,92
+SC,Columbia,Richland / Lexington,2026-10-01,2027-09-30,115,74
+SC,Hilton Head,Beaufort,2026-10-01,2026-10-31,171,80
+SC,Hilton Head,Beaufort,2026-11-01,2027-03-31,132,80
+SC,Hilton Head,Beaufort,2027-04-01,2027-05-31,207,80
+SC,Hilton Head,Beaufort,2027-06-01,2027-08-31,226,80
+SC,Hilton Head,Beaufort,2027-09-01,2027-09-30,171,80
+SC,Myrtle Beach,Horry,2026-10-01,2026-10-31,135,74
+SC,Myrtle Beach,Horry,2026-11-01,2027-02-28,113,74
+SC,Myrtle Beach,Horry,2027-03-01,2027-05-31,147,74
+SC,Myrtle Beach,Horry,2027-06-01,2027-08-31,202,74
+SC,Myrtle Beach,Horry,2027-09-01,2027-09-30,135,74
+SD,Deadwood / Spearfish,Lawrence,2026-10-01,2027-05-31,113,80
+SD,Deadwood / Spearfish,Lawrence,2027-06-01,2027-09-30,168,80
+SD,Hot Springs,Fall River / Custer,2026-10-01,2027-05-31,113,74
+SD,Hot Springs,Fall River / Custer,2027-06-01,2027-09-30,161,74
+SD,Rapid City,Pennington,2026-10-01,2027-05-31,113,74
+SD,Rapid City,Pennington,2027-06-01,2027-08-31,173,74
+SD,Rapid City,Pennington,2027-09-01,2027-09-30,113,74
+TN,Brentwood / Franklin,Williamson,2026-10-01,2027-09-30,135,86
+TN,Chattanooga,Hamilton,2026-10-01,2027-09-30,120,74
+TN,Knoxville,Knox,2026-10-01,2027-09-30,129,74
+TN,Memphis,Shelby,2026-10-01,2027-09-30,135,74
+TN,Nashville,Davidson,2026-10-01,2027-09-30,230,86
+TX,Arlington / Fort Worth / Grapevine,Tarrant County / City of Grapevine,2026-10-01,2027-09-30,192,80
+TX,Austin,Travis,2026-10-01,2027-09-30,184,80
+TX,Big Spring,Howard,2026-10-01,2027-09-30,133,68
+TX,Dallas,Dallas,2026-10-01,2027-09-30,184,80
+TX,Galveston,Galveston,2026-10-01,2027-05-31,116,74
+TX,Galveston,Galveston,2027-06-01,2027-07-31,154,74
+TX,Galveston,Galveston,2027-08-01,2027-09-30,116,74
+TX,Houston,Montgomery / Fort Bend / Harris,2026-10-01,2027-09-30,133,80
+TX,Midland / Odessa,Midland / Andrews / Ector / Martin,2026-10-01,2027-09-30,136,74
+TX,Pecos,Reeves,2026-10-01,2027-09-30,125,74
+TX,Plano,Collin,2026-10-01,2027-09-30,133,80
+TX,San Antonio,Bexar,2026-10-01,2027-09-30,149,74
+TX,South Padre Island,Cameron,2026-10-01,2027-02-28,123,74
+TX,South Padre Island,Cameron,2027-03-01,2027-05-31,140,74
+TX,South Padre Island,Cameron,2027-06-01,2027-07-31,160,74
+TX,South Padre Island,Cameron,2027-08-01,2027-09-30,123,74
+UT,Moab,Grand,2026-10-01,2026-10-31,223,86
+UT,Moab,Grand,2026-11-01,2027-02-28,113,86
+UT,Moab,Grand,2027-03-01,2027-06-30,212,86
+UT,Moab,Grand,2027-07-01,2027-08-31,165,86
+UT,Moab,Grand,2027-09-01,2027-09-30,223,86
+UT,Park City,Summit,2026-10-01,2026-11-30,227,92
+UT,Park City,Summit,2026-12-01,2027-03-31,499,92
+UT,Park City,Summit,2027-04-01,2027-09-30,227,92
+UT,Provo,Utah,2026-10-01,2027-09-30,130,74
+UT,Salt Lake City,Salt Lake / Tooele,2026-10-01,2027-09-30,152,80
+VA,Blacksburg,Montgomery,2026-10-01,2027-09-30,126,68
+VA,Charlottesville,City of Charlottesville / Albemarle,2026-10-01,2027-09-30,142,80
+VA,Loudoun,Loudoun,2026-10-01,2027-09-30,121,80
+VA,Lynchburg,Campbell / Lynchburg City,2026-10-01,2027-09-30,124,68
+VA,Richmond,City of Richmond,2026-10-01,2027-09-30,161,80
+VA,Roanoke,City limits of Roanoke,2026-10-01,2027-09-30,125,74
+VA,Virginia Beach,City of Virginia Beach,2026-10-01,2027-05-31,129,74
+VA,Virginia Beach,City of Virginia Beach,2027-06-01,2027-08-31,212,74
+VA,Virginia Beach,City of Virginia Beach,2027-09-01,2027-09-30,129,74
+VA,Wallops Island,Accomack,2026-10-01,2027-06-30,132,68
+VA,Wallops Island,Accomack,2027-07-01,2027-08-31,262,68
+VA,Wallops Island,Accomack,2027-09-01,2027-09-30,132,68
+VA,Williamsburg / York,James City / York Counties / City of Williamsburg,2026-10-01,2027-02-28,113,80
+VA,Williamsburg / York,James City / York Counties / City of Williamsburg,2027-03-01,2027-08-31,135,80
+VA,Williamsburg / York,James City / York Counties / City of Williamsburg,2027-09-01,2027-09-30,113,80
+VT,Burlington,Chittenden,2026-10-01,2026-10-31,214,86
+VT,Burlington,Chittenden,2026-11-01,2027-04-30,131,86
+VT,Burlington,Chittenden,2027-05-01,2027-07-31,202,86
+VT,Burlington,Chittenden,2027-08-01,2027-09-30,214,86
+VT,Manchester,Bennington,2026-10-01,2026-10-31,223,86
+VT,Manchester,Bennington,2026-11-01,2027-06-30,171,86
+VT,Manchester,Bennington,2027-07-01,2027-09-30,223,86
+VT,Montpelier,Washington,2026-10-01,2026-10-31,227,74
+VT,Montpelier,Washington,2026-11-01,2027-05-31,167,74
+VT,Montpelier,Washington,2027-06-01,2027-07-31,209,74
+VT,Montpelier,Washington,2027-08-01,2027-09-30,227,74
+VT,Stowe,Lamoille,2026-10-01,2027-09-30,184,86
+VT,White River Junction,Windsor,2026-10-01,2026-10-31,172,86
+VT,White River Junction,Windsor,2026-11-01,2027-05-31,134,86
+VT,White River Junction,Windsor,2027-06-01,2027-09-30,172,86
+WA,Everett / Lynnwood,Snohomish,2026-10-01,2027-05-31,120,86
+WA,Everett / Lynnwood,Snohomish,2027-06-01,2027-08-31,147,86
+WA,Everett / Lynnwood,Snohomish,2027-09-01,2027-09-30,120,86
+WA,Ocean Shores,Grays Harbor,2026-10-01,2027-06-30,136,86
+WA,Ocean Shores,Grays Harbor,2027-07-01,2027-08-31,155,86
+WA,Ocean Shores,Grays Harbor,2027-09-01,2027-09-30,136,86
+WA,Olympia / Tumwater,Thurston,2026-10-01,2027-05-31,149,80
+WA,Olympia / Tumwater,Thurston,2027-06-01,2027-08-31,176,80
+WA,Olympia / Tumwater,Thurston,2027-09-01,2027-09-30,149,80
+WA,Port Angeles / Port Townsend,Clallam / Jefferson,2026-10-01,2027-05-31,131,92
+WA,Port Angeles / Port Townsend,Clallam / Jefferson,2027-06-01,2027-09-30,252,92
+WA,Richland / Pasco,Benton / Franklin,2026-10-01,2027-09-30,136,86
+WA,Seattle,King,2026-10-01,2026-10-31,255,92
+WA,Seattle,King,2026-11-01,2027-05-31,188,92
+WA,Seattle,King,2027-06-01,2027-09-30,255,92
+WA,Spokane,Spokane,2026-10-01,2027-09-30,126,86
+WA,Tacoma,Pierce,2026-10-01,2027-09-30,143,86
+WA,Vancouver,Clark / Cowlitz / Skamania,2026-10-01,2027-09-30,161,86
+WI,Madison,Dane,2026-10-01,2026-10-31,138,80
+WI,Madison,Dane,2026-11-01,2027-03-31,113,80
+WI,Madison,Dane,2027-04-01,2027-09-30,138,80
+WI,Milwaukee,Milwaukee,2026-10-01,2027-09-30,144,80
+WI,Sturgeon Bay,Door,2026-10-01,2026-10-31,139,80
+WI,Sturgeon Bay,Door,2026-11-01,2027-05-31,113,80
+WI,Sturgeon Bay,Door,2027-06-01,2027-09-30,139,80
+WV,Charles Town,Jefferson,2026-10-01,2027-09-30,128,68
+WV,Charleston,Kanawha,2026-10-01,2027-09-30,117,68
+WY,Cody,Park,2026-10-01,2027-05-31,128,74
+WY,Cody,Park,2027-06-01,2027-09-30,213,74
+WY,Jackson / Pinedale,Teton / Sublette,2026-10-01,2027-05-31,215,92
+WY,Jackson / Pinedale,Teton / Sublette,2027-06-01,2027-09-30,441,92

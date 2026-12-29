@@ -1,0 +1,86 @@
+<!-- MAINT: Sources are listed in build.py PAGES. This page is the front door: what the platform is, headline figures, the page map and reading paths. The stat strip repeats figures owned by other pages (architecture, api-reference, data-layer, testing) - when one of those moves, update it here too (AGENTS.md "Re-deriving the headline figures"). The three screenshots are from documentation/shots and may pre-date small UI changes. -->
+<span class="eyebrow">Section 00 · Introduction</span>
+<h1>LocumTenens Platform Technical Documentation</h1>
+<p class="lede">How the LocumTenens rebuild is put together — its layers, its applications, its data model and API, the subsystems that make it a job board, and how it is tested and deployed — written for the developers and architects who will change it next.</p>
+
+<div class="stats">
+  <div class="stat"><div class="v">12</div><div class="l">projects (11 .NET + web)</div></div>
+  <div class="stat"><div class="v">122</div><div class="l">REST endpoints</div></div>
+  <div class="stat"><div class="v">18</div><div class="l">service feature slices</div></div>
+  <div class="stat"><div class="v">43</div><div class="l">database tables</div></div>
+  <div class="stat"><div class="v">516</div><div class="l">.NET tests passing</div></div>
+  <div class="stat"><div class="v">19</div><div class="l">e2e spec files</div></div>
+</div>
+<!-- MAINT: 516 = 371 (Services.Core.Tests, 3 more skipped) + 110 (WebsiteApi.Tests) + 35 (ValidatorTests), as last recorded green on Linux SDK 10.0.401. Re-run `dotnet test LocumTenens.slnx` and update. -->
+
+<h2 id="what-it-is">What the platform is</h2>
+<p>LocumTenens is a <strong>two-sided job board for locum tenens and permanent clinical work</strong>. Facilities post assignments and work applicants through a five-stage pipeline, with interviews, offers and a team of seats; clinicians search, apply, upload a CV that is parsed into a structured profile, maintain their credentials, and message facilities. Anonymous visitors — and search engines — land on SEO pages where <em>the URL is the filter</em>: <code>/radiology-jobs/texas</code> is a real result list, not a marketing page with a search button.</p>
+<p>It is a full-stack rebuild of the public LocumTenens site, built as a demonstration of what that site could be. Its structure follows the Nullref platform coding standard (<code>C:\code\standards.md</code>) and began as a mirror of the sister platform solution; the places where it deliberately departs from either are recorded on <a href="conventions.html">Engineering Conventions</a>.</p>
+
+<div class="shots">
+  <figure class="shot"><img src="../shots/pub-seo-specialty.png" alt="The public Radiology jobs landing page: a Refine sidebar of filters on the left and a list of radiology postings with location, start date, duration, facility and pay on the right." loading="lazy"><figcaption><b>Figure 0.1 — Public.</b> An SEO landing page runs its search immediately.</figcaption></figure>
+  <figure class="shot"><img src="../shots/cand-dashboard.png" alt="The clinician dashboard: counts of applications by stage, items waiting on the clinician, and recommended jobs." loading="lazy"><figcaption><b>Figure 0.2 — Clinician.</b> One request assembles the whole dashboard.</figcaption></figure>
+  <figure class="shot"><img src="../shots/emp-applications-board.png" alt="The facility applicant board: five columns New, Reviewed, Interviewing, Offer and Hired, each holding applicant cards." loading="lazy"><figcaption><b>Figure 0.3 — Facility.</b> The five-stage pipeline, and only five.</figcaption></figure>
+</div>
+
+<h2 id="stack">The stack in one table</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Tier</th><th>Technology</th><th>Project(s)</th><th>Detail</th></tr></thead>
+<tbody>
+<tr><td>Browser</td><td>React 18, React Router 6, Vite 5, TypeScript (strict), hand-authored CSS</td><td><code>Nullref.LocumTenens.Website</code></td><td><a href="web-app.html">Web Application</a></td></tr>
+<tr><td>API</td><td>ASP.NET Core 10, REST v1, MediatR 11 (generated requests), JWT bearer, Swashbuckle, Serilog</td><td><code>…WebsiteApi</code></td><td><a href="api.html">REST API</a>, <a href="api-reference.html">Endpoint Reference</a></td></tr>
+<tr><td>Business logic</td><td>Feature-sliced services, CQRS source generator, NodaTime models</td><td><code>…DataStorage.Services.Core</code></td><td><a href="service-layer.html">Service Layer</a></td></tr>
+<tr><td>Data</td><td>EF Core 10 + Npgsql, snake_case, jsonb, one squashed migration</td><td><code>…DataStorage</code>, <code>…Migrations</code>, <code>…Domain.Types</code></td><td><a href="data-layer.html">Data Layer</a></td></tr>
+<tr><td>Database</td><td>PostgreSQL 16, <code>ci_collation</code>, <code>public.calc_distance</code></td><td>Docker <code>postgres:16-alpine</code></td><td><a href="deployment.html">Build &amp; Deployment</a></td></tr>
+<tr><td>Shared code</td><td>Private <code>Nullref.*</code> packages (ModelBases, EFFunctional, EFCore.Extensions, Docuparse, GeoLocation client…)</td><td><code>…Infrastructure</code></td><td><a href="applications.html">Projects &amp; Runnables</a></td></tr>
+<tr><td>Hosting</td><td>Docker Compose on a shared AWS Lightsail host behind another project's nginx</td><td><code>deploy-private/</code>, <code>deploy.bat</code></td><td><a href="deployment.html">Build &amp; Deployment</a></td></tr>
+</tbody></table></div>
+
+<h2 id="map">Map of this documentation</h2>
+<div class="cards">
+  <a class="card" href="architecture.html"><span class="card-kicker">01 · Orientation</span><span class="card-title">Architecture</span><p>Layers, dependency rules, the request pipeline, cross-cutting concerns and the decision record.</p></a>
+  <a class="card" href="applications.html"><span class="card-kicker">02 · Orientation</span><span class="card-title">Projects &amp; Runnables</span><p>All twelve projects, what runs them, ports, configuration keys and the package set.</p></a>
+  <a class="card" href="data-layer.html"><span class="card-kicker">03 · Layer</span><span class="card-title">Data Layer</span><p>Enums, the 43 tables in three ERDs, entity conventions and the migration workflow.</p></a>
+  <a class="card" href="service-layer.html"><span class="card-kicker">04 · Layer</span><span class="card-title">Service Layer</span><p>Feature slices, the caller from the token, CQRS generation, resolvers, rules and seams.</p></a>
+  <a class="card" href="api.html"><span class="card-kicker">05 · Layer</span><span class="card-title">REST API</span><p>Controller shape, naming, binding, serialization, status codes and the OpenAPI contract.</p></a>
+  <a class="card" href="api-reference.html"><span class="card-kicker">05b · Layer</span><span class="card-title">Endpoint Reference</span><p>All 122 endpoints — generated from the controllers.</p></a>
+  <a class="card" href="web-app.html"><span class="card-kicker">06 · Layer</span><span class="card-title">Web Application</span><p>Routes, the data layer, generated types, the design system and front-end tooling.</p></a>
+  <a class="card" href="seo-search.html"><span class="card-kicker">07 · Subsystem</span><span class="card-title">SEO URLs &amp; Search</span><p>URL-as-filter landing pages, slugs, job search and geolocated radius search.</p></a>
+  <a class="card" href="hiring-workflow.html"><span class="card-kicker">08 · Subsystem</span><span class="card-title">Hiring Workflow</span><p>Pipeline, posting lifecycle, templates, interviews, offers, seats, analytics, messaging.</p></a>
+  <a class="card" href="clinician-profile.html"><span class="card-kicker">09 · Subsystem</span><span class="card-title">Resume &amp; Credentials</span><p>CV upload and parsing, licenses and references, profile completeness, public profiles.</p></a>
+  <a class="card" href="security.html"><span class="card-kicker">10 · Subsystem</span><span class="card-title">Identity &amp; Security</span><p>Accounts, hashing, JWT, roles and seat roles, ownership, rate limiting, risks.</p></a>
+  <a class="card" href="data-seeding.html"><span class="card-kicker">11 · Delivery</span><span class="card-title">Seed Data &amp; Environments</span><p>The deterministic demo dataset and how each environment gets schema and data.</p></a>
+  <a class="card" href="testing.html"><span class="card-kicker">12 · Delivery</span><span class="card-title">Testing Strategy</span><p>Six suites, what each proves and cannot, fixtures, guards and coverage gaps.</p></a>
+  <a class="card" href="deployment.html"><span class="card-kicker">13 · Delivery</span><span class="card-title">Build &amp; Deployment</span><p>The Lightsail topology, <code>deploy.bat</code> stage by stage, resets and one-time setup.</p></a>
+  <a class="card" href="conventions.html"><span class="card-kicker">14 · Delivery</span><span class="card-title">Engineering Conventions</span><p>Rules by layer, naming, and every deliberate deviation — with its reason.</p></a>
+  <a class="card" href="backlog.html"><span class="card-kicker">15 · Status</span><span class="card-title">Known Gaps &amp; Risks</span><p>Confirmed defects, risks and documentation drift, ranked.</p></a>
+  <a class="card" href="maintaining.html"><span class="card-kicker">16 · Status</span><span class="card-title">Maintaining These Docs</span><p>How this site is built and verified, and how to keep it current.</p></a>
+</div>
+
+<h2 id="reading-paths">Where to start</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>You are…</th><th>Read, in order</th></tr></thead>
+<tbody>
+<tr><td>New to the codebase</td><td><a href="architecture.html">Architecture</a> → <a href="applications.html">Projects &amp; Runnables</a> (to get it running) → <a href="conventions.html">Engineering Conventions</a> → the layer page for what you are about to change</td></tr>
+<tr><td>An architect reviewing it</td><td><a href="architecture.html#decisions">Architecture — key decisions</a> → <a href="data-layer.html">Data Layer</a> → <a href="security.html">Identity &amp; Security</a> → <a href="backlog.html">Known Gaps &amp; Risks</a></td></tr>
+<tr><td>Adding an endpoint</td><td><a href="service-layer.html">Service Layer</a> → <a href="api.html#adding-an-endpoint">REST API — checklist</a> → <a href="web-app.html">Web Application</a></td></tr>
+<tr><td>Working on the front end</td><td><a href="web-app.html">Web Application</a> → <a href="seo-search.html">SEO URLs &amp; Search</a> → <a href="testing.html">Testing Strategy</a></td></tr>
+<tr><td>Deploying or operating it</td><td><a href="deployment.html">Build &amp; Deployment</a> → <a href="data-seeding.html">Seed Data &amp; Environments</a> → <a href="backlog.html#gaps-ops">Known Gaps — deployment</a></td></tr>
+</tbody></table></div>
+
+<h2 id="principles">Five ideas that explain most of the code</h2>
+<dl class="defs">
+<dt>The URL is the filter</dt>
+<dd>The reason the platform exists. Landing pages run their search on arrival and lock their own filter; job-detail URLs keep LocumTenens's four-segment shape so indexed links survive. <a href="seo-search.html">More</a></dd>
+<dt>Five stages, and only five</dt>
+<dd><code>New → Reviewed → Interviewing → Offer → Hired</code>. Rejection and withdrawal are exits (flags), not stages, so the stage an application reached survives. Tests assert the enum's shape. <a href="hiring-workflow.html">More</a></dd>
+<dt>Controllers are empty; services decide</dt>
+<dd>Every action is one MediatR send of a request generated from a service interface. The caller comes from the token, never from a parameter; every authorization rule lives in the service layer. <a href="service-layer.html">More</a></dd>
+<dt>Discipline and specialty are independent axes</dt>
+<dd>A Family Practice posting can be a Physician job or an NP job at very different rates, so a job carries both ids. Getting this wrong has a visible symptom: NP postings quoted at physician rates. <a href="data-layer.html">More</a></dd>
+<dt>Conventions are tests</dt>
+<dd>35 reflection tests turn the coding standard into a red build; <code>ApiSpecTest</code> pins the OpenAPI contract the website's types are generated from. <a href="testing.html">More</a></dd>
+</dl>
+
+<div class="note"><span class="note-title">How accurate is this?</span>
+<p>Every page was written by reading the source at commit <code>a2605038</code> (26 September 2026), not by transcribing the repository's notes; figures were derived from the code. Where a repository document disagreed with the code, the code won and the difference is listed under <a href="backlog.html#doc-drift">Documentation drift</a>. Each page ends with the source paths it describes, and <a href="maintaining.html">Maintaining These Docs</a> explains how to find the pages a later change has made stale.</p></div>

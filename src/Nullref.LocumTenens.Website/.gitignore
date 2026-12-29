@@ -1,0 +1,11 @@
+node_modules
+dist
+smoke/smoke.mjs
+*.tsbuildinfo
+
+# Playwright (e2e/)
+test-results/
+playwright-report/
+playwright/.cache/
+e2e/.cache/
+e2e/scripts/.state/

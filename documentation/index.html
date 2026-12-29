@@ -1,0 +1,2005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LocumTenens — Platform Tour</title>
+<meta name="description" content="A section-by-section tour of the LocumTenens demonstration platform: the public job board, the clinician portal and the facility portal.">
+<style>
+/* ===========================================================================
+   LocumTenens — Platform Tour
+
+   Token values are lifted from the platform's own design system (src/index.css),
+   the site's own palette:
+   journey blue, emerald, midnight, pepper, sunflower, stone/steel/ice.
+
+   The restraint is deliberate and matches the rebuild's own brief: one radius,
+   one border color, two shadows, no display face — hierarchy comes from weight
+   and letter-spacing rather than a second family.
+
+   Page model: every section is exactly 1280 x 720 CSS px (16:9). On screen the
+   page is scaled to fit the viewport so a whole page is always visible; in print
+   each becomes one 1280x720 PDF page. What you see is what the PDF gets.
+   ======================================================================== */
+:root{
+  /* brand, from the platform's CDS palette */
+  --journey:#4338ca; --journey-hover:#3730a3; --journey-75:#6b62d8; --journey-50:#a09be5;
+  --journey-25:#cfcdf2; --journey-10:#e9e8fa; --journey-05:#f4f3fd;
+  --foundation:#3b3a72;
+  --midnight:#26233f; --midnight-75:#5f6a7e; --midnight-50:#949ba8; --midnight-25:#c9cdd4; --midnight-10:#e9ebed;
+  --midnight-deep:#17152e; --midnight-ink:#0e1626;
+  --emerald:#009639; --emerald-75:#40b06a; --emerald-25:#bfe5cd; --emerald-10:#e5f4eb;
+  --pepper:#ea3219; --pepper-25:#facbc5; --pepper-10:#fdeae7;
+  --pomegranate:#8a1b61; --pomegranate-10:#f3e7ef;
+  --sunflower:#fab300; --sunflower-25:#feecbf; --sunflower-10:#fef7e5; --sunflower-ink:#7a5700;
+  --teal:#1a5051; --teal-10:#e8edee;
+  --stone:#f6f7f8; --steel:#d9dfe5; --ice:#f7fbff; --white:#fff;
+
+  --page-bg:#f4f6f8; --surface:#fff; --surface-2:var(--stone); --surface-sunk:#eef1f5;
+  --line:#e1e7ef; --line-strong:#cfd8e3;
+  --ink:#1c2739; --ink-2:var(--midnight); --muted:var(--midnight-75); --faint:#7b8494;
+  --on-dark:#fff; --on-dark-muted:#b6c3d6;
+
+  --r-sm:4px; --r:8px; --r-lg:12px; --r-pill:999px;
+  --shadow-sm:0 1px 2px rgba(42,57,83,.06);
+  --shadow:0 2px 8px rgba(42,57,83,.09);
+  --shadow-lg:0 10px 34px rgba(42,57,83,.16);
+
+  --font:'Inter','Segoe UI Variable Text','Segoe UI',-apple-system,BlinkMacSystemFont,Roboto,Helvetica,Arial,sans-serif;
+  --PW:1280px; --PH:720px;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;background:#0b1420;}
+body{font-family:var(--font); color:var(--ink); -webkit-font-smoothing:antialiased; font-size:14px;}
+h1,h2,h3,h4{margin:0; color:var(--midnight); font-weight:600; line-height:1.15; letter-spacing:-.011em;}
+p{margin:0 0 9px; line-height:1.5;}
+strong{color:var(--midnight); font-weight:600;}
+a{color:inherit;}
+
+/* ---------- deck / page frame ---------- */
+.deck{ scroll-snap-type:y mandatory; overflow-y:auto; height:100vh; scroll-behavior:smooth; }
+.slot{ scroll-snap-align:center; scroll-snap-stop:always; height:100vh; display:flex; align-items:center; justify-content:center; }
+.page{
+  width:var(--PW); height:var(--PH); flex:0 0 auto; position:relative; overflow:hidden;
+  background:var(--surface); color:var(--ink);
+  transform:scale(var(--fit,1)); transform-origin:center center;
+  box-shadow:0 26px 70px rgba(0,0,0,.46);
+}
+.page-body{ position:absolute; inset:0; padding:50px 62px 58px; display:flex; flex-direction:column; justify-content:center; }
+.page.flush .page-body{ padding:0; }
+.page.tint{ background:var(--page-bg); }
+
+/* running heads */
+.rh{ position:absolute; top:19px; left:62px; right:62px; display:flex; justify-content:space-between;
+     align-items:center; font-size:10.5px; letter-spacing:.15em; text-transform:uppercase; color:var(--midnight-50);
+     font-weight:600; z-index:4; pointer-events:none;}
+.rh .brand{ display:flex; align-items:center; gap:7px; color:var(--foundation); }
+.rh .mark{ width:15px; height:15px; border-radius:3px; background:var(--journey); color:#fff; font-size:9.5px;
+   display:flex; align-items:center; justify-content:center; font-weight:700; letter-spacing:0;}
+.page.dark .rh{ color:rgba(255,255,255,.42);} .page.dark .rh .brand{ color:rgba(255,255,255,.8);}
+.page.dark .rh .mark{ background:var(--journey); color:#fff;}
+.pnum{ position:absolute; bottom:19px; right:62px; font-size:10.5px; letter-spacing:.15em; color:var(--midnight-50); font-weight:600; z-index:4;}
+.page.dark .pnum{ color:rgba(255,255,255,.42);}
+.page.flush .rh{ left:40px; right:40px; } .page.flush .pnum{ right:40px; }
+
+/* ---------- shared type ---------- */
+.eyebrow{ display:inline-block; align-self:flex-start; font-size:10.5px; letter-spacing:.14em; font-weight:600;
+  color:var(--journey-hover); background:var(--journey-10); border:1px solid var(--journey-25);
+  padding:4px 11px; border-radius:var(--r-pill); text-transform:uppercase; margin-bottom:13px;}
+.eyebrow.em{ color:#00702b; background:var(--emerald-10); border-color:var(--emerald-25);}
+.eyebrow.sun{ color:var(--sunflower-ink); background:var(--sunflower-10); border-color:var(--sunflower-25);}
+.eyebrow.pom{ color:var(--pomegranate); background:var(--pomegranate-10); border-color:#e4cddb;}
+.eyebrow.ondark{ color:#c3bff0; background:rgba(255,255,255,.09); border-color:rgba(255,255,255,.2);}
+h2.title{ font-size:30px; max-width:920px; }
+h2.title.sm{ font-size:25px; }
+h2.title.xs{ font-size:22px; }
+.dek{ font-size:14px; color:var(--muted); max-width:680px; margin-top:10px; line-height:1.55;}
+.page.dark h2.title, .page.dark h3, .page.dark h4{ color:#fff;}
+.page.dark p, .page.dark .dek{ color:var(--on-dark-muted);}
+.rule{ height:3px; width:44px; background:var(--emerald); border-radius:2px; margin:12px 0 16px;}
+.rule.j{ background:var(--journey);} .rule.s{ background:var(--sunflower);}
+
+/* ---------- layout helpers ---------- */
+.grow{flex:1 1 auto; min-height:0;}
+.cols{ display:flex; gap:30px; min-height:0; }
+.cols.tight{ gap:22px; }
+.col-txt{ flex:0 0 40%; display:flex; flex-direction:column; justify-content:center; }
+.col-txt.w45{ flex-basis:45%; } .col-txt.w50{ flex-basis:50%; } .col-txt.w34{ flex-basis:34%; } .col-txt.w36{ flex-basis:36%; }
+.col-shot{ flex:1 1 auto; min-width:0; display:flex; align-items:center; }
+.stack{ display:flex; flex-direction:column; gap:11px; }
+.two{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.three{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+.four{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+.five{ display:grid; grid-template-columns:repeat(5,1fr); gap:10px; }
+
+/* ---------- cards ---------- */
+.card{ background:var(--surface); border:1px solid var(--line); border-radius:var(--r); padding:14px 16px; box-shadow:var(--shadow-sm); }
+.card h3{ font-size:14.5px; margin-bottom:6px; }
+.card p{ font-size:12.4px; color:var(--muted); line-height:1.5; margin:0;}
+.card.jtop{ border-top:3px solid var(--journey);}
+.card.etop{ border-top:3px solid var(--emerald);}
+.card.stop{ border-top:3px solid var(--sunflower);}
+.card.mtop{ border-top:3px solid var(--midnight);}
+.card.flat{ box-shadow:none; background:var(--surface-2); border-color:#e6eaf0;}
+.page.tint .card{ box-shadow:var(--shadow-sm);}
+.page.dark .card{ background:rgba(255,255,255,.055); border-color:rgba(255,255,255,.13); box-shadow:none;}
+.page.dark .card p{ color:var(--on-dark-muted);}
+
+/* lists */
+.numlist{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px;}
+.numlist li{ display:flex; gap:11px; align-items:flex-start; font-size:12.8px; color:var(--ink-2); line-height:1.45;}
+.numlist .n{ flex:0 0 20px; height:20px; border-radius:50%; background:var(--midnight); color:#fff;
+  font-size:11px; font-weight:600; display:flex; align-items:center; justify-content:center; margin-top:1px;}
+.numlist.j .n{ background:var(--journey);} .numlist.e .n{ background:var(--emerald);}
+.ticks{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px;}
+.ticks li{ position:relative; padding-left:21px; font-size:12.8px; color:var(--ink-2); line-height:1.45;}
+.ticks li::before{ content:''; position:absolute; left:2px; top:5px; width:8px; height:8px; border-radius:2px;
+  background:var(--journey); transform:rotate(45deg);}
+.ticks.e li::before{ background:var(--emerald);} .ticks.s li::before{ background:var(--sunflower);}
+.page.dark .ticks li{ color:#d5e2f0;}
+.ticks li b{ color:var(--midnight); font-weight:600;}
+.page.dark .ticks li b{ color:#fff;}
+
+/* stat tiles */
+.stat{ background:var(--surface-2); border:1px solid var(--line); border-radius:var(--r); padding:12px 14px;}
+.stat .v{ font-size:26px; color:var(--midnight); line-height:1; font-weight:600; letter-spacing:-.02em;}
+.stat .k{ font-size:10.5px; color:var(--muted); margin-top:6px; text-transform:uppercase; letter-spacing:.07em; font-weight:600;}
+.stat.j .v{ color:var(--journey);} .stat.e .v{ color:var(--emerald);}
+.page.dark .stat{ background:rgba(255,255,255,.055); border-color:rgba(255,255,255,.13);}
+.page.dark .stat .v{ color:#fff;} .page.dark .stat .k{ color:#c3bff0;}
+
+/* chips */
+.chips{ display:flex; flex-wrap:wrap; gap:6px; }
+.chip{ font-size:11px; padding:3.5px 10px; border-radius:var(--r-pill); background:var(--journey-10);
+  color:var(--journey-hover); border:1px solid var(--journey-25); white-space:nowrap;}
+.chip.e{ background:var(--emerald-10); color:#00702b; border-color:var(--emerald-25);}
+.chip.s{ background:var(--sunflower-10); color:var(--sunflower-ink); border-color:var(--sunflower-25);}
+.chip.n{ background:var(--surface-2); color:var(--midnight); border-color:var(--steel);}
+
+/* tables */
+table.tbl{ width:100%; border-collapse:collapse; font-size:12.2px;}
+table.tbl th{ text-align:left; text-transform:uppercase; letter-spacing:.08em; font-size:10px; font-weight:700;
+  color:var(--foundation); border-bottom:2px solid var(--line-strong); padding:6px 9px;}
+table.tbl td{ padding:6px 9px; border-bottom:1px solid var(--line); color:var(--ink-2); vertical-align:top;}
+table.tbl tr:nth-child(even) td{ background:var(--surface-2);}
+table.tbl td.k{ color:var(--midnight); white-space:nowrap; font-weight:600;}
+table.tbl.plain tr:nth-child(even) td{ background:transparent;}
+.page.dark table.tbl th{ color:#c3bff0; border-bottom-color:rgba(255,255,255,.28);}
+.page.dark table.tbl td{ color:var(--on-dark-muted); border-bottom-color:rgba(255,255,255,.12);}
+.page.dark table.tbl tr:nth-child(even) td{ background:rgba(255,255,255,.045);}
+.page.dark table.tbl td.k{ color:#fff;}
+
+/* code-ish */
+.mono{ font-family:ui-monospace,SFMono-Regular,'Cascadia Mono',Consolas,monospace; font-size:11.6px;
+  background:var(--surface-2); border:1px solid var(--line); border-radius:var(--r-sm); padding:1px 6px; color:var(--foundation);}
+.page.dark .mono{ background:rgba(255,255,255,.08); border-color:rgba(255,255,255,.14); color:#c3bff0;}
+.urlrow{ display:flex; align-items:center; gap:10px; font-size:12.4px; color:var(--muted); padding:7px 0; border-bottom:1px solid var(--line);}
+.urlrow:last-child{border-bottom:none;}
+.urlrow .mono{ flex:0 0 auto;}
+
+/* ---------- screenshot frame ---------- */
+.shot{ width:100%; border-radius:var(--r); overflow:hidden; background:#fff;
+  border:1px solid var(--line-strong); box-shadow:var(--shadow); }
+.shot .bar{ height:20px; background:linear-gradient(#fbfcfd,#f1f4f7); border-bottom:1px solid var(--line);
+  display:flex; align-items:center; gap:4px; padding:0 8px;}
+.shot .bar i{ width:6px; height:6px; border-radius:50%; background:var(--steel); display:block;}
+.shot .bar .url{ margin-left:7px; font-size:9px; color:var(--faint); background:#fff; border:1px solid var(--line);
+  border-radius:8px; padding:1px 8px; letter-spacing:.02em; font-family:ui-monospace,Consolas,monospace;
+  max-width:70%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.shot .vp{ display:block; width:100%; background:var(--surface-sunk); overflow:hidden;}
+.shot img{ display:block; width:100%; height:100%; object-fit:cover; object-position:top center;}
+.shot.contain img{ object-fit:contain; object-position:top center; background:var(--surface-sunk);}
+.shot.bottom img{ object-position:bottom center;}
+.shot.mid img{ object-position:center center;}
+.cap{ font-size:10.8px; color:var(--faint); margin-top:7px; letter-spacing:.01em; line-height:1.4;}
+.page.dark .cap{ color:rgba(255,255,255,.48);}
+
+/* full-bleed shot page */
+.bleed{ position:absolute; inset:0; }
+.bleed img{ width:100%; height:100%; object-fit:cover; object-position:top center; display:block;}
+.bleed.fit img{ object-fit:contain; background:var(--surface-sunk);}
+.bleed-cap{ position:absolute; left:0; right:0; bottom:0; padding:40px 44px 22px;
+  background:linear-gradient(transparent,rgba(14,22,38,.84) 34%,rgba(14,22,38,.96) 66%); color:#fff; z-index:3;}
+.bleed-cap h2{ color:#fff; font-size:24px;} .bleed-cap p{ color:#dddcf3; font-size:12.6px; max-width:860px; margin-top:6px; line-height:1.5;}
+.bleed-cap strong{ color:#ffd977;}
+.bleed-cap .eyebrow{ background:rgba(11,20,32,.6); border-color:rgba(255,255,255,.26); color:#ffd977; margin-bottom:9px;}
+.bleed-top{ position:absolute; left:0; right:0; top:0; height:120px; z-index:2;
+  background:linear-gradient(rgba(14,22,38,.97),rgba(14,22,38,.82) 38%,rgba(14,22,38,.34) 70%,transparent);}
+.page.flush .rh{ color:rgba(255,255,255,.55);} .page.flush .rh .brand{ color:rgba(255,255,255,.92);}
+.page.flush .pnum{ color:rgba(255,255,255,.55);}
+
+/* dark page */
+.page.dark{ background:radial-gradient(circle at 16% 10%, #21304a, var(--midnight-ink) 74%); color:#dddcf3;}
+
+/* callout */
+.callout{ border-left:3px solid var(--journey); background:var(--journey-05); padding:11px 14px;
+  border-radius:0 var(--r) var(--r) 0; font-size:12.6px; color:var(--foundation); line-height:1.5;}
+.callout strong{ color:var(--journey-hover);}
+.callout.e{ border-color:var(--emerald); background:var(--emerald-10); color:#0a6130;}
+.callout.e strong{ color:#00702b;}
+.callout.s{ border-color:var(--sunflower); background:var(--sunflower-10); color:var(--sunflower-ink);}
+.callout.s strong{ color:var(--sunflower-ink);}
+.page.dark .callout{ background:rgba(0,119,200,.16); color:#cfe6f8; border-color:var(--journey-75);}
+.page.dark .callout strong{ color:#fff;}
+
+/* before/after */
+.ba{ display:grid; grid-template-columns:1fr 1fr; gap:0; border:1px solid var(--line); border-radius:var(--r); overflow:hidden;}
+.ba > div{ padding:14px 16px;}
+.ba .before{ background:var(--pepper-10); border-right:1px solid var(--line);}
+.ba .after{ background:var(--emerald-10);}
+.ba h4{ font-size:11px; letter-spacing:.12em; text-transform:uppercase; margin-bottom:8px;}
+.ba .before h4{ color:#a8291a;} .ba .after h4{ color:#00702b;}
+.ba p{ font-size:12.4px; margin:0 0 6px; line-height:1.45;}
+.ba .before p{ color:#8d3326;} .ba .after p{ color:#0a6130;}
+.ba p:last-child{margin-bottom:0;}
+
+/* pipeline rail */
+.rail{ display:flex; align-items:flex-start; gap:0; margin:4px 0;}
+.rail .st{ flex:1 1 auto; text-align:center; position:relative;}
+.rail .st b{ display:block; font-size:11px; letter-spacing:.07em; text-transform:uppercase; color:var(--midnight); margin-top:8px; font-weight:600;}
+.rail .st span{ display:block; font-size:10.5px; color:var(--muted); margin-top:3px; line-height:1.35; padding:0 6px;}
+.rail .st i{ display:block; width:12px; height:12px; border-radius:50%; background:var(--journey); margin:0 auto;
+  position:relative; z-index:2; box-shadow:0 0 0 4px var(--journey-10);}
+.rail .st.e i{ background:var(--emerald); box-shadow:0 0 0 4px var(--emerald-10);}
+.rail .st.s i{ background:var(--sunflower); box-shadow:0 0 0 4px var(--sunflower-10);}
+.rail .st.g i{ background:var(--midnight-50); box-shadow:0 0 0 4px var(--midnight-10);}
+.rail .st::after{ content:''; position:absolute; top:5px; left:50%; width:100%; height:2px; background:var(--line-strong); z-index:1;}
+.rail .st:last-child::after{ display:none;}
+.page.dark .rail .st b{ color:#fff;} .page.dark .rail .st span{ color:var(--on-dark-muted);}
+.page.dark .rail .st::after{ background:rgba(255,255,255,.18);}
+
+/* exits */
+.exits{ display:flex; gap:12px; }
+.exit{ flex:1 1 0; border:1px dashed var(--line-strong); border-radius:var(--r); padding:11px 13px; background:var(--surface-2);}
+.exit b{ display:block; font-size:12.4px; color:var(--midnight); margin-bottom:4px;}
+.exit span{ font-size:11.6px; color:var(--muted); line-height:1.45; display:block;}
+
+/* TOC */
+.tocgrid a{ text-decoration:none; color:inherit; display:block;}
+.tocgrid a:hover .toc-row{ background:var(--journey-10); border-color:var(--journey-25);}
+.toc-row{ display:flex; gap:9px; align-items:baseline; padding:3px 8px; border:1px solid transparent;
+  border-radius:var(--r-sm); font-size:11.8px; color:var(--ink-2); transition:background .12s;}
+.toc-row .tn{ color:var(--journey); font-size:10.5px; width:18px; flex:0 0 18px; font-weight:600; font-variant-numeric:tabular-nums;}
+.toc-h{ font-size:10.5px; letter-spacing:.13em; text-transform:uppercase; color:var(--foundation); font-weight:700; margin:0 0 7px 8px;}
+
+/* ---------- HUD (screen only) ---------- */
+.hud{ position:fixed; right:20px; bottom:18px; z-index:50; display:flex; align-items:center; gap:9px;
+  background:rgba(14,22,38,.86); backdrop-filter:blur(6px); border:1px solid rgba(255,255,255,.14);
+  border-radius:22px; padding:6px 8px 6px 15px; color:#fff; font-size:11.5px; letter-spacing:.09em; font-weight:600;}
+.hud button{ width:30px; height:30px; border-radius:50%; border:none; cursor:pointer; color:#0e1626;
+  background:#fff; display:flex; align-items:center; justify-content:center; transition:background .15s, transform .15s;}
+.hud button:hover{ background:var(--journey-50); transform:translateY(-1px);}
+.hud button svg{ width:14px; height:14px;}
+.hud .sep{ opacity:.35;}
+.progress{ position:fixed; top:0; left:0; height:3px; background:var(--emerald); z-index:60; width:0; transition:width .18s;}
+.hint{ position:fixed; left:20px; bottom:22px; z-index:50; color:rgba(255,255,255,.5); font-size:11px;
+  letter-spacing:.11em; text-transform:uppercase; font-weight:600;}
+
+/* ---------- print ---------- */
+@page{ size:1280px 720px; margin:0; }
+@media print{
+  html,body{ background:#fff !important; }
+  .deck{ height:auto; overflow:visible; scroll-snap-type:none; }
+  .slot{ height:auto; display:block; page-break-after:always; break-after:page; }
+  .slot:last-child{ page-break-after:auto; break-after:auto; }
+  .page{ transform:none !important; box-shadow:none !important; width:1280px; height:720px; overflow:hidden; }
+  .hud,.hint,.progress{ display:none !important; }
+  *{ -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
+}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="deck" id="deck">
+<!-- ============================== 1. COVER ============================== -->
+<div class="slot"><section class="page dark flush">
+  <div class="page-body" style="padding:0; display:block;">
+    <div aria-hidden="true" style="position:absolute; right:0; top:0; bottom:0; width:46%; overflow:hidden; pointer-events:none;">
+      <div style="position:absolute; right:70px; top:74px; display:flex; flex-direction:column; align-items:flex-end; gap:2px;
+                  font-size:44px; line-height:1.04; letter-spacing:.04em; color:#fff; opacity:.07; font-weight:600;">
+        <span>PHYSICIAN</span><span>NP</span><span>PA</span><span>CRNA</span><span>DNP</span><span>PsyD</span><span>LCSW</span>
+      </div>
+      <div style="position:absolute; right:190px; top:250px; width:280px; height:280px; border-radius:50%;
+                  background:radial-gradient(circle, rgba(0,119,200,.30), transparent 64%);"></div>
+      <div style="position:absolute; right:-80px; bottom:20px; width:260px; height:260px; border-radius:50%;
+                  background:radial-gradient(circle, rgba(0,150,57,.18), transparent 64%);"></div>
+    </div>
+    <div style="position:absolute; inset:0; padding:66px 72px; display:flex; flex-direction:column; justify-content:space-between;">
+      <div style="display:flex; align-items:center; gap:9px; font-size:12px; letter-spacing:.18em; color:#c3bff0; text-transform:uppercase; font-weight:600;">
+        <span style="width:22px;height:22px;border-radius:5px;background:var(--journey);display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;letter-spacing:0;font-weight:700;">L</span>
+        LocumTenens
+      </div>
+      <div>
+        <div style="font-size:15px; color:var(--emerald-75); letter-spacing:.1em; text-transform:uppercase; font-weight:600; margin-bottom:16px;">A demonstration platform</div>
+        <h1 style="font-size:60px; line-height:1.02; color:#fff; letter-spacing:-.025em; max-width:900px; font-weight:600;">
+          Every posting, every<br>applicant, one system.
+        </h1>
+        <div style="height:4px; width:104px; background:var(--emerald); border-radius:2px; margin:26px 0 22px;"></div>
+        <p style="font-size:17px; color:#dddcf3; max-width:740px; line-height:1.5;">
+          A guided tour of a mock locum tenens marketplace — the public job board, the
+          clinician portal and the facility portal — photographed from the working system.
+        </p>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:flex-end; font-size:12.5px; color:#c3bff0;">
+        <div style="display:flex; gap:38px;">
+          <div><div style="letter-spacing:.13em; font-size:10px; text-transform:uppercase; color:#8d88c4; margin-bottom:5px; font-weight:700;">Status</div>Demonstration, fictional data</div>
+          <div><div style="letter-spacing:.13em; font-size:10px; text-transform:uppercase; color:#8d88c4; margin-bottom:5px; font-weight:700;">Length</div>39 pages</div>
+          <div><div style="letter-spacing:.13em; font-size:10px; text-transform:uppercase; color:#8d88c4; margin-bottom:5px; font-weight:700;">Screens</div>Live system, not mockups</div>
+        </div>
+        <div style="letter-spacing:.13em; font-size:10.5px; text-transform:uppercase; color:#8d88c4; font-weight:700;">Platform Tour</div>
+      </div>
+    </div>
+  </div>
+</section></div>
+
+<!-- ============================== 2. CONTENTS ============================== -->
+<div class="slot"><section class="page">
+  <div class="rh"><span class="brand"><span class="mark">L</span>LocumTenens</span><span>Platform Tour</span></div>
+  <div class="page-body">
+    <div class="eyebrow">Contents</div>
+    <h2 class="title sm">What this document covers</h2>
+    <div class="rule"></div>
+    <div class="cols tocgrid" style="gap:22px; margin-top:2px;">
+      <div style="flex:1 1 33%;">
+        <div class="toc-h">The Argument</div>
+        <a href="#p3"><div class="toc-row"><span class="tn">03</span>Executive summary</div></a>
+        <a href="#p4"><div class="toc-row"><span class="tn">04</span>The problems it solves</div></a>
+        <a href="#p5"><div class="toc-row"><span class="tn">05</span>The marketplace it models</div></a>
+        <a href="#p6"><div class="toc-row"><span class="tn">06</span>Two journeys, one record</div></a>
+        <div class="toc-h" style="margin-top:16px;">The Public Board</div>
+        <a href="#p7"><div class="toc-row"><span class="tn">07</span>The front door</div></a>
+        <a href="#p8"><div class="toc-row"><span class="tn">08</span>Live counts, not a brochure</div></a>
+        <a href="#p9"><div class="toc-row"><span class="tn">09</span>Search and the refine panel</div></a>
+        <a href="#p10"><div class="toc-row"><span class="tn">10</span>What a clinician can filter on</div></a>
+        <a href="#p11"><div class="toc-row"><span class="tn">11</span>The URL is the filter</div></a>
+        <a href="#p12"><div class="toc-row"><span class="tn">12</span>Specialty in a state</div></a>
+        <a href="#p13"><div class="toc-row"><span class="tn">13</span>Credential as its own axis</div></a>
+        <a href="#p14"><div class="toc-row"><span class="tn">14</span>The job detail page</div></a>
+      </div>
+      <div style="flex:1 1 33%;">
+        <a href="#p15"><div class="toc-row"><span class="tn">15</span>The rest of the posting</div></a>
+        <a href="#p16"><div class="toc-row"><span class="tn">16</span>The directories</div></a>
+        <a href="#p17"><div class="toc-row"><span class="tn">17</span>Facilities as destinations</div></a>
+        <a href="#p18"><div class="toc-row"><span class="tn">18</span>Pay data and news</div></a>
+        <div class="toc-h" style="margin-top:16px;">The Clinician</div>
+        <a href="#p19"><div class="toc-row"><span class="tn">19</span>The clinician dashboard</div></a>
+        <a href="#p20"><div class="toc-row"><span class="tn">20</span>Applying</div></a>
+        <a href="#p21"><div class="toc-row"><span class="tn">21</span>Applications, and who opened them</div></a>
+        <a href="#p22"><div class="toc-row"><span class="tn">22</span>Saved jobs and alerts</div></a>
+        <a href="#p23"><div class="toc-row"><span class="tn">23</span>The CV, read once</div></a>
+        <a href="#p24"><div class="toc-row"><span class="tn">24</span>The profile a facility sees</div></a>
+        <div class="toc-h" style="margin-top:16px;">The Facility</div>
+        <a href="#p25"><div class="toc-row"><span class="tn">25</span>The applicant board</div></a>
+        <a href="#p26"><div class="toc-row"><span class="tn">26</span>Why five stages, and only five</div></a>
+      </div>
+      <div style="flex:1 1 33%;">
+        <a href="#p27"><div class="toc-row"><span class="tn">27</span>The same queue as a list</div></a>
+        <a href="#p28"><div class="toc-row"><span class="tn">28</span>The applicant record</div></a>
+        <a href="#p29"><div class="toc-row"><span class="tn">29</span>The facility dashboard</div></a>
+        <a href="#p30"><div class="toc-row"><span class="tn">30</span>Postings at scale</div></a>
+        <a href="#p31"><div class="toc-row"><span class="tn">31</span>Posting a job</div></a>
+        <a href="#p32"><div class="toc-row"><span class="tn">32</span>Messaging, both sides</div></a>
+        <div class="toc-h" style="margin-top:16px;">Running It</div>
+        <a href="#p33"><div class="toc-row"><span class="tn">33</span>Where a job actually is</div></a>
+        <a href="#p34"><div class="toc-row"><span class="tn">34</span>A posting has a life</div></a>
+        <a href="#p35"><div class="toc-row"><span class="tn">35</span>Templates and duplication</div></a>
+        <a href="#p36"><div class="toc-row"><span class="tn">36</span>Interviews and offers</div></a>
+        <a href="#p37"><div class="toc-row"><span class="tn">37</span>Credentials are the placement</div></a>
+        <a href="#p38"><div class="toc-row"><span class="tn">38</span>Seats, roles and the report</div></a>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:18px;">
+      Every screen shown in this document is a photograph of the working system running against a full
+      demonstration dataset — not a wireframe, a mockup or a rendering. Names, facilities and pay
+      figures are seeded test data.
+    </div>
+  </div>
+  <div class="pnum">02</div>
+</section></div>
+
+<!-- ============================== 3. EXECUTIVE SUMMARY ============================== -->
+<div class="slot"><section class="page" id="p3">
+  <div class="rh"><span class="brand"><span class="mark">L</span>LocumTenens</span><span>Executive Summary</span></div>
+  <div class="page-body">
+    <div class="eyebrow">Executive Summary</div>
+    <h2 class="title">One platform, two audiences, a single record of the truth</h2>
+    <p class="dek" style="max-width:940px;">
+      A job board publishes jobs. This platform runs the business around them. A clinician can
+      search, save, apply, message and track an assignment without leaving it; a facility can post,
+      triage, move and hire without leaving it either. Both sides work on the same application record,
+      so there is nothing to reconcile by email afterwards.
+    </p>
+    <div class="three" style="margin-top:22px;">
+      <div class="card jtop">
+        <h3>For clinicians</h3>
+        <p>A board with the filters this market actually uses — specialty, credential, state, pay
+        unit, assignment length, telehealth — and a portal that carries an application from
+        submitted to hired, showing whether the facility has even opened it.</p>
+      </div>
+      <div class="card etop">
+        <h3>For facilities</h3>
+        <p>A five-column applicant board that moves by drag, an applicant card that leads with
+        licensure, private notes that survive a stage change, archiving that preserves the stage
+        reached, and direct messaging with every candidate.</p>
+      </div>
+      <div class="card stop">
+        <h3>For the brand</h3>
+        <p>One voice across the site and a readable, permanent address for every job, so a link that is indexed, bookmarked, emailed or printed goes to the same posting.</p>
+      </div>
+    </div>
+    <div class="four" style="margin-top:20px;">
+      <div class="stat j"><div class="v">20,775</div><div class="k">Open positions on the board</div></div>
+      <div class="stat"><div class="v">257</div><div class="k">Clinical specialties</div></div>
+      <div class="stat"><div class="v">34</div><div class="k">Credentials</div></div>
+      <div class="stat e"><div class="v">5</div><div class="k">Pipeline stages</div></div>
+    </div>
+    <div class="callout e" style="margin-top:18px;">
+      <strong>The shortest version.</strong> Every category page <em>is</em> a search result, and every
+      application is one record both portals share.
+    </div>
+  </div>
+  <div class="pnum">03</div>
+</section></div>
+
+<!-- ============================== 4. THE PROBLEM ============================== -->
+<div class="slot"><section class="page tint" id="p4">
+  <div class="rh"><span class="brand"><span class="mark">L</span>LocumTenens</span><span>The Case</span></div>
+  <div class="page-body">
+    <div class="eyebrow pom">The Case</div>
+    <h2 class="title sm">The problems it solves</h2>
+    <p class="dek" style="max-width:900px;">Three common complaints about staffing sites shaped the design. Each one has a
+    specific, visible answer in the pages that follow — not a roadmap item.</p>
+    <div class="stack" style="margin-top:18px; gap:13px;">
+      <div class="ba">
+        <div class="before">
+          <h4>Typical</h4>
+          <p><span class="mono" style="background:rgba(255,255,255,.6);">/neurology-careers</span> is a content stub with no jobs on it. Its "search jobs" button drops the visitor on a generic search screen with
+          the specialty forgotten.</p>
+        </div>
+        <div class="after">
+          <h4>Here</h4>
+          <p><span class="mono" style="background:rgba(255,255,255,.6);">/neurology-jobs</span> runs the search
+          immediately and shows live results. The filter the URL locks is removed from the sidebar so
+          clearing it cannot strand anyone.</p>
+        </div>
+      </div>
+      <div class="ba">
+        <div class="before">
+          <h4>Typical</h4>
+          <p>An applicant pipeline with far more stages than anyone keeps current, so the board stops
+          describing reality and the real status lives in someone's inbox.</p>
+        </div>
+        <div class="after">
+          <h4>Here</h4>
+          <p>Five stages, and only five. Rejection and withdrawal are exits rather than stages, so the
+          stage an application actually <em>reached</em> survives being archived.</p>
+        </div>
+      </div>
+      <div class="ba">
+        <div class="before">
+          <h4>Typical</h4>
+          <p>Huge hero imagery and 56px headlines push the first job below the fold. A clinician
+          scrolls past three screens of whitespace to reach twenty-five results.</p>
+        </div>
+        <div class="after">
+          <h4>Here</h4>
+          <p>Type tops out at 30px, section padding at 40–56px, no full-bleed photography. The layout stays dense. Results are visible without scrolling.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pnum">04</div>
+</section></div>
+
+<!-- ============================== 5. THE MARKETPLACE ============================== -->
+<div class="slot"><section class="page" id="p5">
+  <div class="rh"><span class="brand"><span class="mark">L</span>LocumTenens</span><span>Scope</span></div>
+  <div class="page-body">
+    <div class="eyebrow">The Domain</div>
+    <h2 class="title sm">The marketplace it models</h2>
+    <p class="dek" style="max-width:920px;">Locum tenens is not generic healthcare staffing, and the
+    platform is built around the distinctions that matter here. Specialty, credential, state, region
+    and job type are one shared vocabulary rather than something typed in by hand — which is why a
+    filter, a count, a landing page and a saved search always mean the same thing.</p>
+    <div class="cols" style="margin-top:18px; gap:26px;">
+      <div style="flex:1 1 54%;">
+        <div class="toc-h" style="margin-left:0;">Credentials — 34, filterable on their own</div>
+        <div class="chips" style="margin-bottom:14px;">
+          <span class="chip">Physician</span><span class="chip">NP</span><span class="chip">PA</span>
+          <span class="chip">CRNA</span><span class="chip">CAA</span><span class="chip">DNP</span>
+          <span class="chip">CNM</span><span class="chip">CNS</span><span class="chip">DNAP</span>
+          <span class="chip">PsyD</span><span class="chip">PhD</span><span class="chip">LCSW</span>
+          <span class="chip">LMSW</span><span class="chip">LPC</span><span class="chip">LCPC</span>
+          <span class="chip">LMHC</span><span class="chip">DDS</span><span class="chip">DPM</span>
+          <span class="chip n">+ 16 more</span>
+        </div>
+        <div class="toc-h" style="margin-left:0;">Job types</div>
+        <div class="chips" style="margin-bottom:14px;">
+          <span class="chip e">Locum Tenens</span><span class="chip e">Permanent</span><span class="chip e">Locum or Permanent</span>
+        </div>
+        <div class="toc-h" style="margin-left:0;">Pay units — a posting quotes in one, and is filtered in it</div>
+        <div class="chips">
+          <span class="chip s">Per hour</span><span class="chip s">Per day</span><span class="chip s">Per week</span><span class="chip s">Per year</span>
+        </div>
+        <div class="callout" style="margin-top:16px;">
+          <strong>Rates and salaries are not comparable on one scale.</strong> The pay filter asks for a
+          unit first, which is why a $227/hr assignment and a $310,000/yr post never sort against each
+          other by accident.
+        </div>
+      </div>
+      <div style="flex:1 1 46%;">
+        <div class="toc-h" style="margin-left:0;">The axes a posting carries</div>
+        <table class="tbl">
+          <tr><td class="k">Specialty</td><td>257 of them, from Family Practice to Aerospace Medicine, each with its own landing page</td></tr>
+          <tr><td class="k">Credential</td><td>34 disciplines — <strong>independent of specialty</strong>, because Family Practice is filled by physicians, NPs and PAs at different rates</td></tr>
+          <tr><td class="k">Location</td><td>59 locations across 6 regions, with cities on every state</td></tr>
+          <tr><td class="k">Job type</td><td>Locum, permanent, or open to either</td></tr>
+          <tr><td class="k">Dates</td><td>Start date, end date, length in weeks, hours per week</td></tr>
+          <tr><td class="k">Schedule</td><td>Shift pattern and call expectation, stated on the posting</td></tr>
+          <tr><td class="k">Setting</td><td>Critical access, community hospital, trauma center, clinic</td></tr>
+          <tr><td class="k">Telehealth</td><td>Yes or no, and filterable on its own</td></tr>
+        </table>
+        <div class="callout s" style="margin-top:14px;">
+          <strong>The independence matters commercially.</strong> Rolling credential up under specialty is
+          what quotes an NP posting at physician rates.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pnum">05</div>
+</section></div>
+
+<!-- ============================== 6. TWO JOURNEYS ============================== -->
+<div class="slot"><section class="page tint" id="p6">
+  <div class="rh"><span class="brand"><span class="mark">L</span>LocumTenens</span><span>How It Fits Together</span></div>
+  <div class="page-body">
+    <div class="eyebrow em">The Shape Of It</div>
+    <h2 class="title sm">Two journeys, one shared record</h2>
+    <p class="dek" style="max-width:920px;">The clinician and the facility each have their own portal
+    and never see the other's private notes — but from the moment an application is submitted, both
+    are looking at the same record. A stage change on one side is what the other side sees.</p>
+    <div class="grow" style="display:flex; align-items:center;">
+      <svg viewBox="0 0 1150 300" style="width:100%; height:auto;" role="img" aria-label="The clinician journey and the facility journey meeting at the shared application record.">
+        <defs>
+          <marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+            <path d="M0,0 L9,4.5 L0,9 z" fill="#949ba8"></path>
+          </marker>
+        </defs>
+        <text x="0" y="16" font-size="13" letter-spacing="2" fill="#4338ca" font-weight="600">CLINICIAN</text>
+        <g font-size="12.5" fill="#26233f">
+          <rect x="0" y="30" width="152" height="44" rx="8" fill="#e9e8fa" stroke="#cfcdf2"></rect><text x="76" y="57" text-anchor="middle">Search &amp; save</text>
+          <rect x="178" y="30" width="152" height="44" rx="8" fill="#e9e8fa" stroke="#cfcdf2"></rect><text x="254" y="57" text-anchor="middle">Upload a CV</text>
+          <rect x="356" y="30" width="152" height="44" rx="8" fill="#e9e8fa" stroke="#cfcdf2"></rect><text x="432" y="57" text-anchor="middle">Apply</text>
+          <rect x="534" y="30" width="152" height="44" rx="8" fill="#e9e8fa" stroke="#cfcdf2"></rect><text x="610" y="57" text-anchor="middle">Answer questions</text>
+          <rect x="712" y="30" width="152" height="44" rx="8" fill="#e9e8fa" stroke="#cfcdf2"></rect><text x="788" y="57" text-anchor="middle">Track the stage</text>
+          <rect x="890" y="30" width="152" height="44" rx="8" fill="#009639" stroke="#009639"></rect><text x="966" y="57" text-anchor="middle" fill="#fff">Hired</text>
+        </g>
+        <g stroke="#949ba8" stroke-width="1.3" marker-end="url(#ar)">
+          <line x1="154" y1="52" x2="172" y2="52"></line><line x1="332" y1="52" x2="350" y2="52"></line>
+          <line x1="510" y1="52" x2="528" y2="52"></line><line x1="688" y1="52" x2="706" y2="52"></line>
+          <line x1="866" y1="52" x2="884" y2="52"></line>
+        </g>
+        <rect x="330" y="112" width="490" height="70" rx="10" fill="#26233f"></rect>
+        <text x="575" y="140" text-anchor="middle" font-size="14" letter-spacing="2" fill="#fab300" font-weight="600">THE APPLICATION RECORD</text>
+        <text x="575" y="163" text-anchor="middle" font-size="12" fill="#dddcf3">stage · first opened · message thread · private note · archive status</text>
+        <g stroke="#cfd8e3" stroke-width="1.3" stroke-dasharray="4 4">
+          <line x1="432" y1="76" x2="432" y2="110"></line><line x1="610" y1="76" x2="610" y2="110"></line>
+          <line x1="788" y1="76" x2="788" y2="110"></line>
+          <line x1="432" y1="184" x2="432" y2="218"></line><line x1="610" y1="184" x2="610" y2="218"></line>
+          <line x1="788" y1="184" x2="788" y2="218"></line>
+        </g>
+        <text x="0" y="238" font-size="13" letter-spacing="2" fill="#00702b" font-weight="600">FACILITY</text>
+        <g font-size="12.5" fill="#26233f">
+          <rect x="0" y="252" width="152" height="44" rx="8" fill="#e5f4eb" stroke="#bfe5cd"></rect><text x="76" y="279" text-anchor="middle">Post the job</text>
+          <rect x="178" y="252" width="152" height="44" rx="8" fill="#e5f4eb" stroke="#bfe5cd"></rect><text x="254" y="279" text-anchor="middle">Triage the card</text>
+          <rect x="356" y="252" width="152" height="44" rx="8" fill="#e5f4eb" stroke="#bfe5cd"></rect><text x="432" y="279" text-anchor="middle">Open the applicant</text>
+          <rect x="534" y="252" width="152" height="44" rx="8" fill="#e5f4eb" stroke="#bfe5cd"></rect><text x="610" y="279" text-anchor="middle">Message &amp; note</text>
+          <rect x="712" y="252" width="152" height="44" rx="8" fill="#e5f4eb" stroke="#bfe5cd"></rect><text x="788" y="279" text-anchor="middle">Move the card</text>
+          <rect x="890" y="252" width="152" height="44" rx="8" fill="#009639" stroke="#009639"></rect><text x="966" y="279" text-anchor="middle" fill="#fff">Hired</text>
+        </g>
+        <g stroke="#949ba8" stroke-width="1.3" marker-end="url(#ar)">
+          <line x1="154" y1="274" x2="172" y2="274"></line><line x1="332" y1="274" x2="350" y2="274"></line>
+          <line x1="510" y1="274" x2="528" y2="274"></line><line x1="688" y1="274" x2="706" y2="274"></line>
+          <line x1="866" y1="274" x2="884" y2="274"></line>
+        </g>
+      </svg>
+    </div>
+    <div class="callout" style="margin-top:4px;">
+      <strong>The record keeps itself honest.</strong> The moment a facility opens an applicant, that
+      applicant moves from New to Reviewed and the clinician can see it happened — nobody has to
+      remember to update a status for the board to stay true.
+    </div>
+  </div>
+  <div class="pnum">06</div>
+</section></div>
+<!-- ============================== 7. THE FRONT DOOR ============================== -->
+<div class="slot"><section class="page" id="p7">
+  <div class="rh"><span class="brand"><span class="mark">L</span>LocumTenens</span><span>The Public Board</span></div>
+  <div class="page-body">
+    <div class="cols" style="gap:28px;">
+      <div class="col-txt w34">
+        <div class="eyebrow">The Public Board</div>
+        <h2 class="title sm">The front door</h2>
+        <div class="rule j"></div>
+        <p style="font-size:13px; color:var(--muted);">One search box, three live counts and a
+        profession list that is already a set of links into results. Nothing here is decorative: the
+        numbers come from the board itself, and every row leads straight into live results.</p>
+        <ul class="ticks" style="margin-top:12px;">
+          <li><b>20,775 open positions</b> — the live count, not a marketing figure</li>
+          <li><b>Browse by profession</b> lists credentials with their own open counts, so a CRNA sees 114 before clicking</li>
+          <li>Popular specialty chips below the box are one-click searches</li>
+          <li>A <b>light and dark theme</b> toggle sits in the header on every page</li>
+        </ul>
+        <div class="callout" style="margin-top:14px;">
+          Menus, home-page lists and the footer all <strong>filter to a count above zero</strong>. A dead
+          "Certified Nurse-Midwife 0" link is worse than no link.
+        </div>
+      </div>
+      <div class="col-shot">
+        <div style="width:100%;">
+          <div class="shot">
+            <div class="bar"><i></i><i></i><i></i><span class="url">locumtenens.cc/</span></div>
+            <div class="vp" style="height:452px;"><img src="shots/pub-home-hero.png" alt="The LocumTenens home page"></div>
+          </div>
+          <div class="cap">Home page. Search box, live counts, and the profession list — each row a link to that credential's own results page.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pnum">07</div>
+</section></div>
+
+<!-- ============================== 8. LIVE COUNTS ============================== -->
+<div class="slot"><section class="page tint" id="p8">
+  <div class="rh"><span class="brand"><span class="mark">L</span>LocumTenens</span><span>The Public Board</span></div>
+  <div class="page-body">
+    <div class="eyebrow">The Public Board</div>
+    <h2 class="title sm">Live counts, not a brochure</h2>
+    <p class="dek" style="max-width:900px;">Below the fold the home page keeps working. Featured
+    assignments are real postings with real pay on the card; the specialty and state lists are the
+    entry points to the landing-page network, each carrying the number open right now.</p>
+    <div class="two" style="margin-top:16px; gap:22px;">
+      <div>
+        <div class="shot">
+          <div class="vp" style="height:304px;"><img src="shots/pub-home-specialties.png" alt="Featured assignments on the home page"></div>
+        </div>
+        <div class="cap">Featured assignments — pay, start date, length, facility and job ID on every card, before anyone clicks.</div>
+      </div>
+      <div>
+        <div class="shot">
+          <div class="vp" style="height:304px;"><img src="shots/pub-home-howitworks.png" alt="Jobs by specialty and jobs by state"></div>
+        </div>
+        <div class="cap">Jobs by specialty and by state. "Every specialty has its own page with live results — no landing page, no second search, no lost context."</div>
+      </div>
+    </div>
+    <div class="three" style="margin-top:16px;">
+      <div class="card jtop"><h3>The card is the shortlist</h3><p>Weekly, daily, hourly or annual rate, start date, length in weeks, the facility name and the job ID — enough to rule a posting in or out without opening it.</p></div>
+      <div class="card etop"><h3>Counts are facts</h3><p>750 Family Practice, 700 Emergency Medicine, 2,568 in Oregon. Every number is counted off the board itself, so it moves as the board moves.</p></div>
+      <div class="card stop"><h3>Licensure leads</h3><p>"Licensure is the long pole in any placement. Start where you are already licensed" — the state list is framed around the thing that actually delays a start.</p></div>
+    </div>
+  </div>
+  <div class="pnum">08</div>
+</section></div>
+
+<!-- ============================== 9. SEARCH ============================== -->
+<div class="slot"><section class="page" id="p9">
+  <div class="rh"><span class="brand"><span class="mark">L</span>LocumTenens</span><span>Search</span></div>
+  <div class="page-body">
+    <div class="cols" style="gap:28px;">
+      <div class="col-txt w34">
+        <div class="eyebrow">Search</div>
+        <h2 class="title sm">Search and the refine panel</h2>
+        <div class="rule j"></div>
+        <p style="font-size:13px; color:var(--muted);">The whole board in one place: 20,775 jobs, a
+        persistent refine panel on the left, page size and sort on the right. Every filter is
+        carried in the address bar, so any set of results is a link somebody can send.</p>
+        <ul class="ticks" style="margin-top:12px;">
+          <li><b>Save this search and get alerts</b> sits above the results, not buried in an account screen</li>
+          <li>Sort by date or pay; show 25, 50 or 100</li>
+          <li>The count updates with the filters — <b>no "0 results" dead end without a reason</b></li>
+        </ul>
+        <div class="callout e" style="margin-top:14px;">
+          <strong>One search engine, many doors.</strong> This page, every specialty page, every state
+          page and every facility page run the same query — they differ only in which filter is locked.
+        </div>
+      </div>
+      <div class="col-shot">
+        <div style="width:100%;">
+          <div class="shot">
+            <div class="bar"><i></i><i></i><i></i><span class="url">locumtenens.cc/jobs</span></div>
+            <div class="vp" style="height:456px;"><img src="shots/pub-search.png" alt="The job search page"></div>
+          </div>
+          <div class="cap">/jobs — the unfiltered board. Refine on the left, results on the right, the count above them.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pnum">09</div>
+</section></div>
+
+<!-- ============================== 10. FILTERS ============================== -->
+<div class="slot"><section class="page tint" id="p10">
+  <div class="rh"><span class="brand"><span class="mark">L</span>LocumTenens</span><span>Search</span></div>
+  <div class="page-body">
+    <div class="cols" style="gap:28px;">
+      <div class="col-shot" style="flex:0 0 42%;">
+        <div style="width:100%;">
+          <div class="shot">
+            <div class="vp" style="height:430px;"><img src="shots/pub-search-scrolled.png" alt="The refine panel, scrolled"></div>
+          </div>
+          <div class="cap">The refine panel in full, with results continuing beside it.</div>
+        </div>
+      </div>
+      <div class="col-txt" style="flex:1 1 auto;">
+        <div class="eyebrow">Search</div>
+        <h2 class="title sm">What a clinician can filter on</h2>
+        <div class="rule j"></div>
+        <table class="tbl plain" style="margin-top:4px;">
+          <tr><td class="k">Keywords</td><td>Title, facility or job ID</td></tr>
+          <tr><td class="k">Specialty</td><td>All 257, as a single select</td></tr>
+          <tr><td class="k">Profession / title</td><td>The credential — a separate axis, not a roll-up</td></tr>
+          <tr><td class="k">State · Region · City</td><td>Three grains of location, independently</td></tr>
+          <tr><td class="k">Job duration</td><td>Locum, permanent, or either</td></tr>
+          <tr><td class="k">Pay</td><td>Choose the unit first, then the floor</td></tr>
+          <tr><td class="k">Assignment length</td><td>Minimum and maximum weeks</td></tr>
+          <tr><td class="k">Date posted</td><td>Any time, or a recent window</td></tr>
+          <tr><td class="k">Telehealth only</td><td>A checkbox, because it changes everything</td></tr>
+        </table>
+        <div class="callout s" style="margin-top:14px;">
+          <strong>The pay filter asks for a unit on purpose.</strong> The panel says so in as many words:
+          "rates and salaries are not comparable on one scale." That one sentence prevents the most
+          common bad search on a board that carries both.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pnum">10</div>
+</section></div>
+
+<!-- ============================== 11. THE URL IS THE FILTER ============================== -->
+<div class="slot"><section class="page" id="p11">
+  <div class="rh"><span class="brand"><span class="mark">L</span>LocumTenens</span><span>The Landing-Page Network</span></div>
+  <div class="page-body">
+    <div class="cols" style="gap:28px;">
+      <div class="col-txt w36">
+        <div class="eyebrow em">The Headline Change</div>
+        <h2 class="title sm">The URL is the filter</h2>
+        <div class="rule"></div>
+        <p style="font-size:13px; color:var(--muted);">This is the page the whole rebuild argues for.
+        <span class="mono">/radiology-jobs</span> is not a brochure about radiology with a button on
+        it — it <em>is</em> the search, already run, 450 results deep.</p>
+        <ul class="ticks e" style="margin-top:12px;">
+          <li>Live results the moment it opens — <b>no click-through, no second search</b></li>
+          <li>Its own <b>headline, page title and search listing</b>, written from the specialty and the state</li>
+          <li>Breadcrumbs back up through Specialties</li>
+          <li>Every remaining filter still works, and the address bar keeps up with it</li>
+        </ul>
+        <div class="callout e" style="margin-top:14px;">
+          <strong>Look at the sidebar.</strong> "Specialty" is gone. The filter the URL locks is
+          <em>removed</em> rather than shown as a removable chip — because clearing it would strand the
+          visitor on a page whose heading no longer describes what they are looking at.
+        </div>
+      </div>
+      <div class="col-shot">
+        <div style="width:100%;">
+          <div class="shot">
+            <div class="bar"><i></i><i></i><i></i><span class="url">locumtenens.cc/radiology-jobs</span></div>
+            <div class="vp" style="height:448px;"><img src="shots/pub-seo-specialty.png" alt="The radiology jobs landing page"></div>
+          </div>
+          <div class="cap">/radiology-jobs — 450 live results, and no Specialty control in the refine panel.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pnum">11</div>
+</section></div>
+
+<!-- ============================== 12. SPECIALTY IN A STATE ============================== -->
+<div class="slot"><section class="page tint" id="p12">
+  <div class="rh"><span class="brand"><span class="mark">L</span>LocumTenens</span><span>The Landing-Page Network</span></div>
+  <div class="page-body">
+    <div class="cols" style="gap:28px;">
+      <div class="col-shot">
+        <div style="width:100%;">
+          <div class="shot">
+            <div class="bar"><i></i><i></i><i></i><span class="url">locumtenens.cc/radiology-jobs/maine</span></div>
+            <div class="vp" style="height:448px;"><img src="shots/pub-seo-specialty-state.png" alt="Radiology jobs in Maine"></div>
+          </div>
+          <div class="cap">/radiology-jobs/maine — now Specialty, State, Region and City have all left the panel, because all four are settled by the URL.</div>
+        </div>
+      </div>
+      <div class="col-txt w36">
+        <div class="eyebrow em">The Landing-Page Network</div>
+        <h2 class="title sm">Specialty in a state</h2>
+        <div class="rule"></div>
+        <p style="font-size:13px; color:var(--muted);">The highest-intent query in this market —
+        a named specialty in a named state — gets its own indexable page, with copy written from
+        both halves rather than a template with two blanks in it.</p>
+        <div class="stack" style="margin-top:12px; gap:0;">
+          <div class="urlrow"><span class="mono">/{specialty}-jobs</span><span>every open job in that specialty</span></div>
+          <div class="urlrow"><span class="mono">/{specialty}-jobs/{state}</span><span>narrowed to one state</span></div>
+          <div class="urlrow"><span class="mono">/{credential}-jobs</span><span>every open job for that credential</span></div>
+          <div class="urlrow"><span class="mono">/{credential}-jobs/{state}</span><span>narrowed to one state</span></div>
+        </div>
+        <div class="callout" style="margin-top:14px;">
+          <strong>257 specialties × 51 states, plus 34 credentials × 51 states.</strong> Every
+          combination that has postings behind it is a real page with real results — which is the
+          difference between a landing-page network and a sitemap.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pnum">12</div>
+</section></div>
+
+<!-- ============================== 13. CREDENTIAL AXIS ============================== -->
+<div class="slot"><section class="page" id="p13">
+  <div class="rh"><span class="brand"><span class="mark">L</span>LocumTenens</span><span>The Landing-Page Network</span></div>
+  <div class="page-body">
+    <div class="eyebrow">The Second Axis</div>
+    <h2 class="title sm">Credential as its own axis</h2>
+    <p class="dek" style="max-width:900px;">A specialty and a credential are separate things here.
+    Family Practice is filled by physicians, nurse practitioners and physician assistants — different
+    people, different rates, different searches. So each credential gets the same treatment a
+    specialty does.</p>
+    <div class="two" style="margin-top:16px; gap:22px;">
+      <div>
+        <div class="shot">
+          <div class="bar"><i></i><i></i><i></i><span class="url">locumtenens.cc/physician-jobs</span></div>
+          <div class="vp" style="height:322px;"><img src="shots/pub-seo-discipline.png" alt="Physician jobs landing page"></div>
+        </div>
+        <div class="cap">/physician-jobs — 14,620 results. Specialty stays in the panel; the credential has left it.</div>
+      </div>
+      <div>
+        <div class="shot">
+          <div class="bar"><i></i><i></i><i></i><span class="url">locumtenens.cc/professions</span></div>
+          <div class="vp" style="height:322px;"><img src="shots/pub-professions.png" alt="The professions directory"></div>
+        </div>
+        <div class="cap">The professions directory — 34 credentials, each with its open count and its number of primary specialties.</div>
+      </div>
+    </div>
+    <div class="callout s" style="margin-top:16px;">
+      <strong>The directory is the one place zeros are shown.</strong> Nav menus and the footer hide a
+      credential with nothing open; the directory lists every credential and says "none open right
+      now" instead — because a visitor who came looking for Certified Nurse-Midwife deserves an
+      answer rather than an absence.
+    </div>
+  </div>
+  <div class="pnum">13</div>
+</section></div>
+
+<!-- ============================== 14. JOB DETAIL ============================== -->
+<div class="slot"><section class="page tint" id="p14">
+  <div class="rh"><span class="brand"><span class="mark">L</span>LocumTenens</span><span>The Posting</span></div>
+  <div class="page-body">
+    <div class="cols" style="gap:28px;">
+      <div class="col-txt w34">
+        <div class="eyebrow">The Posting</div>
+        <h2 class="title sm">The job detail page</h2>
+        <div class="rule j"></div>
+        <p style="font-size:13px; color:var(--muted);">Compensation, start date, length and hours sit
+        in a band across the top, and the apply card follows the page down. Nothing a clinician needs
+        in order to decide is held back for a phone call.</p>
+        <ul class="ticks" style="margin-top:12px;">
+          <li><b>At a glance</b> — the posting's own selling points, as bullets</li>
+          <li><b>Apply now</b> is a sticky card with the terms restated beside it</li>
+          <li>"Applying opens a direct message thread with the facility's recruiter. <b>No agency in between.</b>"</li>
+          <li><b>Keep looking</b> cross-links to the specialty, the state, the credential and the pay page</li>
+        </ul>
+        <div class="callout" style="margin-top:14px;">
+          The address is <span class="mono" style="font-size:10.5px;">/radiology-jobs/physician/maine/job-HU4FOCDG</span> —
+          a four-part form that names the specialty, credential and state, so <strong>a job link says what it is before anyone clicks it</strong>.
+        </div>
+      </div>
+      <div class="col-shot">
+        <div style="width:100%;">
+          <div class="shot">
+            <div class="bar"><i></i><i></i><i></i><span class="url">locumtenens.cc/radiology-jobs/physician/maine/job-HU4FOCDG</span></div>
+            <div class="vp" style="height:452px;"><img src="shots/pub-job-detail.png" alt="A job detail page"></div>
+          </div>
+          <div class="cap">A live posting. $227/hr, 29 weeks, Augusta ME — all of it above the fold.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pnum">14</div>
+</section></div>
+
+<!-- ============================== 15. POSTING BODY ============================== -->
+<div class="slot"><section class="page" id="p15">
+  <div class="rh"><span class="brand"><span class="mark">L</span>LocumTenens</span><span>The Posting</span></div>
+  <div class="page-body">
+    <div class="cols" style="gap:28px;">
+      <div class="col-shot">
+        <div style="width:100%;">
+          <div class="shot">
+            <div class="vp" style="height:452px;"><img src="shots/pub-job-detail-scrolled.png" alt="The rest of a job posting"></div>
+          </div>
+          <div class="cap">Schedule, requirements, the facility, and more jobs in the same specialty — the rest of the same page.</div>
+        </div>
+      </div>
+      <div class="col-txt w36">
+        <div class="eyebrow">The Posting</div>
+        <h2 class="title sm">The rest of the posting</h2>
+        <div class="rule j"></div>
+        <p style="font-size:13px; color:var(--muted);">Four blocks, in the order a clinician reads
+        them, and every one of them is a field on the posting rather than a paragraph somebody
+        has to read through.</p>
+        <table class="tbl plain" style="margin-top:8px;">
+          <tr><td class="k">Schedule</td><td>Shift pattern, call expectation, assignment dates, setting</td></tr>
+          <tr><td class="k">Requirements</td><td>Board certification, DEA, BLS/ACLS, years post-training</td></tr>
+          <tr><td class="k">The facility</td><td>Setting, location, staffed beds — with a link to everything else it has open</td></tr>
+          <tr><td class="k">More like this</td><td>Other postings in the same specialty, so a near-miss is not a dead end</td></tr>
+        </table>
+        <div class="callout e" style="margin-top:14px;">
+          <strong>"See all jobs at this facility"</strong> turns a single posting into a relationship
+          with an employer — the thing a job board usually throws away at the moment of highest
+          interest.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pnum">15</div>
+</section></div>
+
+<!-- ============================== 16. DIRECTORIES ============================== -->
+<div class="slot"><section class="page tint" id="p16">
+  <div class="rh"><span class="brand"><span class="mark">L</span>LocumTenens</span><span>Directories</span></div>
+  <div class="page-body">
+    <div class="eyebrow">Directories</div>
+    <h2 class="title sm">The directories</h2>
+    <p class="dek" style="max-width:900px;">Three index pages hold the landing-page network together
+    and give search engines a single place to find all of it: every specialty, every credential, every
+    state, each with the number open beside it.</p>
+    <div class="two" style="margin-top:16px; gap:22px;">
+      <div>
+        <div class="shot">
+          <div class="bar"><i></i><i></i><i></i><span class="url">locumtenens.cc/specialties</span></div>
+          <div class="vp" style="height:318px;"><img src="shots/pub-specialties.png" alt="The specialty directory"></div>
+        </div>
+        <div class="cap">All 257 specialties, alphabetized with jump letters, each a link to its own results page.</div>
+      </div>
+      <div>
+        <div class="shot">
+          <div class="bar"><i></i><i></i><i></i><span class="url">locumtenens.cc/locations</span></div>
+          <div class="vp" style="height:318px;"><img src="shots/pub-locations.png" alt="The locations directory"></div>
+        </div>
+        <div class="cap">Jobs by location, grouped into the six regions this market actually uses.</div>
+      </div>
+    </div>
+    <div class="three" style="margin-top:16px;">
+      <div class="card jtop"><h3>Specialties</h3><p>257 entries, A–Z, with live counts. The index a search engine crawls to discover the specialty network.</p></div>
+      <div class="card etop"><h3>Professions</h3><p>34 credentials as cards, each showing open positions and how many specialties treat it as primary.</p></div>
+      <div class="card stop"><h3>Locations</h3><p>Regions, then states, then a state hub page that runs the search for everything open there.</p></div>
+    </div>
+  </div>
+  <div class="pnum">16</div>
+</section></div>
+
+<!-- ============================== 17. FACILITIES ============================== -->
+<div class="slot"><section class="page" id="p17">
+  <div class="rh"><span class="brand"><span class="mark">L</span>LocumTenens</span><span>Facilities</span></div>
+  <div class="page-body">
+    <div class="eyebrow">Facilities</div>
+    <h2 class="title sm">Facilities as destinations</h2>
+    <p class="dek" style="max-width:900px;">Every organization with something open gets a public page
+    of its own — an About written by the facility, its setting and bed count, and its entire board
+    behind the same refine panel the site uses everywhere else.</p>
+    <div class="two" style="margin-top:16px; gap:22px;">
+      <div>
+        <div class="shot">
+          <div class="bar"><i></i><i></i><i></i><span class="url">locumtenens.cc/facilities</span></div>
+          <div class="vp" style="height:314px;"><img src="shots/pub-facilities.png" alt="The facilities directory"></div>
+        </div>
+        <div class="cap">"Facilities hiring now" — every organization on the list has at least one position open today.</div>
+      </div>
+      <div>
+        <div class="shot">
+          <div class="bar"><i></i><i></i><i></i><span class="url">locumtenens.cc/facilities/laramie-medical-group</span></div>
+          <div class="vp" style="height:314px;"><img src="shots/pub-facility-detail.png" alt="A facility page"></div>
+        </div>
+        <div class="cap">A facility page: 933 open positions, filterable, with location, setting and bed count in the header.</div>
+      </div>
+    </div>
+    <div class="callout e" style="margin-top:16px;">
+      <strong>The facility controls this page.</strong> Name, setting, staffed beds, city, website, phone
+      and the About paragraph are all edited from the facility's own account screen — and a
+      "View public page" link sits next to the form, so nobody publishes something they have not seen.
+    </div>
+  </div>
+  <div class="pnum">17</div>
+</section></div>
+
+<!-- ============================== 18. PAY + NEWS ============================== -->
+<div class="slot"><section class="page tint" id="p18">
+  <div class="rh"><span class="brand"><span class="mark">L</span>LocumTenens</span><span>Content</span></div>
+  <div class="page-body">
+    <div class="eyebrow">Content</div>
+    <h2 class="title sm">Pay data and news</h2>
+    <p class="dek" style="max-width:920px;">Two content surfaces that exist to earn traffic without
+    asking for anything: a pay tool computed from the board itself, and news articles, on their own URLs rather than in a PDF.</p>
+    <div class="two" style="margin-top:16px; gap:22px;">
+      <div>
+        <div class="shot">
+          <div class="bar"><i></i><i></i><i></i><span class="url">locumtenens.cc/pay</span></div>
+          <div class="vp" style="height:300px;"><img src="shots/pub-pay.png" alt="The pay data page"></div>
+        </div>
+        <div class="cap">"Calculated from the postings that are open on this board right now — not from a survey, and not behind a form."</div>
+      </div>
+      <div>
+        <div class="shot">
+          <div class="bar"><i></i><i></i><i></i><span class="url">locumtenens.cc/news</span></div>
+          <div class="vp" style="height:300px;"><img src="shots/pub-news.png" alt="The news index"></div>
+        </div>
+        <div class="cap">News — a searchable, paginated index of company announcements, each on its own page.</div>
+      </div>
+    </div>
+    <div class="two" style="margin-top:16px;">
+      <div class="card jtop"><h3>Pay data</h3><p>Pick a specialty, optionally narrow to a state, and see the range the open postings actually quote. No gate, no email capture, and it moves as the board moves — which is exactly why it is worth linking to.</p></div>
+      <div class="card mtop"><h3>News</h3><p>Fictional sample articles, each with its own date, summary and permanent web address.</p></div>
+    </div>
+  </div>
+  <div class="pnum">18</div>
+</section></div>
+<!-- ============================== 19. CLINICIAN DASHBOARD ============================== -->
+<div class="slot"><section class="page" id="p19">
+  <div class="rh"><span class="brand"><span class="mark">L</span>LocumTenens</span><span>The Clinician Portal</span></div>
+  <div class="page-body">
+    <div class="cols" style="gap:28px;">
+      <div class="col-txt w34">
+        <div class="eyebrow pom">The Clinician Portal</div>
+        <h2 class="title sm">The clinician dashboard</h2>
+        <div class="rule j"></div>
+        <p style="font-size:13px; color:var(--muted);">Signing in swaps the marketing footer for a
+        portal nav and lands on a single screen that answers "where do I stand" — five counts, the
+        recent applications with their stage rails, and the pipeline broken down beside them.</p>
+        <ul class="ticks" style="margin-top:12px;">
+          <li>Every application shows a <b>five-segment rail</b> filled to the stage it has reached</li>
+          <li><b>"Not opened yet"</b> appears on any application no facility has viewed</li>
+          <li><b>Where your applications stand</b> counts the same five stages the facility sees</li>
+          <li><b>Recommended for you</b> and <b>Recently saved</b> keep the search going</li>
+        </ul>
+        <div class="callout" style="margin-top:14px;">
+          The header reads "<strong>6 applications are still in progress</strong>" — a sentence, not a
+          number in a box. Every screen in the portal opens with one.
+        </div>
+      </div>
+      <div class="col-shot">
+        <div style="width:100%;">
+          <div class="shot">
+            <div class="bar"><i></i><i></i><i></i><span class="url">locumtenens.cc/clinician</span></div>
+            <div class="vp" style="height:452px;"><img src="shots/cand-dashboard.png" alt="The clinician dashboard"></div>
+          </div>
+          <div class="cap">The clinician dashboard. Counts, recent applications with stage rails, pipeline breakdown, messages and saved jobs.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pnum">19</div>
+</section></div>
+
+<!-- ============================== 20. APPLYING ============================== -->
+<div class="slot"><section class="page tint" id="p20">
+  <div class="rh"><span class="brand"><span class="mark">L</span>LocumTenens</span><span>The Clinician Portal</span></div>
+  <div class="page-body">
+    <div class="cols" style="gap:28px;">
+      <div class="col-shot">
+        <div style="width:100%;">
+          <div class="shot">
+            <div class="bar"><i></i><i></i><i></i><span class="url">locumtenens.cc/clinician/apply/HU4FOCDG</span></div>
+            <div class="vp" style="height:440px;"><img src="shots/cand-apply.png" alt="The apply screen"></div>
+          </div>
+          <div class="cap">Applying. One message box, the posting restated above it, and a panel showing exactly what the facility will receive.</div>
+        </div>
+      </div>
+      <div class="col-txt w36">
+        <div class="eyebrow pom">The Clinician Portal</div>
+        <h2 class="title sm">Applying</h2>
+        <div class="rule j"></div>
+        <p style="font-size:13px; color:var(--muted);">One screen, one box. The profile is already
+        built, so an application is a message rather than a form — and the clinician can see the card
+        the facility is about to receive before sending it.</p>
+        <ul class="ticks" style="margin-top:12px;">
+          <li><b>What the facility will see</b> — name, credential, specialty, years, and licensure in that state</li>
+          <li><b>Licensed in ME: Not yet</b> is shown to the applicant, not hidden from them</li>
+          <li><b>Start from a draft</b> writes an opener they can edit rather than a blank page</li>
+          <li>"This goes to the facility as a real message and <b>opens a thread you can both reply to</b>"</li>
+        </ul>
+        <div class="callout e" style="margin-top:14px;">
+          <strong>No résumé upload at the point of applying.</strong> The CV was read once, months
+          earlier. This is the difference between a two-minute application and a twenty-minute one.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pnum">20</div>
+</section></div>
+
+<!-- ============================== 21. APPLICATIONS ============================== -->
+<div class="slot"><section class="page" id="p21">
+  <div class="rh"><span class="brand"><span class="mark">L</span>LocumTenens</span><span>The Clinician Portal</span></div>
+  <div class="page-body">
+    <div class="cols" style="gap:28px;">
+      <div class="col-txt w34">
+        <div class="eyebrow pom">The Clinician Portal</div>
+        <h2 class="title sm">Applications, and who opened them</h2>
+        <div class="rule j"></div>
+        <p style="font-size:13px; color:var(--muted);">Every application the clinician has submitted,
+        filterable by stage, each with the same rail the dashboard uses and the pay restated so the
+        list is scannable without opening anything.</p>
+        <ul class="ticks" style="margin-top:12px;">
+          <li><b>Opened by the facility</b> — a green confirmation, or <b>Not opened yet</b></li>
+          <li><b>What you sent</b> expands the original message in place</li>
+          <li><b>Withdraw</b> on every row, at any stage</li>
+          <li>Stage tabs across the top: All, New, Reviewed, Interviewing, Offer</li>
+        </ul>
+        <div class="callout s" style="margin-top:14px;">
+          <strong>This is the trust feature.</strong> "Did anybody even look at it" is the single most
+          corrosive question on a job board. The platform can answer it honestly because both sides
+          are looking at the same record.
+        </div>
+      </div>
+      <div class="col-shot">
+        <div style="width:100%;">
+          <div class="shot">
+            <div class="bar"><i></i><i></i><i></i><span class="url">locumtenens.cc/clinician/applications</span></div>
+            <div class="vp" style="height:452px;"><img src="shots/cand-applications.png" alt="The clinician applications list"></div>
+          </div>
+          <div class="cap">My applications. Note "Opened by the facility" against three of them, and "Not opened yet" against two.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pnum">21</div>
+</section></div>
+
+<!-- ============================== 22. SAVED + ALERTS ============================== -->
+<div class="slot"><section class="page tint" id="p22">
+  <div class="rh"><span class="brand"><span class="mark">L</span>LocumTenens</span><span>The Clinician Portal</span></div>
+  <div class="page-body">
+    <div class="eyebrow pom">The Clinician Portal</div>
+    <h2 class="title sm">Saved jobs and alerts</h2>
+    <p class="dek" style="max-width:920px;">Two lists that keep a clinician coming back between
+    assignments — and two pieces of honesty about what each one does.</p>
+    <div class="two" style="margin-top:16px; gap:22px;">
+      <div>
+        <div class="shot">
+          <div class="bar"><i></i><i></i><i></i><span class="url">locumtenens.cc/clinician/saved</span></div>
+          <div class="vp" style="height:300px;"><img src="shots/cand-saved.png" alt="Saved jobs"></div>
+        </div>
+        <div class="cap">Saved jobs — the full result card, not a stripped-down bookmark. "Saved postings disappear once they are filled."</div>
+      </div>
+      <div>
+        <div class="shot">
+          <div class="bar"><i></i><i></i><i></i><span class="url">locumtenens.cc/clinician/alerts</span></div>
+          <div class="vp" style="height:300px;"><img src="shots/cand-alerts.png" alt="Job alerts"></div>
+        </div>
+        <div class="cap">Job alerts — saved searches, each badged with how many matching jobs have been posted since it was last opened.</div>
+      </div>
+    </div>
+    <div class="two" style="margin-top:16px;">
+      <div class="card jtop"><h3>A saved job is a live job</h3><p>The card keeps its pay, dates, length and facility, and the list tells the clinician up front that filled postings drop off it — so an empty list means the market moved, not that the feature broke.</p></div>
+      <div class="card etop"><h3>An alert is a saved search</h3><p>Saved from the search page itself, with one click, from wherever the clinician already was. The badge counts jobs posted <em>since you last opened it</em> — a genuine "what's new", not a total.</p></div>
+    </div>
+  </div>
+  <div class="pnum">22</div>
+</section></div>
+
+<!-- ============================== 23. THE CV ============================== -->
+<div class="slot"><section class="page" id="p23">
+  <div class="rh"><span class="brand"><span class="mark">L</span>LocumTenens</span><span>The Clinician Portal</span></div>
+  <div class="page-body">
+    <div class="cols" style="gap:28px;">
+      <div class="col-shot" style="flex:0 0 39%;">
+        <div style="width:100%;">
+          <div class="shot">
+            <div class="bar"><i></i><i></i><i></i><span class="url">locumtenens.cc/clinician/resume</span></div>
+            <div class="vp" style="height:296px;"><img src="shots/cand-resume.png" alt="The CV upload page"></div>
+          </div>
+          <div class="cap">The CV page. PDF, Word, RTF or plain text, up to 15 MB.</div>
+        </div>
+      </div>
+      <div class="col-txt" style="flex:1 1 auto;">
+        <div class="eyebrow pom">The Clinician Portal</div>
+        <h2 class="title sm">The CV, read once</h2>
+        <div class="rule j"></div>
+        <p style="font-size:13px; color:var(--muted);">"Upload it once. We read your work history,
+        training, licenses and the rest out of it, so a facility sees a filled-in profile instead of a
+        file they have to open." It happens the moment the file lands.</p>
+        <div class="three" style="margin-top:12px; gap:11px;">
+          <div class="card flat"><h3 style="font-size:13px;">Read out of it</h3><p style="font-size:11.6px;">Licenses, certifications, residencies, publications, awards, memberships, languages, skills, contact details, board certification</p></div>
+          <div class="card flat"><h3 style="font-size:13px;">Written back</h3><p style="font-size:11.6px;">Straight into the profile, filling in everything that was still empty — never over the top of something typed by hand</p></div>
+          <div class="card flat"><h3 style="font-size:13px;">Shown back</h3><p style="font-size:11.6px;">Everything we read out of the CV, listed on this page, so anything misread is caught here rather than by a facility</p></div>
+        </div>
+        <div class="callout" style="margin-top:14px;">
+          <strong>The clinician stays in control.</strong> Nothing typed by hand is ever overwritten, and
+          everything read out of the CV is listed back for review — so a profile is built in one step
+          and corrected in seconds, rather than filled in from scratch.
+        </div>
+        <div class="callout e" style="margin-top:10px;">
+          <strong>This is what makes a two-minute application possible.</strong> The work of describing a
+          career happens once, months before the job that matters comes up — not in the moment a
+          clinician is deciding whether a posting is worth the effort.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pnum">23</div>
+</section></div>
+
+<!-- ============================== 24. PROFILE ============================== -->
+<div class="slot"><section class="page tint" id="p24">
+  <div class="rh"><span class="brand"><span class="mark">L</span>LocumTenens</span><span>The Clinician Portal</span></div>
+  <div class="page-body">
+    <div class="cols" style="gap:28px;">
+      <div class="col-txt w36">
+        <div class="eyebrow pom">The Clinician Portal</div>
+        <h2 class="title sm">The profile a facility sees</h2>
+        <div class="rule j"></div>
+        <p style="font-size:13px; color:var(--muted);">"This is what a facility sees on your applicant
+        card, next to whatever you write them." The page is framed from the reader's side, and a
+        completeness meter runs along the top.</p>
+        <ul class="ticks" style="margin-top:12px;">
+          <li><b>Headline</b> — "one line. The first thing a recruiter reads."</li>
+          <li>Credential, primary specialty, years, NPI, availability date, LinkedIn</li>
+          <li><b>State licenses</b> as a 51-box grid — "facilities filter on this first"</li>
+          <li><b>I am open to new assignments</b> as a single checkbox</li>
+        </ul>
+        <div class="callout e" style="margin-top:14px;">
+          <strong>Every hint explains the consequence, not the format.</strong> The licenses grid does not
+          say "select all that apply" — it says "every state you are already licensed in shortens the
+          credentialing timeline for a job there." That is why the field gets filled in.
+        </div>
+      </div>
+      <div class="col-shot">
+        <div style="width:100%;">
+          <div class="shot">
+            <div class="bar"><i></i><i></i><i></i><span class="url">locumtenens.cc/clinician/account</span></div>
+            <div class="vp" style="height:448px;"><img src="shots/cand-account.png" alt="The clinician profile"></div>
+          </div>
+          <div class="cap">The clinician profile at 100% complete, with the state-license grid below it.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pnum">24</div>
+</section></div>
+<!-- ============================== 25. THE APPLICANT BOARD (full bleed) ============================== -->
+<div class="slot"><section class="page flush" id="p25">
+  <div class="bleed"><img src="shots/emp-applications-board.png" alt="The facility applicant board"
+       style="height:108%; object-position:center bottom;"></div>
+  <div class="bleed-top"></div>
+  <div class="rh"><span class="brand"><span class="mark">L</span>LocumTenens</span><span>The Facility Portal</span></div>
+  <div class="bleed-cap">
+    <div class="eyebrow">The Centerpiece</div>
+    <h2>The applicant board</h2>
+    <p>Forty-nine live applications across five columns, every card carrying the clinician's name,
+    credential, years in practice and the posting they applied to. <strong>Cards move by drag</strong>, and
+    they move the instant they are dropped — a recruiter working a shortlist is never waiting on the
+    screen to catch up.</p>
+  </div>
+  <div class="pnum">25</div>
+</section></div>
+
+<!-- ============================== 26. FIVE STAGES ============================== -->
+<div class="slot"><section class="page" id="p26">
+  <div class="rh"><span class="brand"><span class="mark">L</span>LocumTenens</span><span>The Facility Portal</span></div>
+  <div class="page-body">
+    <div class="eyebrow em">The Pipeline</div>
+    <h2 class="title sm">Why five stages, and only five</h2>
+    <p class="dek" style="max-width:940px;">Five is a deliberate limit, not a starting point somebody
+    extends later. A pipeline with far more stages becomes a board nobody keeps current — at which point the real status of a candidate lives in an inbox and the
+    board is decoration.</p>
+    <div style="margin-top:24px;">
+      <div class="rail">
+        <div class="st"><i></i><b>New</b><span>Submitted, nobody has opened it</span></div>
+        <div class="st"><i></i><b>Reviewed</b><span>Somebody at the facility has read it</span></div>
+        <div class="st"><i></i><b>Interviewing</b><span>Conversations under way</span></div>
+        <div class="st s"><i></i><b>Offer</b><span>Terms are with the clinician</span></div>
+        <div class="st e"><i></i><b>Hired</b><span>Assignment agreed</span></div>
+      </div>
+    </div>
+    <div class="two" style="margin-top:26px; gap:22px;">
+      <div>
+        <div class="toc-h" style="margin-left:0;">Rejection and withdrawal are exits, not stages</div>
+        <div class="exits">
+          <div class="exit"><b>Archived</b><span>The facility is done with this applicant. The stage they reached is preserved.</span></div>
+          <div class="exit"><b>Withdrawn</b><span>The clinician pulled out. Same rule — the stage survives.</span></div>
+        </div>
+        <p style="font-size:12.6px; color:var(--muted); margin-top:11px;">Both sit alongside the stage
+        rather than replacing it. The screen says so in as many words:
+        <em>"Archiving keeps the stage they had reached, so you can still see how far they got."</em></p>
+      </div>
+      <div>
+        <div class="toc-h" style="margin-left:0;">Why that is the part worth keeping</div>
+        <div class="callout e">
+          <strong>"We archived them at Interviewing"</strong> is exactly the sentence you want available
+          when the same clinician applies again next year. Collapsing that into a single "Rejected"
+          stage throws away the only thing the record was for.
+        </div>
+        <div class="callout s" style="margin-top:11px;">
+          Five stages is what a recruiter can genuinely keep current between calls. <strong>That is the
+          whole test.</strong> A board that reflects reality is worth more than a board that models it in
+          detail nobody maintains.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pnum">26</div>
+</section></div>
+
+<!-- ============================== 27. LIST VIEW ============================== -->
+<div class="slot"><section class="page tint" id="p27">
+  <div class="rh"><span class="brand"><span class="mark">L</span>LocumTenens</span><span>The Facility Portal</span></div>
+  <div class="page-body">
+    <div class="cols" style="gap:28px;">
+      <div class="col-shot">
+        <div style="width:100%;">
+          <div class="shot">
+            <div class="bar"><i></i><i></i><i></i><span class="url">locumtenens.cc/facility/applications</span></div>
+            <div class="vp" style="height:452px;"><img src="shots/emp-applications-list.png" alt="The applicant list view"></div>
+          </div>
+          <div class="cap">The same forty-nine applications as a list — with each clinician's opening message shown in full on the row.</div>
+        </div>
+      </div>
+      <div class="col-txt w36">
+        <div class="eyebrow em">The Facility Portal</div>
+        <h2 class="title sm">The same queue as a list</h2>
+        <div class="rule"></div>
+        <p style="font-size:13px; color:var(--muted);">One toggle, same data. The board is for moving
+        people; the list is for reading them. It shows what the card cannot fit — the message the
+        clinician actually wrote.</p>
+        <ul class="ticks e" style="margin-top:12px;">
+          <li>Search by <b>name, email, job title or job ID</b></li>
+          <li>Stage filters across the top, and a <b>Live applications</b> scope that hides archived and withdrawn</li>
+          <li>An unread marker down the left edge of anything not yet opened</li>
+          <li><b>Needs licensure</b> called out on every card that has it</li>
+        </ul>
+        <div class="callout s" style="margin-top:14px;">
+          <strong>"Profile not completed"</strong> appears where it applies. The platform does not pad a
+          thin applicant into looking like a strong one — the recruiter sees what is actually there.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pnum">27</div>
+</section></div>
+
+<!-- ============================== 28. APPLICANT RECORD ============================== -->
+<div class="slot"><section class="page" id="p28">
+  <div class="rh"><span class="brand"><span class="mark">L</span>LocumTenens</span><span>The Facility Portal</span></div>
+  <div class="page-body">
+    <div class="cols" style="gap:28px;">
+      <div class="col-txt w36">
+        <div class="eyebrow em">The Facility Portal</div>
+        <h2 class="title sm">The applicant record</h2>
+        <div class="rule"></div>
+        <p style="font-size:13px; color:var(--muted);">Everything about one candidate on one screen,
+        with the three things a recruiter does next — move them, note them, message them — in a rail
+        down the right-hand side.</p>
+        <ul class="ticks e" style="margin-top:12px;">
+          <li><b>The stage rail</b> across the header, plus "last moved 12 days ago"</li>
+          <li><b>Not yet licensed in LA</b> as a badge beside the credential, not buried in a field</li>
+          <li><b>Their message</b>, then the profile: NPI, mobile, availability, home state, state licenses</li>
+          <li><b>Private note</b> — "only your facility sees this. It is never shown to the applicant."</li>
+          <li><b>Message this applicant</b> in place, feeding the same thread the clinician sees</li>
+        </ul>
+        <div class="callout" style="margin-top:14px;">
+          <strong>The posting travels with the applicant.</strong> Job title, job ID and location sit in the
+          rail, with "all applicants for this job" one click away — so a recruiter working a requisition
+          never loses which one they are in.
+        </div>
+      </div>
+      <div class="col-shot">
+        <div style="width:100%;">
+          <div class="shot">
+            <div class="bar"><i></i><i></i><i></i><span class="url">locumtenens.cc/facility/applications/…</span></div>
+            <div class="vp" style="height:452px;"><img src="shots/emp-application-detail.png" alt="The applicant detail page"></div>
+          </div>
+          <div class="cap">One applicant at Interviewing. Move, archive, note and message all sit in the right-hand rail.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pnum">28</div>
+</section></div>
+
+<!-- ============================== 29. FACILITY DASHBOARD ============================== -->
+<div class="slot"><section class="page tint" id="p29">
+  <div class="rh"><span class="brand"><span class="mark">L</span>LocumTenens</span><span>The Facility Portal</span></div>
+  <div class="page-body">
+    <div class="cols" style="gap:28px;">
+      <div class="col-shot">
+        <div style="width:100%;">
+          <div class="shot">
+            <div class="bar"><i></i><i></i><i></i><span class="url">locumtenens.cc/facility</span></div>
+            <div class="vp" style="height:452px;"><img src="shots/emp-dashboard.png" alt="The facility dashboard"></div>
+          </div>
+          <div class="cap">The facility dashboard. "15 applications have not been opened yet" — the one number that is actually actionable, in the subheading.</div>
+        </div>
+      </div>
+      <div class="col-txt w36">
+        <div class="eyebrow em">The Facility Portal</div>
+        <h2 class="title sm">The facility dashboard</h2>
+        <div class="rule"></div>
+        <p style="font-size:13px; color:var(--muted);">Five counts, the newest applicants, the pipeline
+        by stage, and which postings are drawing people. The organization's own name is the page
+        heading, because a recruiter with seats at two facilities needs to know which one they are in.</p>
+        <ul class="ticks e" style="margin-top:12px;">
+          <li><b>849 live postings · 56 applications · 15 not yet opened · 56 in the last 7 days · 21 unread</b></li>
+          <li><b>Latest applicants</b> with an unread bar down the left of each new one</li>
+          <li><b>Pipeline</b> — the five stage counts, linking straight through to the board</li>
+          <li><b>Postings drawing applicants</b>, each with a "2 new" badge</li>
+        </ul>
+        <div class="callout s" style="margin-top:14px;">
+          <strong>"Not yet opened" is the metric that changes behavior.</strong> It is the same flag the
+          clinician sees from the other side — one number, two audiences, no way to quietly let it drift.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pnum">29</div>
+</section></div>
+
+<!-- ============================== 30. POSTINGS AT SCALE ============================== -->
+<div class="slot"><section class="page" id="p30">
+  <div class="rh"><span class="brand"><span class="mark">L</span>LocumTenens</span><span>The Facility Portal</span></div>
+  <div class="page-body">
+    <div class="cols" style="gap:28px;">
+      <div class="col-txt w34">
+        <div class="eyebrow em">The Facility Portal</div>
+        <h2 class="title sm">Postings at scale</h2>
+        <div class="rule"></div>
+        <p style="font-size:13px; color:var(--muted);">849 postings for one health network, as a
+        sortable table rather than a wall of cards. Specialty, credential, location, pay, start date
+        and posted date on every row, and three actions at the end of it.</p>
+        <ul class="ticks e" style="margin-top:12px;">
+          <li><b>Applicants</b> — jump to the board filtered to this posting</li>
+          <li><b>Edit</b> — the posting form</li>
+          <li><b>Remove</b> — the posting leaves the board; the applications it already drew survive</li>
+          <li>Search your own postings by title or job ID</li>
+        </ul>
+        <div class="callout" style="margin-top:14px;">
+          <strong>The title links to the public page</strong>, not the edit form. A recruiter checking a
+          posting is usually asking "what does a clinician see", and the answer is one click rather
+          than a preview mode that lies.
+        </div>
+      </div>
+      <div class="col-shot">
+        <div style="width:100%;">
+          <div class="shot">
+            <div class="bar"><i></i><i></i><i></i><span class="url">locumtenens.cc/facility/jobs</span></div>
+            <div class="vp" style="height:452px;"><img src="shots/emp-jobs.png" alt="The facility postings list"></div>
+          </div>
+          <div class="cap">Your postings — 849 of them, each row carrying the job ID, type and length under the title.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pnum">30</div>
+</section></div>
+
+<!-- ============================== 31. POSTING A JOB ============================== -->
+<div class="slot"><section class="page tint" id="p31">
+  <div class="rh"><span class="brand"><span class="mark">L</span>LocumTenens</span><span>The Facility Portal</span></div>
+  <div class="page-body">
+    <div class="eyebrow em">The Facility Portal</div>
+    <h2 class="title sm">Posting a job</h2>
+    <p class="dek" style="max-width:930px;">Four blocks — the role, dates and schedule, compensation,
+    details. "Everything here appears on the posting. Pay and dates are what a clinician filters on,
+    so they are worth getting right."</p>
+    <div class="two" style="margin-top:14px; gap:22px;">
+      <div>
+        <div class="shot">
+          <div class="bar"><i></i><i></i><i></i><span class="url">locumtenens.cc/facility/jobs/new</span></div>
+          <div class="vp" style="height:278px;"><img src="shots/emp-job-new.png" alt="The new posting form"></div>
+        </div>
+        <div class="cap">A blank form — every placeholder is a worked example.</div>
+      </div>
+      <div>
+        <div class="shot">
+          <div class="vp" style="height:278px;"><img src="shots/emp-job-edit-scrolled.png" alt="Compensation and details on the posting form"></div>
+        </div>
+        <div class="cap">Compensation and details. "Quoted per" comes before the rate, because the unit is what the filter uses.</div>
+      </div>
+    </div>
+    <div class="three" style="margin-top:14px;">
+      <div class="card etop"><h3>Every hint earns its place</h3><p>"A specialty and a credential are separate filters here." "Zero for a permanent role." "Clinicians filter on pay within a unit, so this is not cosmetic." The form teaches the model while it is being filled in.</p></div>
+      <div class="card jtop"><h3>Structured, not prose</h3><p>At a glance bullets and requirements are one per line and come out as the lists on the posting — so the public page is generated, never pasted.</p></div>
+      <div class="card stop"><h3>Live on the same day</h3><p>A saved posting appears on its specialty page, its credential page and its state page immediately. There is no publish queue between posting and visibility.</p></div>
+    </div>
+  </div>
+  <div class="pnum">31</div>
+</section></div>
+
+<!-- ============================== 32. MESSAGING ============================== -->
+<div class="slot"><section class="page" id="p32">
+  <div class="rh"><span class="brand"><span class="mark">L</span>LocumTenens</span><span>Both Sides</span></div>
+  <div class="page-body">
+    <div class="eyebrow">Both Sides</div>
+    <h2 class="title sm">Messaging, both sides of the same thread</h2>
+    <p class="dek" style="max-width:930px;">An application <em>is</em> a message. The thread it opens is
+    the same object in both portals — headed with the posting it belongs to, so neither party has to
+    ask which job this is about.</p>
+    <div class="two" style="margin-top:14px; gap:22px;">
+      <div>
+        <div class="shot">
+          <div class="bar"><i></i><i></i><i></i><span class="url">locumtenens.cc/facility/messages</span></div>
+          <div class="vp" style="height:284px;"><img src="shots/emp-messages.png" alt="The facility inbox"></div>
+        </div>
+        <div class="cap">The facility inbox — "threads with the clinicians who applied to your postings", with unread counts per conversation.</div>
+      </div>
+      <div>
+        <div class="shot">
+          <div class="bar"><i></i><i></i><i></i><span class="url">locumtenens.cc/clinician/messages</span></div>
+          <div class="vp" style="height:284px;"><img src="shots/cand-messages.png" alt="The clinician inbox"></div>
+        </div>
+        <div class="cap">The same threads from the clinician's side — "direct threads with the facilities you have applied to. No agency in between."</div>
+      </div>
+    </div>
+    <div class="three" style="margin-top:14px;">
+      <div class="card jtop"><h3>The posting is the subject line</h3><p>Every thread is headed with the job title and job ID it came from, so a recruiter with nine open requisitions never has to reconstruct the context.</p></div>
+      <div class="card etop"><h3>Written where the work is</h3><p>A message can be sent from the applicant record itself, without leaving the candidate — and it lands in the same inbox either way.</p></div>
+      <div class="card mtop"><h3>Archivable, not deletable</h3><p>Either side can archive a thread out of their list. Nothing is destroyed, because the thread is part of the application record.</p></div>
+    </div>
+  </div>
+  <div class="pnum">32</div>
+</section></div>
+<!-- ============================== 33. GEOGRAPHY ============================== -->
+<div class="slot"><section class="page tint" id="p33">
+  <div class="rh"><span class="brand"><span class="mark">L</span>LocumTenens</span><span>Search</span></div>
+  <div class="page-body">
+    <div class="eyebrow">Search</div>
+    <h2 class="title sm">Where a job actually is</h2>
+    <p class="dek" style="max-width:950px;">Every posting is pinned to a real point on the map,
+    worked out from the posting's own ZIP — or, failing that, its city and state. A clinician can
+    then ask for jobs <em>within fifty miles of Springfield, Illinois</em>, or simply type a ZIP, and
+    get the jobs that are near it rather than the jobs whose city field happens to contain that word.</p>
+    <div class="cols" style="margin-top:16px; gap:26px;">
+      <div style="flex:1 1 45%; display:flex; flex-direction:column; justify-content:center;">
+        <div class="toc-h" style="margin-left:0;">A radius is the question a clinician is actually asking</div>
+        <ul class="ticks">
+          <li>Nobody takes an assignment they cannot get to. <b>Distance is the constraint</b>, and a
+          text match on a city name does not measure it.</li>
+          <li>A text match drops the hospital twenty minutes up the road because it sits in a
+          different town, and <b>offers Springfield, Massachusetts</b> to a clinician who meant Illinois.</li>
+          <li>The radius travels in the address bar with every other filter, so "within 50 miles of
+          62701, neurology, locum" is still one link somebody can send.</li>
+          <li>Results come back <b>ordered by how far away they are</b>, which is the order a clinician
+          would put them in anyway.</li>
+        </ul>
+        <div class="callout" style="margin-top:14px;">
+          <strong>The coordinates are derived, never typed.</strong> Asking whoever writes the posting for
+          a latitude is asking for a field that is left blank, guessed, or quietly wrong — and a pin
+          that disagrees with the address is worse than no pin at all. The address is entered once and
+          the point follows from it, so the two cannot drift apart.
+        </div>
+      </div>
+      <div style="flex:1 1 55%; display:flex; flex-direction:column; justify-content:center;">
+        <svg viewBox="0 0 560 320" style="width:100%; height:auto;" role="img"
+             aria-label="A fifty-mile circle drawn around a search point. Postings inside the circle are returned; postings outside it are not, however their city field reads.">
+          <circle cx="185" cy="158" r="108" style="fill:var(--journey-10); stroke:var(--journey-25); stroke-width:1.5;" stroke-dasharray="6 5"></circle>
+          <line x1="185" y1="158" x2="293" y2="158" style="stroke:var(--journey-50); stroke-width:1.4;"></line>
+          <text x="239" y="150" text-anchor="middle" font-size="11" font-weight="600" style="fill:var(--foundation);">50 miles</text>
+          <path d="M185,148 L195,158 L185,168 L175,158 Z" style="fill:var(--journey);"></path>
+          <text x="185" y="188" text-anchor="middle" font-size="11" font-weight="600" style="fill:var(--foundation);">Springfield, IL &middot; 62701</text>
+          <circle cx="128" cy="108" r="5.5" style="fill:var(--emerald);"></circle>
+          <text x="139" y="112" font-size="10.5" style="fill:var(--midnight);">9 mi</text>
+          <circle cx="236" cy="104" r="5.5" style="fill:var(--emerald);"></circle>
+          <text x="247" y="108" font-size="10.5" style="fill:var(--midnight);">31 mi</text>
+          <circle cx="148" cy="228" r="5.5" style="fill:var(--emerald);"></circle>
+          <text x="159" y="232" font-size="10.5" style="fill:var(--midnight);">44 mi</text>
+          <rect x="313" y="227" width="10" height="10" style="fill:none; stroke:var(--midnight-50); stroke-width:1.7;"></rect>
+          <text x="329" y="236" font-size="10.5" style="fill:var(--muted);">68 mi</text>
+          <rect x="105" y="278" width="10" height="10" style="fill:none; stroke:var(--midnight-50); stroke-width:1.7;"></rect>
+          <text x="121" y="287" font-size="10.5" style="fill:var(--muted);">102 mi</text>
+          <g>
+            <path d="M378,66 L386,74 L378,82 L370,74 Z" style="fill:var(--journey);"></path>
+            <text x="394" y="71" font-size="11" font-weight="600" style="fill:var(--midnight);">The search point</text>
+            <text x="394" y="85" font-size="10" style="fill:var(--muted);">a ZIP, or a city and a state</text>
+          </g>
+          <g>
+            <circle cx="378" cy="146" r="5.5" style="fill:var(--emerald);"></circle>
+            <text x="394" y="143" font-size="11" font-weight="600" style="fill:var(--midnight);">Inside the radius</text>
+            <text x="394" y="157" font-size="10" style="fill:var(--muted);">returned, nearest first</text>
+          </g>
+          <g>
+            <rect x="373" y="216" width="10" height="10" style="fill:none; stroke:var(--midnight-50); stroke-width:1.7;"></rect>
+            <text x="394" y="218" font-size="11" font-weight="600" style="fill:var(--midnight);">Outside it</text>
+            <text x="394" y="232" font-size="10" style="fill:var(--muted);">not returned &mdash; whatever the</text>
+            <text x="394" y="245" font-size="10" style="fill:var(--muted);">posting&rsquo;s city field happens to say</text>
+          </g>
+        </svg>
+        <div class="cap" style="text-align:center;">One point, one distance. The pin comes from the posting&rsquo;s own address, so the map and the page always agree.</div>
+      </div>
+    </div>
+  </div>
+  <div class="pnum">33</div>
+</section></div>
+
+<!-- ============================== 34. POSTING LIFECYCLE ============================== -->
+<div class="slot"><section class="page" id="p34">
+  <div class="rh"><span class="brand"><span class="mark">L</span>LocumTenens</span><span>The Facility Portal</span></div>
+  <div class="page-body">
+    <div class="eyebrow em">The Lifecycle</div>
+    <h2 class="title sm">A posting has a life</h2>
+    <p class="dek" style="max-width:940px;">A posting is not simply present or absent. It is written,
+    it goes live, it may be held back while somebody reconsiders, it gets filled, and eventually it is
+    closed. Five states, each of them a thing a facility genuinely does — and each of them dated.</p>
+    <div style="margin-top:22px;">
+      <div class="rail">
+        <div class="st g"><i></i><b>Draft</b><span>Written, not yet visible to anybody outside</span></div>
+        <div class="st"><i></i><b>Published</b><span>On the board, drawing applications</span></div>
+        <div class="st s"><i></i><b>Paused</b><span>Held back without being thrown away</span></div>
+        <div class="st e"><i></i><b>Filled</b><span>Somebody took it, on a known date</span></div>
+        <div class="st g"><i></i><b>Closed</b><span>Finished with, and out of the way</span></div>
+      </div>
+    </div>
+    <div class="two" style="margin-top:24px; gap:22px;">
+      <div>
+        <div class="toc-h" style="margin-left:0;">Why a draft state earns its keep</div>
+        <p style="font-size:12.6px; color:var(--muted);">The expensive mistake on a job board is a
+        half-written posting going live. It is indexed, it goes out in a saved-search alert, and
+        clinicians apply to it — and taking it down afterwards unsends none of that.</p>
+        <div class="callout">
+          <strong>A draft is the author&rsquo;s own choice, not an approval queue.</strong> Nothing stands
+          between a facility and publication: saving a finished posting still puts it on its specialty,
+          credential and state pages the same day. The draft exists so that an unfinished one can wait.
+        </div>
+      </div>
+      <div>
+        <div class="toc-h" style="margin-left:0;">Why filled is a date, not a deletion</div>
+        <p style="font-size:12.6px; color:var(--muted);">Deleting a posting the moment it is filled
+        destroys the only evidence of how long filling it took. Marking it filled stamps the day, and
+        the published date was already there.</p>
+        <div class="callout e">
+          <strong>Those two dates are time to fill</strong> &mdash; the number a director is asked for
+          most often and can least often produce. A filled posting also stops drawing applications
+          without pretending it never existed, so the clinicians who applied keep their record of it.
+        </div>
+      </div>
+    </div>
+    <div class="callout s" style="margin-top:16px;">
+      <strong>And forty at once, at the end of a season.</strong> Postings are selected in bulk and moved
+      together, because a board that has to be tidied one row at a time does not get tidied &mdash; and
+      stale postings are the fastest way to lose a clinician&rsquo;s trust in the whole board.
+    </div>
+  </div>
+  <div class="pnum">34</div>
+</section></div>
+
+<!-- ============================== 35. TEMPLATES AND DUPLICATION ============================== -->
+<div class="slot"><section class="page tint" id="p35">
+  <div class="rh"><span class="brand"><span class="mark">L</span>LocumTenens</span><span>The Facility Portal</span></div>
+  <div class="page-body">
+    <div class="eyebrow em">The Facility Portal</div>
+    <h2 class="title sm">Say it once, post it many times</h2>
+    <p class="dek" style="max-width:950px;">Most locum work repeats. The same ED night block, the same
+    summer cover, the same clinic three counties over. The platform handles that twice over &mdash;
+    with templates for the repetition a facility can see coming, and duplication for the repetition it
+    only discovers afterwards.</p>
+    <div class="cols" style="margin-top:16px; gap:26px;">
+      <div style="flex:1 1 42%; display:flex; flex-direction:column; justify-content:center;">
+        <p style="font-size:12.8px; color:var(--muted);">The second posting is where the errors get in.
+        A pay unit quoted per hour on one and per day on the next. A credential silently dropped, so an
+        NP role is written as a physician one. An assignment length nobody thought to repeat. Every one
+        of those is a filter the posting then fails to appear in.</p>
+        <ul class="ticks e" style="margin-top:4px;">
+          <li>A <b>template</b> is a decision taken in advance and shared: this is how this facility
+          posts an ED night block.</li>
+          <li>A <b>duplicate</b> is taken from a posting that already worked, when it turns out to be
+          needed again.</li>
+          <li>Both arrive as a draft, so the dates and the rate are corrected before anybody sees it.</li>
+        </ul>
+        <div class="callout" style="margin-top:14px;">
+          <strong>They are not the same tool with two names.</strong> Templates alone ask a facility to
+          know in advance what will recur. Duplication alone lets every copy drift a little further from
+          the last one until no two postings of the same job say the same thing.
+        </div>
+      </div>
+      <div style="flex:1 1 58%; display:flex; flex-direction:column; justify-content:center;">
+        <table class="tbl">
+          <tr><th style="width:23%;"></th><th>Template</th><th>Duplicate</th></tr>
+          <tr><td class="k">Written</td><td>Before the need, on purpose</td><td>After the fact, from one that worked</td></tr>
+          <tr><td class="k">Answers</td><td>"This is how we post this role"</td><td>"Post that one again, new dates"</td></tr>
+          <tr><td class="k">Belongs to</td><td>The facility &mdash; every recruiter posts from the same one</td><td>Whoever is posting today</td></tr>
+          <tr><td class="k">When the role changes</td><td>Change the template once; every posting after it is right</td><td>Nothing changes &mdash; the next copy repeats the old wording</td></tr>
+          <tr><td class="k">Produces</td><td>A new posting, pre-filled, still a draft</td><td>A draft copy, retitled and re-dated</td></tr>
+        </table>
+        <div class="callout e" style="margin-top:14px;">
+          <strong>The test is where the correction lands.</strong> Fix a template and you have fixed every
+          posting that comes after it. Fix a duplicate and you have fixed one posting &mdash; which is
+          exactly right when there was only ever going to be one.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pnum">35</div>
+</section></div>
+
+<!-- ============================== 36. INTERVIEWS AND OFFERS ============================== -->
+<div class="slot"><section class="page" id="p36">
+  <div class="rh"><span class="brand"><span class="mark">L</span>LocumTenens</span><span>Both Sides</span></div>
+  <div class="page-body">
+    <div class="eyebrow">Interviews &amp; Offers</div>
+    <h2 class="title sm">Interviews and offers, on the record</h2>
+    <p class="dek" style="max-width:950px;">The two moments that used to live entirely in email now
+    live on the application. A facility proposes times and the clinician picks one; a facility extends
+    terms and the clinician answers. Both sides are reading the same record, so neither has to ask
+    where things stand.</p>
+    <div class="two" style="margin-top:18px; gap:22px;">
+      <div>
+        <div class="toc-h" style="margin-left:0;">The interview round</div>
+        <ul class="numlist j">
+          <li><span class="n">1</span><span>The facility proposes <b>between two and five times</b>, each with a date, a length and how it will be held.</span></li>
+          <li><span class="n">2</span><span>The clinician picks one, or says none of them work &mdash; which is itself an answer, and is recorded as one.</span></li>
+          <li><span class="n">3</span><span>The confirmed time sits on the application, visible in both portals, alongside the message thread it came out of.</span></li>
+        </ul>
+        <p style="font-size:12.4px; color:var(--muted); margin-top:11px;">One proposed time is not a
+        proposal, it is an instruction. More than five is a diary handed over for somebody else to
+        solve. Two to five is the range in which a clinician is genuinely choosing.</p>
+      </div>
+      <div>
+        <div class="toc-h" style="margin-left:0;">The offer</div>
+        <ul class="numlist e">
+          <li><span class="n">1</span><span>The facility extends terms &mdash; rate and unit, dates, schedule, anything else agreed &mdash; and <b>an expiry date</b>.</span></li>
+          <li><span class="n">2</span><span>The clinician accepts or declines on the record, rather than in a reply somebody has to go and find.</span></li>
+          <li><span class="n">3</span><span>An accepted offer is what moves the card to Hired. The stage follows the decision instead of being remembered separately.</span></li>
+        </ul>
+        <p style="font-size:12.4px; color:var(--muted); margin-top:11px;">An offer without an expiry
+        never closes. The date is what turns "we are waiting on them" from a feeling into a fact with a
+        deadline on it.</p>
+      </div>
+    </div>
+    <div class="toc-h" style="margin-left:0; margin-top:18px;">A round that ends badly still happened</div>
+    <div class="exits">
+      <div class="exit"><b>Declined</b><span>The clinician said no. The proposal, and the answer, stay on the application.</span></div>
+      <div class="exit"><b>Cancelled</b><span>The facility withdrew it. Recorded, with the day it was withdrawn.</span></div>
+      <div class="exit"><b>Expired</b><span>Nobody answered in time. That is a result too, and it is kept as one.</span></div>
+    </div>
+    <div class="callout" style="margin-top:14px;">
+      <strong>This is the argument on <a href="#p26">page 26</a>, applied one level down.</strong> Archiving
+      an applicant keeps the stage they reached because that is the only part worth having later. A
+      declined interview and a lapsed offer are the same kind of fact: "we offered and they declined" is
+      a sentence you want available the next time that clinician applies, and deleting the round is what
+      throws it away.
+    </div>
+  </div>
+  <div class="pnum">36</div>
+</section></div>
+
+<!-- ============================== 37. CREDENTIALS ============================== -->
+<div class="slot"><section class="page tint" id="p37">
+  <div class="rh"><span class="brand"><span class="mark">L</span>LocumTenens</span><span>The Clinician Portal</span></div>
+  <div class="page-body">
+    <div class="eyebrow">Credentials</div>
+    <h2 class="title sm">Credentials are the placement</h2>
+    <p class="dek" style="max-width:950px;">A locums placement rarely falls through on pay. It falls
+    through on time: the assignment starts in three weeks and the license verification takes five. So
+    the platform collects credentials before there is a job to attach them to, and keeps track of which
+    ones somebody has actually checked.</p>
+    <div class="cols" style="margin-top:16px; gap:26px;">
+      <div style="flex:1 1 54%; display:flex; flex-direction:column; justify-content:center;">
+        <table class="tbl">
+          <tr><td class="k">Licenses</td><td>State, number and expiry, one row per state &mdash; because a clinician licensed in four states is a different candidate from one licensed in one</td></tr>
+          <tr><td class="k">References</td><td>Named, contacted, answered. A reference nobody has replied to is not yet a reference, and the record says so</td></tr>
+          <tr><td class="k">Documents</td><td>Board certification, DEA, immunization records, malpractice history &mdash; uploaded once, reused for every application after</td></tr>
+        </table>
+        <div class="toc-h" style="margin-left:0; margin-top:16px;">Every one of them carries a state</div>
+        <div class="chips">
+          <span class="chip n">Claimed on a CV</span>
+          <span class="chip">Submitted</span>
+          <span class="chip e">Verified</span>
+          <span class="chip s">Expiring</span>
+          <span class="chip n">Lapsed</span>
+        </div>
+        <div class="callout e" style="margin-top:14px;">
+          <strong>A verified license is an asset, and is treated as one.</strong> A line on a CV is a claim
+          that somebody will eventually have to check; a license the platform has seen verified is weeks
+          already spent. It counts for the next application as well as this one, which is the whole
+          reason for holding it on the clinician rather than on the application.
+        </div>
+      </div>
+      <div style="flex:1 1 46%; display:flex; flex-direction:column; justify-content:center;">
+        <div class="toc-h" style="margin-left:0;">The completeness meter names the gap</div>
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:baseline;">
+            <b style="font-size:12.6px; color:var(--midnight);">Profile completeness</b>
+            <span style="font-size:11.6px; color:var(--muted);">Four items outstanding</span>
+          </div>
+          <div style="height:8px; border-radius:var(--r-pill); background:var(--midnight-10); margin:10px 0 12px; overflow:hidden;">
+            <div style="width:68%; height:100%; background:var(--emerald); border-radius:var(--r-pill);"></div>
+          </div>
+          <ul class="ticks s">
+            <li>Add a state license for <b>Illinois</b></li>
+            <li>Two references have not answered yet</li>
+            <li>Board certification document missing</li>
+            <li>No CV on file</li>
+          </ul>
+        </div>
+        <div class="callout" style="margin-top:14px;">
+          <strong>A bare percentage is not an instruction.</strong> "Eighty-two per cent complete" tells a
+          clinician nothing they can act on this afternoon. Four named items do &mdash; and each one of
+          them is a reason a facility would otherwise have passed over them without ever saying why.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pnum">37</div>
+</section></div>
+
+<!-- ============================== 38. SEATS AND REPORTING ============================== -->
+<div class="slot"><section class="page" id="p38">
+  <div class="rh"><span class="brand"><span class="mark">L</span>LocumTenens</span><span>The Facility Portal</span></div>
+  <div class="page-body">
+    <div class="eyebrow em">Seats &amp; Reporting</div>
+    <h2 class="title sm">Who can do what, and what the hiring data says</h2>
+    <p class="dek" style="max-width:950px;">A facility is not one person. It is an administrator, the
+    recruiters and hiring managers who do the work, and the directors who want to see how it is going
+    &mdash; and those are three different amounts of permission.</p>
+    <div class="two" style="margin-top:16px; gap:24px;">
+      <div>
+        <div class="toc-h" style="margin-left:0;">Seats, with roles</div>
+        <table class="tbl">
+          <tr><td class="k">Administrator</td><td>Owns the account: invites and removes seats, sets roles, edits the facility profile</td></tr>
+          <tr><td class="k">Recruiter</td><td>Posts and edits, moves applicants, messages clinicians, extends offers</td></tr>
+          <tr><td class="k">Hiring&nbsp;manager</td><td>The same day-to-day work, on the postings they are responsible for</td></tr>
+          <tr><td class="k">Viewer</td><td>Reads the board and the report. Cannot post, move a card, or send a message</td></tr>
+        </table>
+        <p style="font-size:12.5px; color:var(--muted); margin-top:11px;">The split is not about
+        trust. It is the difference between the people whose job is to move a search along and the
+        people whose job is to know how it is going &mdash; and a system that cannot tell the two
+        apart has to hand everybody the larger of the two.</p>
+        <div class="callout" style="margin-top:13px;">
+          <strong>The viewer seat is the one that pays for itself.</strong> A medical director who wants to
+          watch a search without being able to move anybody through it is otherwise handed somebody
+          else&rsquo;s login &mdash; and a shared login is how a record of who did what stops being worth
+          reading.
+        </div>
+      </div>
+      <div>
+        <div class="toc-h" style="margin-left:0;">The hiring report</div>
+        <ul class="ticks e">
+          <li><b>Postings by status</b> &mdash; draft, published, paused, filled and closed, counted</li>
+          <li><b>Applications over time</b> &mdash; volume by week, against the postings that drew them</li>
+          <li><b>The five-stage funnel</b> &mdash; how many reached each stage, and where they stop</li>
+          <li><b>Time to fill</b> &mdash; published date to filled date, and how it differs by specialty</li>
+          <li><b>Where applications come from</b> &mdash; which specialty page, search or facility page sent them</li>
+        </ul>
+        <div class="callout e" style="margin-top:13px;">
+          <strong>It exists so a director can answer "is this working" without asking anybody.</strong> Every
+          figure on it is counted from the same records the board is built out of &mdash; the stage a card
+          sits in, the day a posting was published, the day it was filled. Nothing is entered twice, so
+          there is no version of the numbers to argue with.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="pnum">38</div>
+</section></div>
+
+<!-- ============================== CLOSING ============================== -->
+<div class="slot"><section class="page dark flush" id="p39">
+  <div class="page-body" style="padding:0; display:block;">
+    <div aria-hidden="true" style="position:absolute; inset:0; overflow:hidden; pointer-events:none;">
+      <div style="position:absolute; left:-120px; bottom:-120px; width:420px; height:420px; border-radius:50%;
+                  background:radial-gradient(circle, rgba(0,119,200,.26), transparent 66%);"></div>
+      <div style="position:absolute; right:-60px; top:-80px; width:340px; height:340px; border-radius:50%;
+                  background:radial-gradient(circle, rgba(0,150,57,.18), transparent 66%);"></div>
+    </div>
+    <div style="position:absolute; inset:0; padding:66px 72px; display:flex; flex-direction:column; justify-content:space-between;">
+      <div style="display:flex; align-items:center; gap:9px; font-size:12px; letter-spacing:.18em; color:#c3bff0; text-transform:uppercase; font-weight:600;">
+        <span style="width:22px;height:22px;border-radius:5px;background:var(--journey);display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;letter-spacing:0;font-weight:700;">L</span>
+        LocumTenens
+      </div>
+      <div style="max-width:880px;">
+        <h2 style="font-size:38px; color:#fff; line-height:1.1; letter-spacing:-.022em;">
+          The category page is a search result.<br>
+          The pipeline has five stages.<br>
+          The application is one shared record.
+        </h2>
+        <div style="height:4px; width:104px; background:var(--emerald); border-radius:2px; margin:24px 0 20px;"></div>
+        <p style="font-size:15.5px; color:#dddcf3; line-height:1.55; max-width:760px;">
+          Three decisions, visible on every screen in this document. Everything else — the filters, the
+          landing-page network, the board, the messaging, the honesty about who has opened what —
+          follows from them.
+        </p>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:flex-end; font-size:12.5px; color:#c3bff0;">
+        <div>Every screen photographed from the working system, running against the full demonstration dataset.</div>
+        <div style="letter-spacing:.13em; font-size:10.5px; text-transform:uppercase; color:#8d88c4; font-weight:700;">End of tour</div>
+      </div>
+    </div>
+  </div>
+</section></div>
+</div><!-- /deck -->
+
+<div class="hint">↓ / space to advance &nbsp;·&nbsp; P to print</div>
+<div class="hud">
+  <span id="counter">01 / 39</span>
+  <span class="sep">|</span>
+  <button id="prev" title="Previous page" aria-label="Previous page">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+  </button>
+  <button id="next" title="Next page" aria-label="Next page">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+  </button>
+  <button id="printit" title="Print / save as PDF" aria-label="Print or save as PDF">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+  </button>
+</div>
+
+<script>
+(function () {
+  var deck = document.getElementById('deck');
+  var slots = Array.prototype.slice.call(deck.querySelectorAll('.slot'));
+  var pages = Array.prototype.slice.call(deck.querySelectorAll('.page'));
+  var counter = document.getElementById('counter');
+  var progress = document.getElementById('progress');
+  var PW = 1280, PH = 720;
+
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  /* Scale every page so a whole 1280x720 page is always visible, whatever the window. */
+  function fit() {
+    var w = window.innerWidth, h = window.innerHeight;
+    var s = Math.min((w - 48) / PW, (h - 48) / PH);
+    s = Math.min(s, 1.35);
+    pages.forEach(function (p) { p.style.setProperty('--fit', s); });
+  }
+
+  function current() {
+    var mid = deck.scrollTop + deck.clientHeight / 2;
+    var best = 0, bestD = Infinity;
+    slots.forEach(function (s, i) {
+      var c = s.offsetTop + s.offsetHeight / 2;
+      var d = Math.abs(c - mid);
+      if (d < bestD) { bestD = d; best = i; }
+    });
+    return best;
+  }
+
+  function sync() {
+    var i = current();
+    counter.textContent = pad(i + 1) + ' / ' + pad(slots.length);
+    progress.style.width = (slots.length < 2 ? 100 : (i / (slots.length - 1)) * 100) + '%';
+  }
+
+  function go(i) {
+    i = Math.max(0, Math.min(slots.length - 1, i));
+    slots[i].scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  document.getElementById('next').addEventListener('click', function () { go(current() + 1); });
+  document.getElementById('prev').addEventListener('click', function () { go(current() - 1); });
+  document.getElementById('printit').addEventListener('click', function () { window.print(); });
+
+  document.addEventListener('keydown', function (e) {
+    var k = e.key;
+    if (k === 'ArrowDown' || k === 'PageDown' || k === ' ' || k === 'Enter' || k === 'ArrowRight') {
+      e.preventDefault(); go(current() + 1);
+    } else if (k === 'ArrowUp' || k === 'PageUp' || k === 'Backspace' || k === 'ArrowLeft') {
+      e.preventDefault(); go(current() - 1);
+    } else if (k === 'Home') { e.preventDefault(); go(0); }
+    else if (k === 'End') { e.preventDefault(); go(slots.length - 1); }
+    else if (k === 'p' || k === 'P') { e.preventDefault(); window.print(); }
+  });
+
+  /* The contents page links to #pN; scroll the slot, not the section, so snapping stays honest. */
+  deck.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a) return;
+    var t = document.querySelector(a.getAttribute('href'));
+    if (!t) return;
+    e.preventDefault();
+    var slot = t.closest('.slot');
+    if (slot) slot.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
+  deck.addEventListener('scroll', sync, { passive: true });
+  window.addEventListener('resize', function () { fit(); sync(); });
+  fit(); sync();
+})();
+</script>
+</body>
+</html>

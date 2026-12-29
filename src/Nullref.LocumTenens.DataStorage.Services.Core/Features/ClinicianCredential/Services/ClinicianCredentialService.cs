@@ -1,0 +1,747 @@
+using System.Security.Cryptography;
+using Nullref.Common.ModelBases.Exceptions;
+using Nullref.LocumTenens.DataStorage.Services.Core.Features.Clinician.Models;
+using Nullref.LocumTenens.DataStorage.Services.Core.Features.Clinician.Utilities;
+using Nullref.LocumTenens.DataStorage.Services.Core.Features.ClinicianCredential.Models;
+using Nullref.LocumTenens.DataStorage.Services.Core.Features.ClinicianCredential.Utilities;
+
+namespace Nullref.LocumTenens.DataStorage.Services.Core.Features.ClinicianCredential.Services;
+
+public interface IClinicianCredentialService
+{
+    [QueryMethod]
+    Task<ListItemsModel<ClinicianLicenseModel>> GetLicenses();
+    [QueryMethod]
+    Task<ClinicianLicenseModel> GetLicense(Guid licenseId);
+    [CommandMethod]
+    Task<ClinicianLicenseModel> CreateLicense(CreateClinicianLicenseModel model);
+    [CommandMethod]
+    Task<ClinicianLicenseModel> UpdateLicense(Guid licenseId, UpdateClinicianLicenseModel model);
+    [CommandMethod]
+    Task DeleteLicense(Guid licenseId);
+
+    [QueryMethod]
+    Task<ListItemsModel<ClinicianReferenceModel>> GetReferences();
+    [QueryMethod]
+    Task<ClinicianReferenceModel> GetReference(Guid referenceId);
+    [CommandMethod]
+    Task<ClinicianReferenceModel> CreateReference(CreateClinicianReferenceModel model);
+    [CommandMethod]
+    Task<ClinicianReferenceModel> UpdateReference(Guid referenceId, UpdateClinicianReferenceModel model);
+    [CommandMethod]
+    Task<ClinicianReferenceModel> RequestReference(Guid referenceId);
+    [CommandMethod]
+    Task DeleteReference(Guid referenceId);
+
+    [QueryMethod]
+    Task<ListItemsModel<CredentialDocumentModel>> GetDocuments();
+    [CommandMethod]
+    Task<CredentialDocumentModel> UploadDocument(UploadCredentialDocumentModel model);
+    [CommandMethod]
+    Task DeleteDocument(Guid clinicianDocumentId);
+
+    /// <summary>The calling clinician's weighted profile-completeness meter, and what it is missing.</summary>
+    [QueryMethod]
+    Task<ProfileCompletenessModel> GetProfileCompleteness();
+
+    /// <summary>
+    /// The facility's restricted read: an applicant's verified licenses and responded references,
+    /// and only for a clinician who has applied to one of the caller's own postings.
+    /// </summary>
+    [QueryMethod]
+    Task<ApplicantCredentialModel> GetApplicantCredentials(Guid clinicianId);
+
+    /// <summary>
+    /// <b>The credentialing seam.</b> Moves a license's verification state and stamps
+    /// <c>VerifiedTimestamp</c>. Takes no caller and reads none, and is reachable from no route.
+    /// </summary>
+    /// <remarks>
+    /// There is no credentialing back office in this codebase — no verifier account type, no
+    /// primary-source queue, no board integration — so <b>nothing moves a license to
+    /// <see cref="LicenseStatusConstants.Verified"/> today</b>, and a clinician's profile will sit
+    /// twenty points short of complete until something does. This method is where that something
+    /// plugs in: an internal admin tool, a board-check integration, or a console job run by
+    /// whoever does the checking by hand. It is deliberately not an endpoint, for the same reason
+    /// <c>SavedSearchService</c>'s alert dispatch is not: exposing it over HTTP would mean
+    /// inventing an authorization story for "the credentialing team", and a role that exists only
+    /// so one endpoint can be called is a role nobody maintains. The honest version is a method
+    /// with no caller that only trusted in-process code can reach.
+    /// </remarks>
+    [CommandMethod]
+    Task<ClinicianLicenseModel> SetLicenseVerification(Guid licenseId, LicenseStatusConstants status);
+
+    /// <summary>
+    /// The matching seam for references: records that a referee answered, or declined to.
+    /// </summary>
+    /// <remarks>
+    /// Same shape and same gap as <see cref="SetLicenseVerification"/>. A clinician can ask a
+    /// referee (<see cref="RequestReference"/>); nothing in this codebase receives the reply, so
+    /// no reference reaches <see cref="ReferenceStatusConstants.Responded"/> on its own. A
+    /// referee-facing form or an inbound mail hook would call this.
+    /// </remarks>
+    [CommandMethod]
+    Task<ClinicianReferenceModel> RecordReferenceResponse(Guid referenceId, ReferenceStatusConstants status);
+}
+
+/// <summary>
+/// The calling clinician's licenses, references and credentialing documents, plus the one narrow
+/// window a facility gets onto them.
+/// </summary>
+/// <remarks>
+/// <para>
+/// <b>One table each, not two.</b> <c>clinician_state_license</c> and <c>clinician_reference</c>
+/// are both the resume parser's projection <i>and</i> the credential of record — the therapy board
+/// needs separate managed tables because it has no parser, and having both here would mean two
+/// answers to "is this clinician licensed in Texas?". What keeps the two kinds of row apart is
+/// <c>AutoGenerated</c>: every row this service creates carries <c>false</c> and survives every
+/// re-parse, and <b>editing a parsed row flips it to <c>false</c></b>, which is how a correction
+/// becomes the clinician's own. The parser never overwrites something a person typed; nothing in
+/// here fights that rule, and nothing in here writes <c>ClinicianDocumentId</c>, which belongs to
+/// the document a row was parsed out of.
+/// </para>
+/// <para>
+/// <b>Self-only.</b> Every clinician-side method acts on <c>_userContextService.UserId</c>; no
+/// signature carries a clinician id, so there is no argument for a call site to get wrong. Every
+/// row is re-checked against that caller before it is read or written — an id belonging to another
+/// clinician is a <see cref="ForbiddenException"/> and an unknown one is an
+/// <see cref="EntityNotFoundException"/>, so from outside, a row that is not yours is
+/// indistinguishable from one that does not exist.
+/// </para>
+/// <para>
+/// <b>The facility read is the exception, and its rule lives here rather than in the
+/// controller.</b> A facility user may read an applicant's verified licenses and responded
+/// references, and only for a clinician who has applied to one of that facility's own postings.
+/// Nothing else is reachable from the facility side: no unverified or lapsed license, no
+/// unanswered reference, no referee contact details, and no credentialing document.
+/// </para>
+/// <para>
+/// <b>Documents go in the table that already exists.</b> A credential document is a
+/// <c>ClinicianDocument</c> row with a <c>DocumentType</c> other than
+/// <see cref="DocumentTypeConstants.Resume"/>, and the parser is never run over it —
+/// only a resume is parsed. Uploading a resume, re-parsing one and deleting one stay with
+/// <c>ClinicianDocumentService</c>, which also owns deleting the parsed rows behind it.
+/// </para>
+/// </remarks>
+[ScopedLifetime]
+public class ClinicianCredentialService : ServiceBase, IClinicianCredentialService
+{
+    /// <summary>
+    /// Enough for a clinician licensed across a compact plus a handful of single states in more
+    /// than one credential; low enough that "all of this clinician's licenses" is always one small
+    /// read. It counts only the rows the clinician maintains — a CV that lists thirty licenses is
+    /// the parser's problem, not a reason to refuse the thirty-first one somebody typed.
+    /// </summary>
+    private const int MaxLicensesPerClinician = 60;
+
+    private const int MaxReferencesPerClinician = 12;
+
+    private const int MaxCredentialDocumentsPerClinician = 40;
+
+    public ClinicianCredentialService(IServiceConfiguration serviceConfiguration)
+        : base(serviceConfiguration)
+    {
+    }
+
+    public async Task<ListItemsModel<ClinicianLicenseModel>> GetLicenses()
+    {
+        var clinicianId = _userContextService.UserId;
+        await EnsureClinicianExists(clinicianId);
+
+        var nowUtc = _dateService.CurrentDate;
+
+        // The clinician's own rows first, then what the CV claimed: one of those two lists is
+        // something they can act on and the other is something they may want to correct.
+        var items = await ClinicianLicenses(clinicianId)
+            .OrderBy(x => x.AutoGenerated)
+            .ThenBy(x => x.StateName)
+            .ThenBy(x => x.SortOrder)
+            .ToListAsync();
+
+        return items
+            .Select(x => x.ToModel(nowUtc))
+            .ToListModel(new SearchCriteriaModel());
+    }
+
+    public async Task<ClinicianLicenseModel> GetLicense(Guid licenseId)
+        => (await LoadLicense(licenseId, tracked: false)).ToModel(_dateService.CurrentDate);
+
+    public async Task<ClinicianLicenseModel> CreateLicense(CreateClinicianLicenseModel model)
+    {
+        model.Validate();
+
+        var clinicianId = _userContextService.UserId;
+        await EnsureClinicianExists(clinicianId);
+
+        var state = ResolveState(model.StateId);
+        await EnsureDisciplineExists(model.DisciplineId);
+
+        var ownRowCount = await _context.ClinicianStateLicense
+            .AsNoTracking()
+            .CountAsync(x => x.ClinicianId == clinicianId && !x.AutoGenerated);
+
+        if (ownRowCount >= MaxLicensesPerClinician)
+            throw new EntityExistsException(
+                $"You can hold up to {MaxLicensesPerClinician} licenses on one profile.");
+
+        await EnsureNoDuplicateLicense(clinicianId, model.StateId, model.DisciplineId, exceptLicenseId: null);
+
+        var entity = new DbEntity.ClinicianStateLicense
+        {
+            ClinicianId = clinicianId,
+            AutoGenerated = false,
+            SortOrder = await NextLicenseSortOrder(clinicianId),
+            StateId = state.Id,
+            StateName = state.Name,
+            DisciplineId = model.DisciplineId,
+            LicenseNumber = model.LicenseNumber,
+            StartDate = model.StartDate.ToDateTime(),
+            ExpireDate = model.ExpireDate.ToDateTime(),
+            IsActive = true,
+            IsTraining = model.IsTraining,
+            IsCompact = model.IsCompact,
+            Status = LicenseStatusConstants.Unverified,
+        };
+
+        _context.ClinicianStateLicense.Add(entity);
+        await _context.SaveChangesAsync();
+
+        return (await LoadLicense(entity.Id, tracked: false)).ToModel(_dateService.CurrentDate);
+    }
+
+    /// <summary>
+    /// Edits a license — including one the parser produced, which is how that row stops being the
+    /// parser's and becomes the clinician's.
+    /// </summary>
+    /// <remarks>
+    /// A renewal is an edit of this row and not a second one, which is what the one-per-(state,
+    /// discipline) rule below enforces over the rows the clinician maintains. Parsed rows are
+    /// exempt from it: a CV can claim the same license twice and a parse must not fail because of
+    /// it.
+    /// </remarks>
+    public async Task<ClinicianLicenseModel> UpdateLicense(Guid licenseId, UpdateClinicianLicenseModel model)
+    {
+        model.Validate();
+
+        var clinicianId = _userContextService.UserId;
+        var entity = await LoadLicense(licenseId, tracked: true);
+
+        var state = ResolveState(model.StateId);
+        await EnsureDisciplineExists(model.DisciplineId);
+
+        await EnsureNoDuplicateLicense(clinicianId, model.StateId, model.DisciplineId, exceptLicenseId: licenseId);
+
+        // A verification is a statement about a specific license, so changing any of the four
+        // facts it checked sends the row back to Unverified rather than carrying a verified badge
+        // onto a number nobody has looked at. Editing the compact or training flag does not.
+        var verifiedFactsChanged = entity.StateId != model.StateId
+            || entity.DisciplineId != model.DisciplineId
+            || !string.Equals(entity.LicenseNumber, model.LicenseNumber, StringComparison.Ordinal)
+            || entity.ExpireDate != model.ExpireDate.ToDateTime();
+
+        entity.StateId = state.Id;
+        entity.StateName = state.Name;
+        entity.DisciplineId = model.DisciplineId;
+        entity.LicenseNumber = model.LicenseNumber;
+        entity.StartDate = model.StartDate.ToDateTime();
+        entity.ExpireDate = model.ExpireDate.ToDateTime();
+        entity.IsTraining = model.IsTraining;
+        entity.IsCompact = model.IsCompact;
+
+        // The clinician has now typed this row, so the next re-parse must leave it alone. The
+        // document it came from stays on the row: it is still where the claim originated, and
+        // ClinicianDocumentService only deletes rows that are also AutoGenerated.
+        entity.AutoGenerated = false;
+
+        if (verifiedFactsChanged && entity.Status == LicenseStatusConstants.Verified)
+        {
+            entity.Status = LicenseStatusConstants.Unverified;
+            entity.VerifiedTimestamp = null;
+        }
+
+        await _context.SaveChangesAsync();
+
+        return (await LoadLicense(licenseId, tracked: false)).ToModel(_dateService.CurrentDate);
+    }
+
+    public async Task DeleteLicense(Guid licenseId)
+    {
+        var entity = await LoadLicense(licenseId, tracked: true);
+
+        _context.DeleteItem(entity);
+        await _context.SaveChangesAsync();
+    }
+
+    public async Task<ListItemsModel<ClinicianReferenceModel>> GetReferences()
+    {
+        var clinicianId = _userContextService.UserId;
+        await EnsureClinicianExists(clinicianId);
+
+        var items = await _context.ClinicianReference
+            .AsNoTracking()
+            .Where(x => x.ClinicianId == clinicianId)
+            .OrderBy(x => x.AutoGenerated)
+            .ThenBy(x => x.FormattedName)
+            .ThenBy(x => x.SortOrder)
+            .ToListAsync();
+
+        return items
+            .Select(x => x.ToModel())
+            .ToListModel(new SearchCriteriaModel());
+    }
+
+    public async Task<ClinicianReferenceModel> GetReference(Guid referenceId)
+        => (await LoadReference(referenceId, tracked: false)).ToModel();
+
+    public async Task<ClinicianReferenceModel> CreateReference(CreateClinicianReferenceModel model)
+    {
+        model.Validate();
+
+        var clinicianId = _userContextService.UserId;
+        await EnsureClinicianExists(clinicianId);
+
+        var ownRowCount = await _context.ClinicianReference
+            .AsNoTracking()
+            .CountAsync(x => x.ClinicianId == clinicianId && !x.AutoGenerated);
+
+        if (ownRowCount >= MaxReferencesPerClinician)
+            throw new EntityExistsException(
+                $"You can name up to {MaxReferencesPerClinician} references. Delete one to add another.");
+
+        var entity = new DbEntity.ClinicianReference
+        {
+            ClinicianId = clinicianId,
+            AutoGenerated = false,
+            SortOrder = await NextReferenceSortOrder(clinicianId),
+            FormattedName = model.Name,
+            Position = model.Position,
+            Relationship = model.Relationship,
+            Organization = model.Organization,
+            Email = model.Email,
+            Phone = model.Phone,
+            Location = model.Location,
+            Text = model.Notes,
+            Status = ReferenceStatusConstants.Pending,
+        };
+
+        _context.ClinicianReference.Add(entity);
+        await _context.SaveChangesAsync();
+
+        return entity.ToModel();
+    }
+
+    public async Task<ClinicianReferenceModel> UpdateReference(Guid referenceId, UpdateClinicianReferenceModel model)
+    {
+        model.Validate();
+
+        var entity = await LoadReference(referenceId, tracked: true);
+
+        // A request sits with the person it was sent to, not with the row. Redirecting a pending
+        // request to a different address means nobody has been asked at the new one, so the
+        // reference goes back to Pending and the clinician can send it again. A reference that has
+        // already been answered keeps its answer — that happened, whatever the row says now.
+        var addressChanged = !string.Equals(entity.Email, model.Email, StringComparison.OrdinalIgnoreCase);
+
+        entity.FormattedName = model.Name;
+        entity.Position = model.Position;
+        entity.Relationship = model.Relationship;
+        entity.Organization = model.Organization;
+        entity.Email = model.Email;
+        entity.Phone = model.Phone;
+        entity.Location = model.Location;
+        entity.Text = model.Notes;
+        entity.AutoGenerated = false;
+
+        if (addressChanged && entity.Status == ReferenceStatusConstants.Contacted)
+        {
+            entity.Status = ReferenceStatusConstants.Pending;
+            entity.RequestedTimestamp = null;
+        }
+
+        await _context.SaveChangesAsync();
+
+        return entity.ToModel();
+    }
+
+    /// <summary>
+    /// Marks a referee as approached. This is the only way a reference moves off
+    /// <see cref="ReferenceStatusConstants.Pending"/> from inside the product — the write models
+    /// carry no status, because a clinician declaring their own referee
+    /// <see cref="ReferenceStatusConstants.Responded"/> would be worth nothing to the facility
+    /// reading it. Asking twice is not an error; the timestamp moves.
+    /// </summary>
+    public async Task<ClinicianReferenceModel> RequestReference(Guid referenceId)
+    {
+        var entity = await LoadReference(referenceId, tracked: true);
+
+        if (entity.Status is ReferenceStatusConstants.Responded or ReferenceStatusConstants.Declined)
+            throw new ForbiddenException();
+
+        // A referee the parser found on a CV often has a phone number and no address. There is
+        // nowhere to send a request without one, and silently doing nothing would look to the
+        // clinician exactly like a request that went out.
+        if (string.IsNullOrWhiteSpace(entity.Email))
+            throw new RequestValidationException(
+                nameof(DbEntity.ClinicianReference.Email),
+                "Add an email address for this referee before requesting a reference.");
+
+        entity.Status = ReferenceStatusConstants.Contacted;
+        entity.RequestedTimestamp = _dateService.CurrentDate;
+
+        await _context.SaveChangesAsync();
+
+        return entity.ToModel();
+    }
+
+    public async Task DeleteReference(Guid referenceId)
+    {
+        var entity = await LoadReference(referenceId, tracked: true);
+
+        _context.DeleteItem(entity);
+        await _context.SaveChangesAsync();
+    }
+
+    public async Task<ListItemsModel<CredentialDocumentModel>> GetDocuments()
+    {
+        var clinicianId = _userContextService.UserId;
+        await EnsureClinicianExists(clinicianId);
+
+        var items = await CredentialDocuments(clinicianId)
+            .OrderBy(x => x.DocumentType)
+            .ThenByDescending(x => x.IsCurrent)
+            .ThenByDescending(x => x.CreatedTimestamp)
+            .ToListAsync();
+
+        return items
+            .Select(x => x.ToCredentialModel())
+            .ToListModel(new SearchCriteriaModel());
+    }
+
+    /// <summary>
+    /// Stores a credentialing document. <b>The parser is never run.</b>
+    /// </summary>
+    /// <remarks>
+    /// Only a resume is parsed, and running Docuparse over a W-9 would at best waste a second of
+    /// the clinician's time and at worst write rows into the parsed-resume tables that no CV ever
+    /// claimed. Nothing here touches <c>IsParsed</c>, <c>ParseWarnings</c> or any of the
+    /// projection tables, so a credential document can be uploaded and deleted without a resume
+    /// noticing.
+    /// </remarks>
+    public async Task<CredentialDocumentModel> UploadDocument(UploadCredentialDocumentModel model)
+    {
+        model.Validate();
+
+        var clinicianId = _userContextService.UserId;
+        await EnsureClinicianExists(clinicianId);
+
+        var count = await CredentialDocuments(clinicianId).CountAsync();
+
+        if (count >= MaxCredentialDocumentsPerClinician)
+            throw new EntityExistsException(
+                $"You can keep up to {MaxCredentialDocumentsPerClinician} credentialing documents. Delete one to add another.");
+
+        var fileName = Path.GetFileName(model.FileName);
+
+        var entity = new DbEntity.ClinicianDocument
+        {
+            ClinicianId = clinicianId,
+            DocumentType = model.DocumentType,
+            FileName = fileName,
+            FileExtension = CredentialDocumentRules.Extension(fileName),
+            ContentType = string.IsNullOrWhiteSpace(model.ContentType) ? null : model.ContentType,
+            Content = model.Content,
+            ByteCount = model.Content.LongLength,
+            ContentHash = Convert.ToHexString(MD5.HashData(model.Content)).ToLowerInvariant(),
+            IsCurrent = true,
+            IsParsed = false,
+        };
+
+        _context.ClinicianDocument.Add(entity);
+
+        await ClearOtherCurrentDocuments(clinicianId, model.DocumentType, entity.Id);
+
+        await _context.SaveChangesAsync();
+
+        return entity.ToCredentialModel();
+    }
+
+    /// <summary>
+    /// Deletes a credentialing document and the bytes with it — they are a column on the same row,
+    /// so there is no second store to clean up and no window where one succeeds and the other does
+    /// not.
+    /// </summary>
+    /// <remarks>
+    /// A resume is refused here. Deleting one has to delete everything parsed out of it as well
+    /// (nothing cascades in this schema), and that belongs to <c>ClinicianDocumentService</c>,
+    /// which owns those tables. A resume deleted through this method would leave nineteen tables
+    /// of orphaned rows pointing at a document id that no longer resolves.
+    /// </remarks>
+    public async Task DeleteDocument(Guid clinicianDocumentId)
+    {
+        var entity = await _context.ClinicianDocument
+            .FirstOrDefaultAsync(x => x.Id == clinicianDocumentId)
+            .ThrowIfNotFoundAsync(nameof(_context.ClinicianDocument));
+
+        EnsureSelf(entity.ClinicianId);
+
+        if (entity.DocumentType == DocumentTypeConstants.Resume)
+            throw new ForbiddenException();
+
+        _context.DeleteItem(entity);
+        await _context.SaveChangesAsync();
+    }
+
+    public async Task<ProfileCompletenessModel> GetProfileCompleteness()
+    {
+        var clinicianId = _userContextService.UserId;
+
+        var clinician = await _context.Clinician
+            .AsNoTracking()
+            .FirstOrDefaultAsync(x => x.Id == clinicianId)
+            .ThrowIfNotFoundAsync(nameof(_context.Clinician));
+
+        var counts = await ProfileCompleteness.LoadCounts(_context, clinicianId);
+
+        return ProfileCompleteness.Evaluate(clinician, counts);
+    }
+
+    public async Task<ApplicantCredentialModel> GetApplicantCredentials(Guid clinicianId)
+    {
+        var facilityId = await GetCallerFacilityId();
+        var clinician = await LoadApplicant(clinicianId, facilityId);
+
+        var nowUtc = _dateService.CurrentDate;
+
+        // Verified-and-lapsed is not verified. The stored column is filtered in SQL and the expiry
+        // rule applied in memory, because "expired" is computed at read time in this solution.
+        var licenses = await ClinicianLicenses(clinicianId)
+            .Where(x => x.Status == LicenseStatusConstants.Verified)
+            .OrderBy(x => x.StateName)
+            .ToListAsync();
+
+        var references = await _context.ClinicianReference
+            .AsNoTracking()
+            .Where(x => x.ClinicianId == clinicianId && x.Status == ReferenceStatusConstants.Responded)
+            .OrderBy(x => x.FormattedName)
+            .ToListAsync();
+
+        var hasCurrentResume = await _context.ClinicianDocument
+            .AsNoTracking()
+            .AnyAsync(x => x.ClinicianId == clinicianId
+                && x.DocumentType == DocumentTypeConstants.Resume
+                && x.IsCurrent);
+
+        return clinician.ToApplicantModel(
+            licenses.Where(x => x.IsCurrentlyVerified(nowUtc)),
+            references,
+            hasCurrentResume,
+            nowUtc);
+    }
+
+    public async Task<ClinicianLicenseModel> SetLicenseVerification(Guid licenseId, LicenseStatusConstants status)
+    {
+        var entity = await _context.ClinicianStateLicense
+            .Include(x => x.State)
+            .Include(x => x.Discipline)
+            .FirstOrDefaultAsync(x => x.Id == licenseId)
+            .ThrowIfNotFoundAsync(nameof(_context.ClinicianStateLicense));
+
+        entity.Status = status;
+
+        // Verifying stamps the time; anything else clears it, so the timestamp can never outlive
+        // the verification it records and read as though a rejected license was once checked good.
+        entity.VerifiedTimestamp = status == LicenseStatusConstants.Verified ? _dateService.CurrentDate : null;
+
+        await _context.SaveChangesAsync();
+
+        return entity.ToModel(_dateService.CurrentDate);
+    }
+
+    public async Task<ClinicianReferenceModel> RecordReferenceResponse(Guid referenceId, ReferenceStatusConstants status)
+    {
+        var entity = await _context.ClinicianReference
+            .FirstOrDefaultAsync(x => x.Id == referenceId)
+            .ThrowIfNotFoundAsync(nameof(_context.ClinicianReference));
+
+        entity.Status = status;
+        entity.RespondedTimestamp = status is ReferenceStatusConstants.Responded or ReferenceStatusConstants.Declined
+            ? _dateService.CurrentDate
+            : null;
+
+        await _context.SaveChangesAsync();
+
+        return entity.ToModel();
+    }
+
+    /// <summary>
+    /// One license per state and discipline among the rows the clinician maintains, which is what
+    /// makes a renewal an edit rather than a second row. There is no unique index behind it and
+    /// there cannot be: the same table holds parsed rows, and a CV is allowed to say anything.
+    /// </summary>
+    private async Task EnsureNoDuplicateLicense(Guid clinicianId, Guid stateId, Guid disciplineId, Guid? exceptLicenseId)
+        => await _context.ClinicianStateLicense
+            .AsNoTracking()
+            .AnyAsync(x => x.ClinicianId == clinicianId
+                && !x.AutoGenerated
+                && x.StateId == stateId
+                && x.DisciplineId == disciplineId
+                && (exceptLicenseId == null || x.Id != exceptLicenseId))
+            .ThrowIfExistsAsync("You already hold a license for that state and discipline. Edit that one instead.");
+
+    /// <summary>
+    /// "Current" is one seat per document type, not a label — uploading a document demotes
+    /// whichever one held it, so nothing reading "the clinician's license scan" can find two and
+    /// have to choose. The older rows are kept rather than deleted, matching what a resume upload
+    /// does with the resume it replaces.
+    /// </summary>
+    private async Task ClearOtherCurrentDocuments(Guid clinicianId, DocumentTypeConstants documentType, Guid keepDocumentId)
+    {
+        var others = await _context.ClinicianDocument
+            .Where(x => x.ClinicianId == clinicianId
+                && x.DocumentType == documentType
+                && x.IsCurrent
+                && x.Id != keepDocumentId)
+            .ToListAsync();
+
+        foreach (var other in others)
+            other.IsCurrent = false;
+    }
+
+    /// <summary>
+    /// A new row sorts after everything the clinician already has, parsed rows included. The
+    /// column is document order for a parsed row and has no meaning of its own for a typed one,
+    /// but leaving a pile of them all at zero would make the list order arbitrary.
+    /// </summary>
+    private async Task<int> NextLicenseSortOrder(Guid clinicianId)
+    {
+        var highest = await _context.ClinicianStateLicense
+            .AsNoTracking()
+            .Where(x => x.ClinicianId == clinicianId)
+            .MaxAsync(x => (int?)x.SortOrder);
+
+        return (highest ?? -1) + 1;
+    }
+
+    private async Task<int> NextReferenceSortOrder(Guid clinicianId)
+    {
+        var highest = await _context.ClinicianReference
+            .AsNoTracking()
+            .Where(x => x.ClinicianId == clinicianId)
+            .MaxAsync(x => (int?)x.SortOrder);
+
+        return (highest ?? -1) + 1;
+    }
+
+    private IQueryable<DbEntity.ClinicianStateLicense> ClinicianLicenses(Guid clinicianId)
+        => _context.ClinicianStateLicense
+            .AsNoTracking()
+            .Include(x => x.State)
+            .Include(x => x.Discipline)
+            .Where(x => x.ClinicianId == clinicianId);
+
+    private IQueryable<DbEntity.ClinicianDocument> CredentialDocuments(Guid clinicianId)
+        => _context.ClinicianDocument
+            .AsNoTracking()
+            .Where(x => x.ClinicianId == clinicianId
+                && x.DocumentType != DocumentTypeConstants.Resume);
+
+    private async Task<DbEntity.ClinicianStateLicense> LoadLicense(Guid licenseId, bool tracked)
+    {
+        var source = _context.ClinicianStateLicense
+            .Include(x => x.State)
+            .Include(x => x.Discipline)
+            .AsQueryable();
+
+        source = tracked ? source.AsTracking() : source.AsNoTracking();
+
+        var entity = await source
+            .FirstOrDefaultAsync(x => x.Id == licenseId)
+            .ThrowIfNotFoundAsync(nameof(_context.ClinicianStateLicense));
+
+        EnsureSelf(entity.ClinicianId);
+
+        return entity;
+    }
+
+    private async Task<DbEntity.ClinicianReference> LoadReference(Guid referenceId, bool tracked)
+    {
+        var source = tracked ? _context.ClinicianReference.AsTracking() : _context.ClinicianReference.AsNoTracking();
+
+        var entity = await source
+            .FirstOrDefaultAsync(x => x.Id == referenceId)
+            .ThrowIfNotFoundAsync(nameof(_context.ClinicianReference));
+
+        EnsureSelf(entity.ClinicianId);
+
+        return entity;
+    }
+
+    /// <summary>
+    /// The applicant a facility is allowed to look at: one who has applied to a posting the
+    /// caller's own facility owns. An unknown clinician is a 404; a real clinician who has never
+    /// applied here is a 403, because that is a permission the caller does not have rather than a
+    /// row that does not exist. A withdrawn application still counts — the facility saw the
+    /// credentials while it was open, and withdrawing is a statement about availability, not a
+    /// retraction of everything that went before it.
+    /// </summary>
+    private async Task<DbEntity.Clinician> LoadApplicant(Guid clinicianId, Guid facilityId)
+    {
+        var clinician = await _context.Clinician
+            .AsNoTracking()
+            .FirstOrDefaultAsync(x => x.Id == clinicianId)
+            .ThrowIfNotFoundAsync(nameof(_context.Clinician));
+
+        var hasApplied = await _context.JobApplication
+            .AsNoTracking()
+            .AnyAsync(x => x.ClinicianId == clinicianId && x.Job.FacilityId == facilityId);
+
+        if (!hasApplied)
+            throw new ForbiddenException();
+
+        return clinician;
+    }
+
+    private void EnsureSelf(Guid clinicianId)
+    {
+        if (clinicianId != _userContextService.UserId)
+            throw new ForbiddenException();
+    }
+
+    private async Task EnsureClinicianExists(Guid clinicianId)
+        => await _context.Clinician
+            .AsNoTracking()
+            .AnyAsync(x => x.Id == clinicianId)
+            .ThrowIfNotFoundAsync(nameof(_context.Clinician));
+
+    /// <summary>
+    /// Resolves the state from the per-request taxonomy memo rather than the database: the row is
+    /// already in memory, and the license needs its <c>Name</c> anyway to fill the required
+    /// <c>StateName</c> column that parsed rows carry.
+    /// </summary>
+    private DbEntity.State ResolveState(Guid stateId)
+        => _serviceConfiguration.StateResolver.Resolve(stateId)
+            ?? throw new EntityNotFoundException(nameof(_context.State));
+
+    private async Task EnsureDisciplineExists(Guid disciplineId)
+        => await _context.Discipline
+            .AsNoTracking()
+            .AnyAsync(x => x.Id == disciplineId)
+            .ThrowIfNotFoundAsync(nameof(_context.Discipline));
+
+    /// <summary>
+    /// The caller's own facility, resolved from the token rather than an argument. Every seat may
+    /// read an applicant's credentials, including <see cref="FacilityUserRoleConstants.Viewer"/> —
+    /// reading is exactly what that role is for. A clinician's token reaching here is a 403 rather
+    /// than an empty result, the pattern every facility-side service in this layer uses.
+    /// </summary>
+    private async Task<Guid> GetCallerFacilityId()
+    {
+        var facilityUser = await _context.FacilityUser
+            .AsNoTracking()
+            .FirstOrDefaultAsync(x => x.Id == _userContextService.UserId);
+
+        if (facilityUser is null || !facilityUser.IsActive)
+            throw new ForbiddenException();
+
+        return facilityUser.FacilityId;
+    }
+}

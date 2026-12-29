@@ -1,0 +1,275 @@
+<!-- MAINT: Sources are listed in build.py PAGES. This page owns the React application: stack, layout, route map, data layer, generated API types, session, design system, charts, analytics, conventions and tooling. Read against the code at a2605038: routes from Website/src/App.tsx (re-read it whole — the route table below is transcribed from it), providers from src/main.tsx, the data layer from src/lib/api.ts (814 lines), session from src/auth/auth.tsx, scripts from package.json, lint rules from eslint.config.js, test scope from vite.config.ts. Line counts: wc -l src/index.css (2,513), src/lib/api-schema.d.ts (13,155). Route counts: 30 public children of Layout (index + 29 paths), 12 clinician-area children, 13 facility-area children. -->
+<span class="eyebrow">Section 06 · Web Application</span>
+<h1>Web Application</h1>
+<p class="lede">The React single-page application: why it has no component library, framework or state manager, how its routes and lazy chunks are organized, how it talks to the API through one module and one generated contract, and the design and tooling rules that keep it coherent without a library to enforce them.</p>
+
+<h2 id="stack">Stack, and what is deliberately absent</h2>
+<p><code>Nullref.LocumTenens.Website</code> is React 18, React Router 6 and TypeScript 5.6, built by Vite 5. Its <em>runtime</em> dependencies are exactly three packages — <code>react</code>, <code>react-dom</code> and <code>react-router-dom</code>. Everything else in <code>package.json</code> is a devDependency: the compiler, the bundler, ESLint 9, Prettier 3, Vitest 3, Playwright and <code>openapi-typescript</code>.</p>
+
+<div class="stats">
+  <div class="stat"><div class="v">3</div><div class="l">runtime dependencies</div></div>
+  <div class="stat"><div class="v">2,513</div><div class="l">lines in index.css — the whole design system</div></div>
+  <div class="stat"><div class="v">814</div><div class="l">lines in api.ts — the only module that calls fetch</div></div>
+  <div class="stat"><div class="v">13,155</div><div class="l">lines of generated API types</div></div>
+</div>
+<!-- MAINT: wc -l src/index.css src/lib/api.ts src/lib/api-schema.d.ts. Runtime deps: the "dependencies" block of package.json. The Website AGENTS.md still says index.css is "~1,600 lines" — recorded in backlog.html#doc-drift. -->
+
+<p>Three things a React project usually reaches for are missing on purpose:</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Absent</th><th>What stands in for it</th><th>Why</th></tr></thead>
+  <tbody>
+    <tr><td>Component library (MUI, Chakra …)</td><td><code>src/components/ui.tsx</code> and fifteen sibling modules</td><td>The site replaces locumtenens.cc and has to read as the same brand, only calmer. A library's defaults would have to be fought on every screen; hand-authored primitives start from the brand.</td></tr>
+    <tr><td>CSS framework (Tailwind, Bootstrap)</td><td>One stylesheet, <code>src/index.css</code>, with tokens at the top</td><td>One radius, one border, two shadows and a 30px type ceiling are easier to hold in one file than to police across utility classes.</td></tr>
+    <tr><td>State manager (Redux, Zustand, TanStack Query)</td><td>Four React contexts, the URL query string, and per-page <code>useEffect</code> fetches</td><td>Almost all state here is either server state that a page reloads or filter state that belongs in the URL. What is genuinely global — session, theme, taxonomy, saved/applied flags — fits in four small providers.</td></tr>
+  </tbody>
+</table></div>
+<p>The cost is stated plainly in the project's own notes: with no library enforcing anything, the <a href="#conventions">conventions</a> below are the only thing keeping 40-odd pages consistent. The one place the absence shows is data fetching — every page fetches in an effect and sets state, which ESLint flags (see <a href="#tooling">Tooling</a>); the intended fix is TanStack Query hooks, not a hand-rolled cache.</p>
+
+<figure><img src="assets/diagrams/web-app-structure.svg" alt="Structure of the SPA: five providers in main.tsx wrap AppRoutes; App.tsx has one Layout route with the Suspense boundary and TrackPageViews, containing public routes, the Protected clinician and facility areas, and the SEO catch-alls last; pages and components reach the API through src/lib, where api.ts is the only fetch; the contract chain runs from the WebsiteApi's Swashbuckle document through openapi.json and openapi-typescript to api-schema.d.ts and types.ts."><figcaption><b>Figure 6.1 — How the application is put together.</b> Everything that talks to the API goes through <code>api.ts</code>; everything <code>api.ts</code> knows about the wire comes from the generated contract at the bottom. The teal chain is checked by <code>npm run check:api</code>, the first step of <code>npm run verify</code>.</figcaption></figure>
+
+<h2 id="layout">Project layout</h2>
+<div class="code-label">src/Nullref.LocumTenens.Website/</div>
+<pre><code>index.html            GA4 snippet (send_page_view: false), theme resolved before first paint
+openapi.json          the committed API contract — input to generate:api
+src/main.tsx          StrictMode → ThemeProvider → BrowserRouter → AuthProvider → LookupProvider
+                      → JobActionsProvider → AppRoutes; imports index.css
+src/App.tsx           every route, each lazy(); Layout, Protected, ClinicianArea, FacilityArea
+src/index.css         the entire design system (2,513 lines)
+src/auth/auth.tsx     session context; localStorage "locumtenens.session"
+src/lib/api.ts        fetch wrapper, typed endpoint functions, ApiError, UNAUTHORIZED_EVENT
+src/lib/api-schema.d.ts  GENERATED from openapi.json — never edit
+src/lib/types.ts      friendly aliases for the generated schemas + UI-only constants
+src/lib/jobSearch.ts  useJobSearch(): URL query string ⇄ filters ⇄ API query
+src/lib/seo.ts        every URL the app produces, plus page title/description
+src/lib/lookups.tsx   the taxonomy and live job counts, fetched once per page load
+src/lib/format.ts     pay, date and duration formatting
+src/lib/geo.ts        haversine for the distance label on a radius search
+src/lib/analytics.ts  GA4 page_view / event helpers (no-op when gtag is absent)
+src/lib/theme.tsx     light/dark; localStorage "locumtenens.theme"
+src/lib/jobActions.tsx saved and applied state shared by every job row
+src/lib/*.test.ts     Vitest: api, format, seo, jobSearch
+src/components/       16 shared modules (Results, JobRow, Charts, Messages, ui …)
+src/pages/            public pages (17 files)
+src/pages/clinician/  12 pages + nav.ts
+src/pages/facility/   13 modules (11 routed pages + ApplicationScheduling, TeamSeats) + nav.ts
+smoke/                routes.mjs, flows.mjs, taxonomy.json
+e2e/                  @playwright/test suite — see testing.html
+public/images/        leadership, team, companies, awards, solution-suite</code></pre>
+<p><code>public/images/</code> holds the only raster images in the app: staff headshots, partner logos, award badges and solution-suite icons ported from the live site's footer pages. Every other icon is inline SVG from <code>components/Icons.tsx</code>. The project is <strong>not</strong> in <code>LocumTenens.slnx</code>, so <code>dotnet build</code> proves nothing about it — it has its own gate (<a href="#tooling">npm run verify</a>).</p>
+<!-- MAINT: src/data/ exists on disk but is empty at a2605038; it is not listed above. If something lands there, add it. -->
+
+<h2 id="routes">Route map</h2>
+<p>All routes are children of one pathless <code>Layout</code> route in <code>App.tsx</code>. React Router 6 ranks static segments above dynamic ones, so <code>/jobs</code> beats <code>/:slug</code> without manual ordering; the SEO catch-alls are still kept last, below every static prefix, so a reader never has to know the ranking rules to see which route wins.</p>
+
+<div class="table-wrap"><table class="tight">
+  <thead><tr><th>Group</th><th>Paths</th><th>Gate</th></tr></thead>
+  <tbody>
+    <tr><td>Home and search</td><td><code>/</code> · <code>/jobs</code> · <code>/pay</code></td><td><span class="badge b-anon">anon</span></td></tr>
+    <tr><td>Directories</td><td><code>/specialties</code> · <code>/professions</code> · <code>/locations</code> · <code>/locations/:stateSlug</code></td><td><span class="badge b-anon">anon</span></td></tr>
+    <tr><td>Facilities</td><td><code>/facilities</code> · <code>/facilities/:slug</code> · <code>/facilities/solution-suite</code> · <code>/facilities/solution-suite/:slug</code></td><td><span class="badge b-anon">anon</span></td></tr>
+    <tr><td>Clinician profile</td><td><code>/lt/:slug</code> — see <a href="clinician-profile.html#public-profile">the public profile</a></td><td><span class="badge b-anon">anon</span></td></tr>
+    <tr><td>Content</td><td><code>/news</code> · <code>/news/:slug</code> · <code>/employers</code> · <code>/about</code> · <code>/contact</code> · <code>/privacy</code> · <code>/terms</code> · <code>/sitemap</code></td><td><span class="badge b-anon">anon</span></td></tr>
+    <tr><td>Footer ports</td><td><code>/locum-agency</code> · <code>/locum-agency/:team</code> · <code>/online-experience</code> · <code>/career-center</code> · <code>/advanced-practitioners</code> · <code>/residents</code> · <code>/about-us/senior-leadership</code> · <code>/about-us/locumtenenscoms-companies</code> · <code>/about-us/awards-recognition</code></td><td><span class="badge b-anon">anon</span></td></tr>
+    <tr><td>Sign-in (clinician)</td><td><code>/clinician/login</code> · <code>/clinician/register</code> · <code>/clinician/forgot-password</code> · <code>/clinician/reset-password</code></td><td><span class="badge b-anon">anon</span></td></tr>
+    <tr><td>Clinician area</td><td><code>/clinician</code> (dashboard) · <code>applications</code> · <code>interviews</code> · <code>offers</code> · <code>saved</code> · <code>alerts</code> · <code>resume</code> · <code>credentials</code> · <code>messages</code> · <code>messages/:conversationId</code> · <code>apply/:referenceId</code> · <code>account</code></td><td><span class="badge b-clin">clinician</span></td></tr>
+    <tr><td>Sign-in (facility)</td><td><code>/facility/login</code> · <code>/facility/register</code> · <code>/facility/forgot-password</code> · <code>/facility/reset-password</code> (also redeems seat invitations with <code>?invitation=1</code>)</td><td><span class="badge b-anon">anon</span></td></tr>
+    <tr><td>Facility area</td><td><code>/facility</code> (dashboard) · <code>applications</code> · <code>applications/:applicationId</code> · <code>jobs</code> · <code>jobs/new</code> · <code>jobs/:jobId</code> · <code>templates</code> · <code>templates/new</code> · <code>templates/:templateId</code> · <code>analytics</code> · <code>messages</code> · <code>messages/:conversationId</code> · <code>account</code></td><td><span class="badge b-fac">facility</span></td></tr>
+    <tr><td>SEO catch-alls (last)</td><td><code>/:slug/:disciplineSlug/:stateSlug/:jobSegment</code> → JobDetailPage · <code>/:slug/:stateSlug</code> and <code>/:slug</code> → SeoResultsPage</td><td><span class="badge b-anon">anon</span></td></tr>
+    <tr><td>Fallback</td><td><code>*</code> → NotFoundPage</td><td><span class="badge b-anon">anon</span></td></tr>
+  </tbody>
+</table></div>
+<p>The catch-alls are the reason the platform exists; their shapes, slugs and resolution are on <a href="seo-search.html">SEO URLs, Job Search &amp; Geolocation</a>.</p>
+
+<h3 id="protected">Protected, and the two areas</h3>
+<p><code>ClinicianArea</code> and <code>FacilityArea</code> are layout routes: each wraps an <code>&lt;Outlet /&gt;</code> in <code>Protected</code> and <code>SectionLayout</code> (the area's own sub-navigation from <code>pages/clinician/nav.ts</code> or <code>pages/facility/nav.ts</code>). <code>Protected</code> checks two things, and the second matters as much as the first:</p>
+<ol>
+  <li>there is a session at all; and</li>
+  <li>the session's <code>userType</code> matches the area.</li>
+</ol>
+<p>A signed-in facility user who opens a clinician URL is sent to <code>/clinician/login?next=…</code> rather than shown an empty page, which is what makes the two-sided split legible. The password and login routes are deliberately <em>siblings</em> of the areas, not children: someone who cannot sign in cannot get past <code>Protected</code>. This is navigation, not security — the API authorizes every call on its own (see <a href="security.html">Security</a>).</p>
+
+<h3 id="lazy-loading">Lazy loading, one Suspense boundary, and page views</h3>
+<p>Every page is a <code>React.lazy(() =&gt; import(…))</code> constant, so each route is its own chunk and a first visit downloads only the shell plus the page it landed on. The pages use named exports, hence the <code>.then((m) =&gt; ({ default: m.X }))</code> on every import. A new route must follow the same pattern; a static import silently puts that page back in the main bundle.</p>
+<p><code>Layout()</code> holds the only <code>&lt;Suspense&gt;</code>. Its fallback, <code>RouteLoading</code>, is skeleton lines with <code>role="status"</code> and <strong>no heading</strong>: every page renders exactly one <code>&lt;h1&gt;</code> of its own and the smoke test counts them, so a loading state with a heading would make a stuck chunk look like a rendered page.</p>
+<p><code>TrackPageViews</code> sits <em>inside</em> the boundary. It watches <code>pathname + search</code> and calls <code>trackPageView()</code>; because it is inside Suspense it only runs once the page has rendered, and because child effects flush before the parent's, the page has already set its own <code>document.title</code> when the hit is built. The footer is rendered only when there is no session — the signed-in areas have their own navigation.</p>
+
+<div class="shots">
+  <figure class="shot"><img src="../shots/pub-home-hero.png" alt="Public home page, top of the page: the site header with its navigation above the home page content, without a full-bleed hero image." loading="lazy"><figcaption>The public shell: <code>Header</code> above the lazy page, footer below it for signed-out visitors. The home page follows the design brief — no hero photograph, type capped at 30px.</figcaption></figure>
+  <figure class="shot"><img src="../shots/cand-dashboard.png" alt="Clinician dashboard inside the clinician area: account bar, SectionLayout sub-navigation, stat cards and the profile-completeness meter." loading="lazy"><figcaption>The clinician area: <code>Protected user="clinician"</code> plus <code>SectionLayout</code>. No marketing footer once signed in.</figcaption></figure>
+</div>
+
+<h2 id="data-layer">The data layer: one module calls fetch</h2>
+<p><code>src/lib/api.ts</code> is the only place in the application that calls <code>fetch</code>. Pages call typed functions (<code>searchJobs</code>, <code>fetchJobByReference</code>, <code>uploadClinicianResume</code> …) and receive typed results or an <code>ApiError</code>.</p>
+
+<dl class="defs">
+  <dt><code>BASE</code></dt>
+  <dd><code>VITE_API_URL</code> if set, otherwise the relative <code>/api/v1</code>. Relative is the point: the same bundle works behind the Vite dev proxy (<code>:5684</code> → <code>:6244</code>) and behind nginx in production (<code>/api/</code> → <code>lt-api:8080</code>), with no CORS negotiation and no build-time host.</dd>
+  <dt><code>send&lt;T&gt;(path, init)</code></dt>
+  <dd>JSON requests. Sets <code>Content-Type: application/json</code>, returns <code>undefined</code> for 204, otherwise the parsed body; any non-2xx goes to <code>readFailure</code>. Whether the request was <em>authenticated</em> is read off the presence of an <code>Authorization</code> header — that decides whether a 401 signs the user out.</dd>
+  <dt><code>sendForm&lt;T&gt;(path, form, token)</code></dt>
+  <dd>Multipart uploads (resume, credentialing documents). It deliberately does <strong>not</strong> go through <code>send</code>: setting <code>Content-Type</code> by hand on a <code>FormData</code> body drops the multipart boundary the browser generates, and the API answers 400 for every file. Letting <code>fetch</code> set the header is the whole trick.</dd>
+  <dt>Downloads</dt>
+  <dd>A protected file cannot be an <code>&lt;a href&gt;</code>, because the route needs a bearer token. <code>downloadClinicianDocument</code> and <code>downloadApplicationResume</code> fetch the bytes and hand them to a temporary object URL.</dd>
+  <dt><code>toQueryString</code></dt>
+  <dd>Arrays become <strong>repeated keys</strong> (<code>?stateFilter=a&amp;stateFilter=b</code>), which is what the API's <code>List&lt;Guid&gt;</code> filters bind. A comma-joined value would bind to an empty filter without an error.</dd>
+</dl>
+
+<h3 id="errors">Errors: readFailure, ApiError and the two validation shapes</h3>
+<p><code>readFailure(res, authenticated)</code> is the single place a failed response is handled. It does two things:</p>
+<ol>
+  <li><strong>Signs out when the token is dead.</strong> A 401, 403 or 423 on a request that carried a token dispatches <code>UNAUTHORIZED_EVENT</code> (<code>'locumtenens:unauthorized'</code>) on <code>window</code>; <code>AuthProvider</code> listens and clears the session. 423 is the API's "this token is no longer valid" (<code>InvalidTokenException</code>) — see <a href="api.html">REST API</a> for which status codes the middleware produces. A wrong password on the sign-in form is unauthenticated, so it never fires the event and never bounces the user off the page they are on.</li>
+  <li><strong>Builds an <code>ApiError</code></strong> with <code>status</code>, a message and <code>fieldErrors: Record&lt;string, string[]&gt;</code>. The message is <code>errorMessage</code> if present, else the first field error, else <code>title</code>, else a status-based fallback.</li>
+</ol>
+<p><code>fieldErrorsFrom</code> flattens whichever validation shape arrived:</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Status</th><th>Produced by</th><th>Shape of <code>errors</code></th></tr></thead>
+  <tbody>
+    <tr><td>400</td><td>ASP.NET <code>[ApiController]</code> model validation (<code>ValidationProblemDetails</code>, not in the OpenAPI document)</td><td><code>{ "Field": ["message", …] }</code></td></tr>
+    <tr><td>422</td><td>Service-level validation (<code>UnprocessableEntityResponseModel</code>)</td><td><code>{ "Field": [{ "message": "…" }, …] }</code></td></tr>
+    <tr><td>400 / 409</td><td><code>ErrorMessageResponseModel</code></td><td>no <code>errors</code>; text on <code>errorMessage</code></td></tr>
+    <tr><td>401 / 403 / 404 / 429</td><td>framework or middleware</td><td>only <code>title</code></td></tr>
+  </tbody>
+</table></div>
+<p>An array of <code>{ field, message }</code> is accepted as well, so a future change of envelope degrades to a readable message rather than a blank one. <code>api.test.ts</code> covers both validation shapes and the rule that only authenticated calls sign out.</p>
+
+<h3 id="generated-types">The generated contract</h3>
+<p>The wire types are not written by hand. The chain in Figure 6.1 is:</p>
+<ol>
+  <li>The WebsiteApi's Swashbuckle document is committed as <code>openapi.json</code> in the Website folder. The .NET <code>ApiSpecTest</code> keeps that file in step with the controllers (see <a href="testing.html">Testing</a>).</li>
+  <li><code>npm run generate:api</code> runs <code>openapi-typescript</code> over it into <code>src/lib/api-schema.d.ts</code> (13,155 lines). Never edit that file; regenerate it and commit both together. <code>generate:api:live</code> does the same from a running API's <code>/api/swagger/v1/swagger.json</code>.</li>
+  <li><code>src/lib/types.ts</code> <strong>aliases</strong> the schemas under the names pages already used — <code>JobListItem = Schemas['JobListModel']</code>, <code>ApplicationStatus = Schemas['JobApplicationStatusConstants']</code> and so on. Only UI constants (<code>PIPELINE</code>, <code>JOB_STATUSES</code> …), the <code>Paged&lt;T&gt;</code>/<code>Listed&lt;T&gt;</code> envelopes and a synonym or two are hand-written.</li>
+  <li><code>npm run check:api</code> (<code>scripts/check-api.mjs</code>, the first step of <code>verify</code>) regenerates into a temp directory, normalizes line endings, and fails if the committed file differs. A contract change that skipped the client fails the gate.</li>
+</ol>
+<p>Two consequences of generated types are worth knowing. Every non-<code>[Required]</code> field is optional and nullable (<code>field?: T | null</code>), so helpers that take a wire value test with <code>== null</code>. And enum schemas carry the C# <code>Constants</code> suffix in their <em>names</em> while the values on the wire are the plain member names (<code>'Interviewing'</code>). The query-string types (<code>JobQuery</code>, <code>ApplicationQuery</code> …) are still hand-written in <code>api.ts</code>, because the contract describes them only as loose query parameters.</p>
+
+<div class="note"><span class="note-title">The bug generation found</span>
+<p>Until September 2026 the client sent its sort as <code>orderBy</code>. The API's paging model binds <code>order</code> (<code>field,direction</code>, e.g. <code>postedDate,desc</code>), and ASP.NET ignores unknown query parameters — so every sort control on the site, in job search, facility jobs, applications and templates, had silently returned the API's default order. Nothing failed; the lists just never re-sorted. Generating the types from the contract made the mismatch visible. The client now sends <code>order</code>, <code>api.test.ts</code> asserts that <code>orderBy</code> is absent from the query string, and <code>SortOrderIT</code> on the .NET side holds every sort the website sends. An unknown sort <em>field</em> in <code>order</code> is still a 500 rather than a 4xx — listed on the <a href="backlog.html#gaps">backlog</a>.</p></div>
+
+<h2 id="session">Session and authentication state</h2>
+<p><code>src/auth/auth.tsx</code> holds a <code>Session</code> — <code>token</code>, <code>userType</code> (<code>'clinician' | 'facility'</code>), <code>userId</code>, <code>expiresAtUtc</code>, <code>displayName</code> — built from the API's <code>TokenResult</code> by <code>signIn()</code>. A role other than the two known strings is refused rather than stored as a session the router cannot place.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Rule</th><th>Why</th></tr></thead>
+  <tbody>
+    <tr><td>Stored in <code>localStorage</code> under <code>locumtenens.session</code>; the theme under <code>locumtenens.theme</code>. No other keys.</td><td>Sessions survive a reload; anything else in storage is state that can go stale without anyone noticing.</td></tr>
+    <tr><td>An expired token is discarded on read.</td><td>A signed-in header over a page of retry buttons that can never succeed is worse than a login screen.</td></tr>
+    <tr><td>A <code>storage</code> event for the key re-reads the session.</td><td>Signing out in one tab signs out the others.</td></tr>
+    <tr><td><code>UNAUTHORIZED_EVENT</code> clears the session.</td><td>The token died mid-session; stop every panel showing an error it cannot recover from.</td></tr>
+    <tr><td><strong>The write is synchronous</strong> inside <code>signIn</code>, <code>signOut</code> and <code>setDisplayName</code>, as well as in an effect.</td><td>See below.</td></tr>
+  </tbody>
+</table></div>
+<p>The synchronous write is a fix, and the reason is instructive. The session used to be persisted only from a <code>useEffect</code> keyed on <code>session</code>, which runs after React commits. A sign-in is almost always followed at once by a full navigation — the app's own redirect, or in the Playwright suite a <code>page.goto()</code> in the very next step. When that navigation won the race, the new document read no stored session and rendered the login form instead of the target page. In the e2e runs of 19–20 September 2026 this looked like random "redirect to login" flakiness on both sides of the site; it was root-caused from the failing runs' page snapshots and fixed by writing <code>localStorage</code> inside the setter itself (<code>persist()</code>). The effect remains for the storage-event path. There is no refresh token — a session lasts as long as the JWT (see <a href="security.html">Security</a>).</p>
+
+<h2 id="lookups">The taxonomy: lookups.tsx</h2>
+<p><code>LookupProvider</code> fetches six things concurrently on first mount — disciplines, specialties, states, regions, job types and the job-count facets — and shares them through <code>useLookups()</code>. The specialty list alone is 257 rows and is read by the header menu, every filter panel, the job form and every SEO route, so fetching it once per page load rather than once per component is the difference between one round of requests and dozens.</p>
+<p>It also exposes the slug maps the SEO routes resolve against (<code>specialtyBySlug</code>, <code>disciplineBySlug</code>, <code>stateBySlug</code>) and the per-id live counts (<code>jobCountForSpecialty</code> …) that make navigation honest: a menu entry that says "Family Practice 812" is a promise the results page can keep. If the taxonomy fails to load, the site still renders — filters degrade and SEO routes 404 — so it is a banner, not a crash screen.</p>
+
+<h2 id="search-and-seo">Search state and URLs: jobSearch.ts and seo.ts</h2>
+<p>Two modules own everything about job search in the browser; the detail is on <a href="seo-search.html">SEO URLs, Job Search &amp; Geolocation</a>.</p>
+<ul>
+  <li><code>jobSearch.ts</code> — <code>useJobSearch(locked?)</code> keeps every filter in the query string (<code>?q=</code>, <code>?specialty=</code> repeated, <code>?unit=&amp;payMin=</code>, <code>?radius=&amp;lat=&amp;lng=</code> …), so a result list is a link people can send. Only non-default values are written, changing a filter returns to page 1, and <code>toApiQuery</code> maps the UI's sort keys to the API's <code>order</code> values. <code>locked</code> is how a landing page applies its own filter without writing it to the URL.</li>
+  <li><code>seo.ts</code> — every path the app produces (<code>specialtyPath</code>, <code>jobPath</code>, <code>clinicianProfilePath</code> …) and <code>applyMeta()</code>, which sets <code>document.title</code> and the meta description on navigation. Nothing else constructs a path.</li>
+</ul>
+
+<h2 id="design-system">The design system</h2>
+<p><code>src/index.css</code> is the whole visual system in 2,513 lines, and its header comment is the brief. The palette, icon colors and button colors are lifted from the live site's <code>--cds-*</code> custom properties (captured 2026-09-03) — journey blue <code>#0077c8</code>, emerald, midnight, pepper, sunflower, pomegranate, teal — so the rebuild reads as the same brand. What changes is everything else; the rebuild is deliberately denser, flatter and quieter:</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Rule</th><th>What it replaces on the live site</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Type tops out at 30px.</strong> No hero text.</td><td>56px headlines that push the first job below the fold on a laptop.</td></tr>
+    <tr><td><strong>No full-bleed photography</strong>; real images small, in context, or not at all.</td><td>Huge stock photographs and illustration collages.</td></tr>
+    <tr><td><strong>Section padding 40–56px</strong>, not 120.</td><td>Three screens of whitespace before twenty-five results.</td></tr>
+    <tr><td><strong>One radius</strong> (<code>--r: 8px</code>), one border color, two shadow depths.</td><td>A mix of corner radii and card styles.</td></tr>
+  </tbody>
+</table></div>
+<p>Two documented exceptions exist, and both are scoped rather than precedents. The facility analytics page's single hero figure (<code>.hero-figure</code>) is a 48px number (38px on phones), under the "exactly one hero figure per view" chart rule. And <code>/facilities/solution-suite/consultative-services</code> carries one stock photograph, added on request, kept small and bordered inside its card. In practice the token block also defines <code>--r-sm</code> (4px) and <code>--r-pill</code> for chips, and a <code>--shadow-lg</code> for overlays.</p>
+<!-- MAINT: exceptions found with grep -n "font-size: *[3-9][0-9]px" src/index.css (only .hero-figure) and grep -n "\-\-r\|\-\-shadow" src/index.css. If another large size appears, either it is a new documented exception or a violation. -->
+
+<h3 id="dark-mode">Dark mode, and the token rule</h3>
+<p>Dark mode is a <code>data-theme</code> attribute on <code>&lt;html&gt;</code>, set before first paint by a snippet in <code>index.html</code> (stored preference, else <code>prefers-color-scheme</code>) and kept by <code>ThemeProvider</code>. <code>:root</code> carries the full light token block; <code>:root[data-theme='dark']</code> re-points the same tokens. The rule that follows is strict: <strong>never give a color its only definition inside the dark block.</strong> The light theme is the default, and a token missing from it is invisible until someone flips the switch. The corollary is that a hard-coded hex in a component is a color that will not follow the theme — use the tokens.</p>
+
+<div class="shots">
+  <figure class="shot"><img src="../shots/emp-dashboard.png" alt="Facility dashboard: stat cards in a row, some linking to filtered application lists, with the facility sub-navigation above." loading="lazy"><figcaption>Facility dashboard: flat cards, one radius, no imagery. Stat cards that have a real filtered destination are links (<code>Stat to=…</code>); the rest are plain.</figcaption></figure>
+  <figure class="shot"><img src="../shots/emp-applications-board.png" alt="Facility applications board: five pipeline columns — New, Reviewed, Interviewing, Offer, Hired — with applicant cards." loading="lazy"><figcaption>The applicant board is optimistic: a moved card updates locally before the request returns and reloads from the server if it fails.</figcaption></figure>
+</div>
+
+<h2 id="charts">Charts</h2>
+<p><code>src/components/Charts.tsx</code> has four shapes — <code>BarList</code>, <code>FunnelBars</code>, <code>ShareBar</code>, <code>TrendChart</code> — plus <code>RateMeter</code> and <code>ChartFrame</code>, all inline SVG. No chart library, for the same reason there is no component library. They serve <code>/facility/analytics</code>, which is one request, one window and one filter row, so no panel can disagree with another; the window lives in the query string, so a report is a link.</p>
+<p>The rules are not style preferences:</p>
+<ul>
+  <li><strong>Color comes from custom properties, never a literal.</strong> <code>--chart-1…5</code> (categorical) and <code>--chart-ord-1…5</code> (one hue, light to dark) are declared per theme at the end of <code>index.css</code>. The dark steps are a separately chosen set validated against the dark surface, not a lightened flip.</li>
+  <li><strong>The slot order is the color-blind safety mechanism.</strong> Adjacent pairs were checked for separation under protanopia, deuteranopia and tritanopia. Reordering the slots or generating a sixth is not cosmetic; extra series fold into "Other" or become small multiples.</li>
+  <li><strong>Text is never the data color.</strong> Labels and values are <code>currentColor</code>; identity comes from the mark beside the text.</li>
+  <li><strong>One axis, never two.</strong> Applications and hires are two small multiples, because hires are an order of magnitude smaller and a second y-axis invents a correlation.</li>
+  <li><strong>Nominal categories get one hue</strong>; only the funnel, whose stages are genuinely ordered, uses the ordinal ramp.</li>
+  <li><strong>Every value is readable without hovering</strong> — numbers at bar tips, a <code>&lt;details&gt;</code> table under each trend.</li>
+</ul>
+
+<h2 id="market-page">Market data page</h2>
+<p><code>/market</code> (<code>MarketPage</code>) shows four state tile maps, the Indeed postings trend and a shortage-against-pay scatter, with the view in the query string. Components: <code>SourceNote</code> (under every public-data panel; Indeed credits "Indeed Hiring Lab", CC BY 4.0), <code>MarketDemoNote</code> (for figures derived from seeded postings, which the page calls "demo postings"), <code>StateTileMap</code>, <code>IndexLines</code> and <code>StateScatter</code>. They follow the chart rules above: tokens for both themes (<code>--map-seq-*</code>, <code>--map-div-*</code>), <code>currentColor</code> text, every value readable without hover and a table twin. A missing value is a dash. <code>deploy.bat</code> builds with <code>VITE_DEMO_DATA=true</code> so the demo notes show on the deployed site.</p>
+<p>Phase 2: <code>/market/:stateSlug</code> (<code>MarketStatePage</code>; each state tile on <code>/market</code> links to it) and <code>/locations/:stateSlug</code> carry <code>CountyMap</code>, a county map of HRSA designations with primary care, mental health and dental tabs, a legend, a table of the highest-scoring counties and a <code>SourceNote</code>. The shapes are static files, <code>public/market/counties/{ABBR}.json</code> (Census 1:5m boundaries in Albers USA, AK and HI as insets, SVG path strings keyed by FIPS, about 215 KB gzipped for all 51), fetched only when a map shows; there is no map library. The job page gains <code>LocationInsightCard</code> and a <code>ShortageBadge</code> ("In a primary care shortage area (HRSA score N)", also on job rows, with help text saying the Medicare 10% bonus is for geographic HPSAs only and NHSC repayment needs an approved site and a multi-year commitment), and search gains a "Shortage area" filter (<code>shortage=1</code> in the URL). <code>MarketSources</code> lists every source, including the GeoNames CC BY 4.0 credit. On <code>/market</code> the shortage map and the scatter have independent profession choices and the scatter's x-axis is clipped to the 5th to 95th percentile with labelled edge markers.</p>
+<p>Phase 4: <code>/market/:stateSlug</code> gains <code>BuyerPanels</code> (hospital contract labor against salaries with a distribution and a rural/urban split; nursing-home agency share by quarter, state against nation, and a histogram of homes), the facility analytics page gains <code>YourMarketPanel</code> and the admin Buyer targets tab ranks named hospitals and nursing homes and merges them with the registry list. Public pages name no facility. The demo note on the pay pages is scoped to advertised pay, its trend and posting counts.</p>
+
+<h2 id="analytics">Analytics</h2>
+<p>GA4 property <code>G-5XDWF8FV9Q</code>. The gtag snippet in <code>index.html</code> is configured with <code>send_page_view: false</code>, deliberately: in a single-page app the document loads once per visit, so the snippet's automatic page view would report one hit per session and nothing after it. Every page view, including the first, comes from <code>TrackPageViews</code> (<a href="#lazy-loading">above</a>). If <code>send_page_view</code> is ever turned back on, <code>TrackPageViews</code> must go in the same change or every navigation is counted twice.</p>
+<p><code>analytics.ts</code> is a no-op when <code>window.gtag</code> is absent — in <code>npm run dev</code>, smoke and flow runs, the Playwright suite, and for anyone blocking the script — so nothing needs to stub it. Custom events use <code>trackEvent(name, params)</code> from the page or component that owns the action, never from <code>api.ts</code>.</p>
+
+<h2 id="conventions">Conventions</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Convention</th><th>Why</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Exactly one <code>&lt;h1&gt;</code> per page</strong>, gated pages included.</td><td>Accessibility, and the cheapest proof for <code>npm run smoke</code> that a page rendered its own content rather than a shell, an error boundary or a redirect.</td></tr>
+    <tr><td><strong>Menus, home-page lists and the footer filter to <code>count &gt; 0</code></strong>; directory pages list everything and say "none open right now".</td><td>A dead "Certified Nurse-Midwife 0" link is worse than an absent one — it is the original site's category-pages-that-go-nowhere problem in miniature.</td></tr>
+    <tr><td><strong>List pages take their filters from the query string</strong> (<code>?archived=1</code>, <code>?unread=1</code>, the whole job-search filter set).</td><td>A page's own filter UI and a link from elsewhere — a dashboard stat, an email, a bookmark — land on the same URL.</td></tr>
+    <tr><td><strong>Optimistic UI only where waiting feels broken</strong>: the applicant board moves the card first and reloads from the server if the request fails; the save bookmark (<code>JobActionsProvider</code>) flips at once and rolls back on failure.</td><td>A drag that waits for a round trip feels broken even when it succeeds.</td></tr>
+    <tr><td><strong>Formatting lives in <code>src/lib/format.ts</code></strong>, not in components.</td><td>One place decides how pay, dates and durations read. Note <code>formatDuration</code> returns <code>null</code> for a permanent posting so a row never reads "Permanent · Permanent".</td></tr>
+    <tr><td><strong>Every URL through <code>seo.ts</code>; every request through <code>api.ts</code>.</strong></td><td>One place to change a URL shape; one place failures are handled.</td></tr>
+    <tr><td><code>MockDataNote</code> (demo credentials) only under <code>import.meta.env.DEV</code>.</td><td>Credentials never ship in a production bundle.</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="tooling">Tooling</h2>
+<dl class="defs">
+  <dt>TypeScript</dt>
+  <dd><code>strict</code> plus <code>noUnusedLocals</code> and <code>noUnusedParameters</code>. <code>tsconfig.json</code> covers <code>src/</code> and <code>smoke/</code>; <code>e2e/</code> is type-checked by Playwright when it runs.</dd>
+  <dt>ESLint 9 (flat config)</dt>
+  <dd><code>@eslint/js</code> and <code>typescript-eslint</code> recommended, <code>eslint-plugin-react-hooks</code> (including the React Compiler rules) and <code>eslint-plugin-react-refresh</code> on <code>src/</code>; Node globals for <code>e2e/</code>, <code>smoke/</code> and config files; <code>eslint-config-prettier</code> last. Three rules are downgraded to <strong>warn</strong> because they flag deliberate patterns that need structural change rather than a lint fix: <code>react-hooks/set-state-in-effect</code> (every page fetches in an effect), <code>react-refresh/only-export-components</code> (context modules export their hook beside the provider) and <code>react-hooks/purity</code> (<code>Date.now()</code> in render for countdowns). Zero errors; about 36 warnings. Do not add new ones.</dd>
+  <dt>Prettier 3</dt>
+  <dd>Configured (no semicolons, single quotes, trailing commas, width 100, <code>endOfLine: auto</code>) but <strong>not yet applied</strong>: the code predates it and was written to about 120 columns, so <code>format:check</code> fails on most files and is not part of <code>verify</code>. Format the files you touch, or reformat the tree in a commit of its own and then add <code>format:check</code> to <code>verify</code> — never inside a feature change.</dd>
+  <dt>Vitest 3</dt>
+  <dd><code>environment: 'node'</code>, <code>include: src/**/*.test.{ts,tsx}</code>. Four files, all in <code>src/lib</code>: <code>api.test.ts</code> (error handling, sign-out rule, the <code>order</code> parameter, the unread-count unwrap), <code>format.test.ts</code>, <code>seo.test.ts</code> (every URL and meta builder), <code>jobSearch.test.ts</code> (query-string round-trip and <code>toApiQuery</code>, including <code>locked</code>). No component tests. Playwright specs are <code>*.spec.ts</code> and excluded by the glob.</dd>
+</dl>
+<!-- MAINT: the ~36 warnings figure is from the Website AGENTS.md and was not re-run for this page (node_modules on the device is a Windows install). Re-derive with `npm run lint` on the Windows host. -->
+
+<div class="table-wrap"><table class="tight">
+  <thead><tr><th>Script</th><th>Does</th></tr></thead>
+  <tbody>
+    <tr><td><code>npm run dev</code></td><td>Vite on <code>:5684</code>, proxying <code>/api</code> to the API on <code>:6244</code>. The normal loop, against a real running API — there is no mock API any more.</td></tr>
+    <tr><td><code>npm run build</code></td><td><code>tsc -b &amp;&amp; vite build</code> → <code>dist/</code> (what <code>deploy.bat</code> ships)</td></tr>
+    <tr><td><code>npm run typecheck</code></td><td><code>tsc --noEmit -p .</code></td></tr>
+    <tr><td><code>npm run lint</code></td><td><code>eslint .</code></td></tr>
+    <tr><td><code>npm run format</code> / <code>format:check</code></td><td>Prettier write / check (not in <code>verify</code> — see above)</td></tr>
+    <tr><td><code>npm run test</code></td><td><code>vitest run</code></td></tr>
+    <tr><td><code>npm run generate:api</code> / <code>generate:api:live</code></td><td><code>openapi.json</code> (or the running API's swagger) → <code>src/lib/api-schema.d.ts</code></td></tr>
+    <tr><td><code>npm run check:api</code></td><td>Fails if the committed <code>api-schema.d.ts</code> is not what <code>openapi.json</code> generates</td></tr>
+    <tr><td><strong><code>npm run verify</code></strong></td><td><strong>The gate:</strong> <code>check:api → typecheck → lint → test → build</code>. Must pass before pushing.</td></tr>
+    <tr><td><code>npm run smoke</code></td><td><code>smoke/routes.mjs</code>: every route in Chromium, one <code>&lt;h1&gt;</code>, no page errors, gated routes not bounced to login</td></tr>
+    <tr><td><code>npm run flows</code></td><td><code>smoke/flows.mjs</code>: a recruiter and a clinician in two browser contexts, posting, applying, messaging, moving a card</td></tr>
+    <tr><td><strong><code>npm run verify:smoke</code></strong></td><td><code>smoke</code> then <code>flows</code> — needs the API running and seeded</td></tr>
+    <tr><td><code>npm run test:e2e</code> (+ <code>:ui</code>, <code>:headed</code>, <code>:report</code>, <code>:install</code>)</td><td>The Playwright suite in <code>e2e/</code>; see <a href="testing.html">Testing</a></td></tr>
+  </tbody>
+</table></div>
+<div class="warn"><span class="warn-title">node_modules on the Windows host</span>
+<p>The repository's <code>node_modules</code> is a Windows install. Run <code>npm install</code> on the Windows host; from a Linux sandbox, copy the project without <code>node_modules</code> elsewhere and install there. Installing into this folder from Linux replaces the platform-specific Rollup binary Windows needs.</p></div>
+
+<h2 id="known-gaps">Known front-end gaps</h2>
+<p>Only gaps confirmed in the code at the baseline commit. The consolidated list is on the <a href="backlog.html#gaps">backlog</a>.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Gap</th><th>Evidence</th></tr></thead>
+  <tbody>
+    <tr><td><span class="badge b-open">open</span> <strong>No server-side rendering.</strong> Titles and descriptions are set client-side by <code>applyMeta()</code>; a crawler that does not execute JavaScript sees the shell.</td><td><code>seo.ts</code> says so in its own comment. Its claim that the smoke script renders routes through <code>renderToString</code> is stale — <code>smoke/</code> uses Chromium and never calls it.</td></tr>
+    <tr><td><span class="badge b-open">open</span> <strong>No query cache.</strong> Pages fetch in <code>useEffect</code> and set state; navigating back refetches.</td><td>The downgraded <code>react-hooks/set-state-in-effect</code> rule in <code>eslint.config.js</code>.</td></tr>
+    <tr><td><span class="badge b-open">open</span> <strong>The facility side never shows verified credentials.</strong> <code>fetchApplicantCredentials</code> exists in <code>api.ts</code> but no page calls it; the application detail page shows only the self-declared licensed states.</td><td>grep for the function across <code>src/pages</code>. See <a href="clinician-profile.html#facility-access">Clinician profile</a>.</td></tr>
+    <tr><td><span class="badge b-open">open</span> <strong>Two completeness numbers.</strong> The clinician dashboard shows the weighted meter but falls back to <code>ClinicianModel.profileCompleteness</code>, an older unweighted ten-field figure, while the meter's request is in flight or has failed.</td><td><code>DashboardPage.tsx</code>: <code>completeness?.percent ?? data.profileCompleteness</code>.</td></tr>
+    <tr><td><span class="badge b-open">open</span> <strong>Prettier not applied; no CI.</strong> <code>verify</code> and <code>verify:smoke</code> exist but nothing runs them automatically.</td><td><code>package.json</code>; <code>.github/workflows</code> is empty.</td></tr>
+  </tbody>
+</table></div>

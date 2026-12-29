@@ -1,0 +1,18 @@
+[
+  {
+    "cut": "Site",
+    "scene": "s6",
+    "start": 62.10000000000001,
+    "maxSeconds": 12.6,
+    "words": 33,
+    "wordsPerSecond": 2.62
+  },
+  {
+    "cut": "Site",
+    "scene": "s11",
+    "start": 123.79999999999998,
+    "maxSeconds": 7.6,
+    "words": 14,
+    "wordsPerSecond": 1.84
+  }
+]

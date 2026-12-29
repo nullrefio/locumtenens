@@ -1,0 +1,199 @@
+<!-- MAINT: Sources are listed in build.py PAGES. This page owns the public URL structure, slug agreement, the job search API surface and geolocation. Read against the code at a2605038: routes from Website/src/App.tsx; slug resolution from src/lib/lookups.tsx and src/pages/SeoResultsPage.tsx; URL builders from src/lib/seo.ts; search state from src/lib/jobSearch.ts; filters from Services.Core/Features/Job/Models/JobListQueryModel.cs; query building from Features/Job/Services/JobService.cs (JobBaseQuery, ApplyRadiusFilter, ResolveCityToRadius, ResolveJobCoordinates, GetByReferenceId, GetFacets); geocoding from Features/Location/Services/ILocationLookupService.cs; slugs from Infrastructure/SeoSlug.cs and JobReferenceIdGenerator.cs; calc_distance from DataStorage.Migrations/CalcDistanceFunction.cs and Program.cs. The radius search has never run against PostgreSQL (no test exercises it) — keep that caveat until one does. -->
+<span class="eyebrow">Section 07 · SEO URLs, Job Search &amp; Geolocation</span>
+<h1>SEO URLs, Job Search &amp; Geolocation</h1>
+<p class="lede">Why the URL is the filter on this platform, how a landing or job URL turns into a query, what the job search API accepts, and how postings and searches are geocoded — including the silent ways the location features degrade.</p>
+
+<h2 id="why">Why the URL is the filter</h2>
+<p>The site being replaced has category pages that go nowhere. <code>/neurology-careers</code> on locumtenens.cc shows generic copy and no jobs; its "Search jobs" button drops the visitor on an unfiltered search screen, so the specialty they arrived for is thrown away and they have to pick it again. For a job board whose traffic comes from search engines, that page is the product's front door, and it is a dead end.</p>
+<p>Here a landing URL <strong>is</strong> a search. <code>/radiology-jobs</code> opens on real, filtered, sorted results; <code>/radiology-jobs/texas</code> narrows them to one state. The filter the URL implies is locked for that page and removed from the sidebar, and the surrounding links go sideways to adjacent searches rather than back to a search box. Everything on this page — the URL shapes, the slug rules, the route order, the reference ids — exists to keep that promise and to keep the live site's indexed URLs working after the rebuild.</p>
+
+<h2 id="url-structure">The URL structure</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Shape</th><th>Example</th><th>Page</th><th>Serves</th></tr></thead>
+  <tbody>
+    <tr><td><code>/{specialty}-jobs</code></td><td><code>/radiology-jobs</code></td><td>SeoResultsPage</td><td>every open job in one specialty</td></tr>
+    <tr><td><code>/{specialty}-jobs/{state}</code></td><td><code>/radiology-jobs/texas</code></td><td>SeoResultsPage</td><td>the same, in one state — the highest-intent query there is</td></tr>
+    <tr><td><code>/{discipline}-jobs</code></td><td><code>/nurse-practitioner-jobs</code></td><td>SeoResultsPage</td><td>every open job for one credential, across specialties</td></tr>
+    <tr><td><code>/{discipline}-jobs/{state}</code></td><td><code>/nurse-practitioner-jobs/ohio</code></td><td>SeoResultsPage</td><td>the same, in one state</td></tr>
+    <tr><td><code>/{specialty}-jobs/{discipline}/{state}/job-{referenceId}</code></td><td><code>/allergy-jobs/dnp/arkansas/job-4K9QXTA2</code></td><td>JobDetailPage</td><td>one posting; matches the live site's own job URL</td></tr>
+    <tr><td><code>/lt/{slug}</code></td><td><code>/lt/jane-doe</code></td><td>ClinicianProfilePage</td><td>a clinician's public profile — the one entry here that is not about jobs (see <a href="clinician-profile.html#public-profile">Clinician profile</a>)</td></tr>
+  </tbody>
+</table></div>
+<p>Two related hubs sit beside them with static prefixes: <code>/locations/{state}</code> (StatePage) and the directory pages <code>/specialties</code>, <code>/professions</code> and <code>/locations</code>, which list the whole taxonomy with live counts and link into the shapes above.</p>
+
+<div class="shots">
+  <figure class="shot"><img src="../shots/pub-seo-specialty.png" alt="Radiology jobs landing page: breadcrumb Home, Specialties, Radiology jobs; heading Radiology jobs; 450 jobs; REFINE sidebar without a specialty filter; list of radiology postings." loading="lazy"><figcaption><code>/radiology-jobs</code>: results on arrival. The sidebar offers profession, state, region, city and pay — but no specialty, because the URL has locked it.</figcaption></figure>
+  <figure class="shot"><img src="../shots/pub-seo-specialty-state.png" alt="A specialty landing page narrowed to one state, with the state in the heading and breadcrumb." loading="lazy"><figcaption><code>/{specialty}-jobs/{state}</code>: both the specialty and the state are locked; the page title and meta description name both.</figcaption></figure>
+</div>
+
+<h3 id="route-order">Route order in React Router</h3>
+<p>The SEO shapes are served by three catch-alls at the bottom of <code>App.tsx</code>:</p>
+<div class="code-label">src/Nullref.LocumTenens.Website/src/App.tsx</div>
+<pre><code><span class="c">{/* SEO — must stay last, below every static prefix above. */}</span>
+&lt;Route path=<span class="s">":slug/:disciplineSlug/:stateSlug/:jobSegment"</span> element={&lt;JobDetailPage /&gt;} /&gt;
+&lt;Route path=<span class="s">":slug/:stateSlug"</span> element={&lt;SeoResultsPage /&gt;} /&gt;
+&lt;Route path=<span class="s">":slug"</span> element={&lt;SeoResultsPage /&gt;} /&gt;
+&lt;Route path=<span class="s">"*"</span> element={&lt;NotFoundPage /&gt;} /&gt;</code></pre>
+<p>React Router 6 ranks routes by specificity, not by order — a static segment beats a dynamic one — so <code>/jobs</code>, <code>/news/:slug</code> and <code>/facilities/:slug</code> already win over <code>/:slug</code> and <code>/:slug/:stateSlug</code>. Keeping the catch-alls last anyway makes the precedence readable without knowing the ranking rules. The practical consequence is a naming constraint: <strong>a new static top-level route must never collide with a specialty or discipline slug plus <code>-jobs</code></strong>, and a new two-segment static route (<code>/about-us/…</code>) shadows any <code>/:slug/:stateSlug</code> with the same first segment. Neither happens today, because every taxonomy slug carries the <code>-jobs</code> suffix in the URL and no static route ends in <code>-jobs</code>.</p>
+
+<figure><img src="assets/diagrams/seo-routing.svg" alt="Landing URL /radiology-jobs/texas matches the :slug/:stateSlug catch-all, SeoResultsPage resolves the slugs against the taxonomy LookupProvider loaded, useJobSearch adds the ids as a locked filter, and GET jobs/search receives ids that JobService filters on; slugs come from MockDataSeeder through SeoSlug into the taxonomy tables, and seo.ts builds hrefs from them; a job URL is resolved by its reference id alone."><figcaption><b>Figure 7.1 — From URL to query.</b> Slugs are resolved in the browser against the taxonomy the API served; the API receives ids. A job URL is loaded by its last segment only. The Services.Core resolvers' string overloads exist but are not on this path.</figcaption></figure>
+
+<h2 id="slugs">Slugs: one definition, three consumers</h2>
+<p><code>Nullref.LocumTenens.Infrastructure.SeoSlug</code> is the single definition of how a taxonomy name becomes a URL segment. <code>SeoSlug.From</code> lower-cases, expands <code>&amp;</code> to "and" and <code>+</code> to "plus", and collapses every run of non-alphanumeric characters into one hyphen: <code>Allergy/Immunology</code> becomes <code>allergy-immunology</code>. It lives in Infrastructure, below both the seeder and the service layer, precisely so there is only one. <strong>Never write a local <code>.ToLower().Replace(" ", "-")</code></strong>; it would agree with <code>SeoSlug</code> for most names and disagree for exactly the ones with punctuation.</p>
+<p>The <code>-jobs</code> suffix is public-URL only. The stored column holds <code>allergy</code>; the URL carries <code>allergy-jobs</code>. <code>SeoSlug</code> provides two extensions, <code>WithJobsSuffix</code> and <code>StripJobsSuffix</code>, and <strong>both are idempotent</strong> — adding the suffix to a slug that already has it, or stripping it from one that never had it, is a no-op — because they are applied in places that cannot know which form they were handed.</p>
+
+<h3 id="three-agree">The things that must agree</h3>
+<p>If any two of these disagree about a slug, the landing page for that name 404s:</p>
+<ol>
+  <li><strong>The seeder writes them.</strong> <code>MockDataSeeder</code> fills <code>specialty.slug</code>, <code>discipline.slug</code> and <code>state.slug</code> through <code>SeoSlug.From</code> (see <a href="data-seeding.html">Data Seeding</a>). There is no admin UI for the taxonomy; the seeder is its only writer.</li>
+  <li><strong>The browser resolves them.</strong> <code>LookupProvider</code> loads the taxonomy from the anonymous <code>api/v1/data/*</code> endpoints once per page load, and <code>SeoResultsPage</code> looks each route segment up in its maps.</li>
+  <li><strong><code>seo.ts</code> builds the hrefs</strong> from the same <code>slug</code> fields, so every link the site renders is one the router can resolve.</li>
+</ol>
+<div class="maint"><span class="maint-title">Maintainer note</span>
+<p>The repository's own notes name the <em>Services.Core resolvers</em> as the thing that looks a route segment back up. In the code at the baseline commit, <code>SpecialtyResolver.Resolve(string)</code>, <code>DisciplineResolver.Resolve(string)</code> and <code>StateResolver.Resolve(string)</code> have no production caller: the landing pages resolve slugs in the browser and send GUIDs to <code>GET jobs/search</code>. The resolvers and <code>lookups.tsx</code> implement the same spelling rules independently, so a change to one must be mirrored in the other until one of them is removed. Recorded in <a href="backlog.html#doc-drift">documentation drift</a>.</p></div>
+<!-- MAINT: re-check with: grep -rn "Resolver.Resolve(" --include=*.cs src | grep -v Tests — at a2605038 only Resolve(Guid) is called outside the resolvers (StateResolver in JobService and ClinicianCredentialService) plus a StateResolver.Resolve(name) for license state names in ClinicianDocumentService. -->
+
+<h3 id="spellings">Accepted spellings</h3>
+<p>A segment is accepted in more than one form, deliberately, and both the browser maps and the server resolvers apply the same rules. All return "not found" rather than throwing; the page renders <code>NotFoundPage</code>.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Segment</th><th>Accepts</th><th>Why</th></tr></thead>
+  <tbody>
+    <tr><td>Specialty</td><td>the stored slug, with or without <code>-jobs</code></td><td>The URL carries the suffix; the column does not.</td></tr>
+    <tr><td>Discipline</td><td>the slug (with or without <code>-jobs</code>), then the credential <strong>code</strong>, case-insensitive</td><td>A landing page carries the spelled-out slug (<code>/nurse-practitioner-jobs</code>); a job URL's second segment is the raw credential (<code>/allergy-jobs/<b>dnp</b>/…</code>). Both must land on the same row.</td></tr>
+    <tr><td>State</td><td>the slug, then the two-letter abbreviation</td><td>Landing routes pass slugs; the search filter and older links pass abbreviations.</td></tr>
+  </tbody>
+</table></div>
+<p><code>SeoResultsPage</code> tries the first segment as a specialty and only then as a discipline, so a specialty and a discipline must never share a slug. It also waits for the taxonomy before deciding a slug is unknown — 404-ing during the first load would flash a not-found page on every SEO route.</p>
+
+<div class="shots">
+  <figure class="shot"><img src="../shots/pub-seo-discipline.png" alt="A discipline landing page listing open jobs for one credential across specialties." loading="lazy"><figcaption><code>/{discipline}-jobs</code>: one credential across every specialty. Discipline and specialty are independent axes on a job (see <a href="data-layer.html">Data Layer</a>), so this is a different result set from any specialty page.</figcaption></figure>
+  <figure class="shot"><img src="../shots/pub-job-detail.png" alt="Job detail page with title, facility, pay, start date, a Job ID reference and an apply button." loading="lazy"><figcaption>A job detail page. The Job ID shown is the reference id — the last URL segment and the number a clinician quotes on the phone.</figcaption></figure>
+</div>
+
+<h2 id="job-detail">Job detail: the reference id is the key</h2>
+<p><code>JobDetailPage</code> takes only <code>:jobSegment</code>, strips its <code>job-</code> prefix (<code>referenceIdFromSegment</code>) and calls <code>GET api/v1/jobs/reference/{referenceId}</code>. The API normalizes the prefix again (<code>JobReferenceIdGenerator.Normalize</code>, so a bare id works too) and looks the id up among <strong>published, active</strong> jobs. The three leading segments are for people and crawlers and are never read. A specialty re-classified since the link was written, a mistyped state, or a URL pasted into an email with an old credential code all still resolve — the right trade for a URL whose main job is to survive being shared. An unknown or unpublished reference id is a 404, rendered as "That job is no longer open".</p>
+
+<h3 id="reference-ids">JobReferenceIdGenerator</h3>
+<p>A reference id is <strong>8 characters drawn from <code>[A-Z0-9]</code></strong> — 36<sup>8</sup>, about 2.8 trillion combinations. Nothing checks for collisions before insert; at this platform's scale the odds are negligible and the unique index on <code>job.reference_id</code> is the backstop. <code>Generate()</code> uses <code>Random.Shared</code> and is what <code>JobService.Create</code> and <code>Duplicate</code> call. The overload <code>Generate(Func&lt;double&gt;)</code> takes a caller's uniform source so <code>MockDataSeeder</code> can pass its seeded generator: <strong>a reseeded database must produce the same reference ids, and therefore the same URLs</strong>, or every job link anyone wrote down during a demo is dead after a reset.</p>
+
+<h2 id="landing-pages">Landing pages lock their filter</h2>
+<p><code>SeoResultsPage</code> serves all four landing shapes because they differ only in which filter is locked and what the heading says. It resolves the segments to ids and passes them to <code>useJobSearch(locked)</code>:</p>
+<div class="code-label">src/pages/SeoResultsPage.tsx (abridged)</div>
+<pre><code><span class="k">const</span> apiLocked = useMemo(() =&gt; {
+  <span class="k">const</span> out: Record&lt;<span class="t">string</span>, <span class="t">string</span>[]&gt; = {}
+  <span class="k">if</span> (specialty) out.specialtyFilter = [specialty.id]
+  <span class="k">if</span> (discipline) out.disciplineFilter = [discipline.id]
+  <span class="k">if</span> (state) out.stateFilter = [state.id]
+  <span class="k">return</span> out
+}, [specialty, discipline, state])
+
+<span class="k">const</span> search = useJobSearch(apiLocked)</code></pre>
+<p><code>locked</code> is merged into the API query last (<code>{ ...query, ...locked }</code>) and <strong>never written to the query string</strong>. That keeps the page's address clean, lets every other filter still round-trip through the URL, and stops a visitor clearing the very thing the page is about. The same locked filter is removed from <code>FilterPanel</code> rather than shown as a removable chip: clearing it would strand the visitor on a page whose heading no longer describes the results. <code>SaveSearchButton</code> receives the locked filter too, so a saved search from a landing page means what the page meant.</p>
+<p>Titles and descriptions come from <code>specialtyMeta</code> / <code>disciplineMeta</code> in <code>seo.ts</code>, with the live count from the facets for the unscoped pages and from the search result for state-scoped ones. They are set client-side by <code>applyMeta()</code>; there is no server-side rendering (see <a href="web-app.html#known-gaps">Web Application</a>).</p>
+
+<h2 id="search-api">The job search API</h2>
+<p><code>GET api/v1/jobs/search</code> is anonymous and binds <code>JobListQueryModel</code> from the query string. Every filter is optional; omitting all of them returns the whole published catalog, newest first.</p>
+<div class="table-wrap"><table class="tight">
+  <thead><tr><th>Parameter</th><th>Type</th><th>Behavior</th><th>Sent by the website</th></tr></thead>
+  <tbody>
+    <tr><td><code>DisciplineFilter</code>, <code>SpecialtyFilter</code>, <code>StateFilter</code>, <code>RegionFilter</code>, <code>JobTypeFilter</code></td><td><code>List&lt;Guid&gt;</code></td><td>Any-of within a filter, all-of across filters. Bound from <strong>repeated keys</strong>; comma-joined values bind to an empty filter without error. Region filters on the job's state's region.</td><td>yes</td></tr>
+    <tr><td><code>FacilityFilter</code></td><td><code>List&lt;Guid&gt;</code></td><td>Narrows by facility. On <code>jobs/mine</code> it can only narrow the caller's own jobs further.</td><td>no</td></tr>
+    <tr><td><code>StatusFilter</code></td><td><code>List&lt;JobStatus&gt;</code></td><td>Honored only by <code>GET jobs/mine</code>; the public search is hard-wired to <code>Published</code>.</td><td>facility list only</td></tr>
+    <tr><td><code>Search</code></td><td>string</td><td>Case-insensitive contains over title, summary, reference id and city.</td><td>yes (<code>?q=</code>)</td></tr>
+    <tr><td><code>City</code></td><td>string</td><td>Geocoded into a radius search if it resolves; otherwise a substring match on the city column. See <a href="#radius-search">Radius search</a>.</td><td>yes</td></tr>
+    <tr><td><code>Latitude</code>, <code>Longitude</code>, <code>RadiusMiles</code></td><td>double</td><td>The radius facet. Validated below.</td><td>yes</td></tr>
+    <tr><td><code>CompValueMin</code>, <code>CompValueMax</code>, <code>CompUnitFilter</code></td><td>decimal, enum</td><td>A pay range requires a unit (422 otherwise): an hourly rate and an annual salary are not comparable on one scale.</td><td>yes, only once a unit is chosen</td></tr>
+    <tr><td><code>DurationWeeksMin</code> / <code>Max</code></td><td>int</td><td>Assignment length.</td><td>yes</td></tr>
+    <tr><td><code>StartDateFrom</code> / <code>To</code>, <code>EndDateFrom</code> / <code>To</code></td><td><code>LocalDateTime</code></td><td>Assignment window. An open-ended job (no end date) matches neither end-date bound.</td><td>start dates on the facility list</td></tr>
+    <tr><td><code>PostedDateFrom</code> / <code>To</code></td><td><code>LocalDateTime</code></td><td>When the posting went up — backs "Last 7 / 30 / 90 days" and saved-search alerts.</td><td>yes (<code>?posted=</code>)</td></tr>
+    <tr><td><code>IsFeatured</code>, <code>IsHot</code>, <code>IsTelehealth</code></td><td>bool</td><td>Flag filters.</td><td>telehealth only</td></tr>
+    <tr><td><code>PageNumber</code>, <code>PageSize</code>, <code>Order</code></td><td>int, int, string</td><td>Inherited from <code>PagingCriteriaModel</code>. <code>order</code> is <code>field,direction</code>.</td><td>yes</td></tr>
+  </tbody>
+</table></div>
+<!-- MAINT: transcribed from JobListQueryModel.cs at a2605038. If a property is added there, add a row, and check whether jobSearch.ts toApiQuery sends it. -->
+
+<p><strong>Validation</strong> (<code>IValidatableObject</code>, checked by ASP.NET model binding and again by <code>query.Validate()</code> in the service): a pay range needs a unit; min ≤ max for pay and duration; latitude and longitude must come together and be in range; a radius needs an origin — coordinates or a <code>City</code> to geocode; and a radius must be greater than 0 and at most <strong>500 miles</strong> (<code>MaxRadiusMiles</code>), because past that it is a slow way of asking for the whole catalog.</p>
+
+<h3 id="paging-sort">Paging and sort</h3>
+<p>The response is a <code>PaginatedResponseModel&lt;JobListModel&gt;</code> with a cached total count. The website offers page sizes 25, 50 and 100 and maps its sort keys to <code>order</code> values in <code>jobSearch.ts</code>, so the query string stays readable and the API's field names can change without breaking saved links:</p>
+<div class="table-wrap"><table class="tight">
+  <thead><tr><th>URL <code>?sort=</code></th><th>API <code>order</code></th></tr></thead>
+  <tbody>
+    <tr><td>(default) newest</td><td><code>postedDate,desc</code></td></tr>
+    <tr><td><code>oldest</code></td><td><code>postedDate,asc</code></td></tr>
+    <tr><td><code>payHigh</code> / <code>payLow</code></td><td><code>compValue,desc</code> / <code>compValue,asc</code></td></tr>
+    <tr><td><code>startSoon</code></td><td><code>startDate,asc</code></td></tr>
+    <tr><td><code>title</code></td><td><code>title,asc</code></td></tr>
+  </tbody>
+</table></div>
+<p>The parameter is <code>order</code>, not <code>orderBy</code>; the client used to send the latter and every sort was silently ignored (the story is on <a href="web-app.html#generated-types">Web Application</a>). An unknown field in <code>order</code> is currently a 500 rather than a 4xx.</p>
+
+<h3 id="facets">Facets and count &gt; 0</h3>
+<p><code>GET api/v1/jobs/facets</code> returns, for every specialty, discipline and state, the number of published jobs — three grouped counts over the same "public read" predicate the search uses. <code>LookupProvider</code> loads it with the taxonomy, and it drives two things: the counts shown in menus and directory pages, and the rule that <strong>navigation lists only entries with <code>count &gt; 0</code></strong>. A menu entry that promises "Family Practice 812" is one the landing page can keep; a zero is the original site's page-that-goes-nowhere, so it is not linked. Directory pages are the exception — they list the whole taxonomy and say "none open right now".</p>
+
+<figure class="shot"><img src="../shots/pub-search.png" alt="The general search page at /jobs with the REFINE sidebar on the left and the results list with its toolbar on the right." loading="lazy"><figcaption><code>/jobs</code>, the unlocked search. Every control writes to the query string through <code>useJobSearch</code>; the results toolbar (count, page size, sort, save) is one shared row in <code>ResultsView</code>.</figcaption></figure>
+
+<h2 id="geolocation">Geolocation</h2>
+<p>The platform knows where a posting actually is, and a clinician can search by distance from a place rather than by whether a text box matched a city name. Someone typing "62701" wants jobs <em>near</em> Springfield, not jobs whose city column contains those digits.</p>
+
+<figure><img src="assets/diagrams/geocoding.svg" alt="Job writes resolve coordinates from ZIP then city plus state abbreviation through GeoLocationLookupService, storing null when nothing resolves; radius searches validate the query, resolve a city to a point with a default 50-mile radius, and filter with public.calc_distance in PostgreSQL, then re-check in C#; the GeoLocation ApiGateway is external and its absence makes every lookup null; on the in-memory provider CalcDistance throws."><figcaption><b>Figure 7.2 — Geocoding and the radius search.</b> Both paths go through one lookup that never throws. Amber and red boxes are the degraded paths: the first is silent by design; the second is a documented fallback that does not exist in the code.</figcaption></figure>
+
+<h3 id="job-coordinates">Coordinates are derived on every write</h3>
+<p><code>Job.Zip</code>, <code>Job.Latitude</code> and <code>Job.Longitude</code> hold a posting's location. <strong>The coordinates are never a request field</strong> — there is no latitude or longitude on <code>CreateJobModel</code> or <code>UpdateJobModel</code>. On every create and update, <code>JobService.ResolveJobCoordinates</code>:</p>
+<ol>
+  <li>geocodes the ZIP, if there is one;</li>
+  <li>otherwise geocodes <code>"{City}, {ST}"</code>, taking the state's abbreviation from <code>StateResolver</code>;</li>
+  <li>otherwise returns <code>null</code> — and the columns are <strong>cleared</strong>, not left as they were.</li>
+</ol>
+<p>Two reasons, both about trust. A facility that could type a latitude could put a posting somewhere it is not. And a posting moved to a place the geocoder does not recognize should drop out of every radius search rather than keep claiming to be where it used to be: a missing pin is visibly absent, a wrong one is believed. The columns are plain <code>double</code>s stored as <code>numeric(18,4)</code> (about 11 m), not a PostGIS geography, so the in-memory test provider can still build the model.</p>
+
+<h3 id="lookup-service">ILocationLookupService and the GeoLocation ApiGateway</h3>
+<p><code>ILocationLookupService.ResolveCoordinates(term)</code> (<code>Services.Core/Features/Location</code>) is implemented by <code>GeoLocationLookupService</code>, which calls the <strong>GeoLocation ApiGateway</strong> — a separate Nullref service, not in this repository — through its generated <code>LocationClient</code> (package <code>Nullref.Geolocation.ApiGateway.ApiClient</code>). The address is <code>GeoLocation:BaseUrl</code>, bound to <code>GeoLocationSettings</code>, default <code>http://localhost:5200</code>.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Term</th><th>What happens</th></tr></thead>
+  <tbody>
+    <tr><td>digits and hyphens only (<code>62701</code>, <code>62701-1234</code>)</td><td><code>LocationClient.ZipAsync</code></td></tr>
+    <tr><td>exactly one comma (<code>Springfield, IL</code>)</td><td><code>LocationClient.CityStateAsync(city, state)</code></td></tr>
+    <tr><td>anything else (<code>Springfield</code>)</td><td><strong><code>null</code> without calling the gateway</strong></td></tr>
+    <tr><td>gateway answers 404</td><td><code>null</code> (logged at debug)</td></tr>
+    <tr><td>any other exception — timeout, connection refused, nothing listening</td><td><code>null</code> (logged as a warning)</td></tr>
+  </tbody>
+</table></div>
+<p><strong>It never throws.</strong> A failed lookup is a normal outcome that both callers have a fallback for, and there is deliberately no boot guard of the kind <code>Jwt:SigningKey</code> gets: a missing signing key makes every token forgeable and is worth refusing to start over; an unreachable geocoder makes the search worse, not insecure.</p>
+<div class="warn"><span class="warn-title">This fails silently</span>
+<p>Nothing in this repository hosts the ApiGateway, and the Lightsail deployment does not run one. With nothing on <code>GeoLocation:BaseUrl</code>, every lookup is <code>null</code>: every job write stores no coordinates, and every city search falls back to the substring match. The platform keeps working and nothing says the radius facet is inert. Do not rely on radius search in an environment where you have not confirmed the gateway is running.</p></div>
+<p>Note the third row of the table. The repository notes describe the service as accepting "partial city text"; the code only forwards a ZIP-shaped term or a single-comma pair, so a bare city name never geocodes and always takes the substring fallback.</p>
+<!-- MAINT: GeoLocationLookupService.ResolveCoordinates: IsNumeric(term) → ZipAsync; trimmed.Split(',').Length == 2 → CityStateAsync; else return null. Its own remarks still say "the term goes through as typed and the ApiGateway decides" — recorded in backlog doc-drift. -->
+
+<h3 id="radius-search">The radius search</h3>
+<p><code>JobService.JobBaseQuery</code> applies the id and range filters, then <code>ApplyRadiusFilter</code>, then the city substring:</p>
+<ol>
+  <li><strong><code>ResolveCityToRadius</code>.</strong> Coordinates supplied by the caller always win — a map pin is not ambiguous and a place name is. Otherwise a non-empty <code>City</code> is geocoded; on a hit the query gets the coordinates, <code>RadiusMiles ??= 50</code> (<code>DefaultCityRadiusMiles</code>, the commute most staffing sites assume) and <strong><code>City</code> is cleared</strong>, so the radius and the substring are alternatives, never both. On a miss <code>City</code> is left as text.</li>
+  <li><strong>The distance filter.</strong> When latitude, longitude and radius are all set, rows without coordinates are excluded and the rest filtered with <code>DataContext.CalcDistance(lat, lng, x.Latitude, x.Longitude) &lt;= radius</code>. <code>CalcDistance</code> is a mapped <code>DbFunction</code> that EF translates to <code>public.calc_distance</code>, so the filter runs in SQL and <code>TotalItems</code> and paging are exact.</li>
+  <li><strong>The substring.</strong> Whatever is left in <code>City</code> is matched case-insensitively against the job's city column.</li>
+  <li><strong><code>RefineByRadius</code></strong> re-checks the returned page in C# with <code>GeoDistance.IsWithin</code> (haversine). Against PostgreSQL it removes nothing; it is a belt to the SQL's braces.</li>
+</ol>
+
+<h3 id="calc-distance">public.calc_distance</h3>
+<p>The SQL function is <strong>not in a migration</strong>. <code>dotnet ef migrations add</code> scaffolds only what the model describes and has no way to know about hand-written SQL, and a migration edited to carry some would be overwritten the next time one is generated. Instead the migration runner (<code>DataStorage.Migrations/Program.cs</code>) calls <code>CalcDistanceFunction.EnsureAsync</code> after <code>Database.Migrate()</code> on every run; the statement is <code>CREATE OR REPLACE</code>, so it is idempotent. A database migrated some other way has the columns and not the function, and every radius search against it fails.</p>
+<p>The function is copied from the GeoLocation service's own, so the two agree on what "within 50 miles" means. It is a great-circle distance with an earth radius of 3959 miles, clamped against <code>acos()</code> domain errors. The C# re-check and the website's <code>geo.ts</code> both use a haversine with 3958.7613 miles; the difference is a few thousandths of a mile at search radii, and in the direction that keeps a posting at the edge of a 50-mile search from ever reading as 50.3 miles away.</p>
+<!-- MAINT: CalcDistanceFunction.Sql uses the spherical law of cosines (3959 * acos(...)), not a haversine, despite comments elsewhere calling it one. GeoDistance.EarthRadiusMiles and geo.ts EARTH_RADIUS_MILES are both 3958.7613. -->
+
+<div class="danger"><span class="danger-title">The in-memory fallback does not exist</span>
+<p>The repository notes say <code>JobService</code> checks <code>Database.IsInMemory()</code> and falls back to a bounding box there. It does not: there is no such branch, and <code>DataContext.CalcDistance</code>'s C# body throws <code>NotSupportedException</code>. Any radius search that reaches the filter on the in-memory provider — the test projects, or the API started without <code>ConnectionStrings:Default</code> — fails instead of over-counting. No test exercises a radius search, and it has never run against PostgreSQL either. Recorded in <a href="backlog.html#doc-drift">documentation drift</a> and <a href="backlog.html#gaps">gaps</a>.</p></div>
+
+<h2 id="client-rules">Client-side rules</h2>
+<p>The API validates the radius rules and rejects a request that breaks them; <code>jobSearch.ts</code> respects the same rules so a visitor never has to read one.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Rule</th><th>Where</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Latitude and longitude travel as a pair.</strong> Half a coordinate in the URL is read as none.</td><td><code>filtersFromParams</code>, <code>toApiQuery</code></td></tr>
+    <tr><td><strong>A radius needs an origin</strong> (a city or coordinates). A bare <code>?radius=50</code> never reaches the URL or the API.</td><td><code>hasOrigin</code>, <code>filtersToParams</code>, <code>toApiQuery</code></td></tr>
+    <tr><td><strong>Typing a new place clears coordinates the URL arrived with</strong> — they describe the old place, and the API would measure from them and ignore the text.</td><td>the city control in <code>components/Results.tsx</code></td></tr>
+    <tr><td><strong>A distance is shown only when the URL itself carried <code>lat</code>/<code>lng</code>.</strong> A typed city is geocoded inside the API and the resolved origin is never sent back, so there is nothing honest to measure from.</td><td><code>searchOrigin()</code> in <code>Results.tsx</code></td></tr>
+    <tr><td><strong>The distance uses the API's earth radius</strong> (3958.7613 mi in <code>geo.ts</code>, the same as <code>GeoDistance</code>).</td><td><code>src/lib/geo.ts</code></td></tr>
+    <tr><td>Radius choices are 25, 50, 100 and 250 miles, 50 preselected — the API's own default for a bare city.</td><td><code>RADIUS_OPTIONS</code>, <code>DEFAULT_RADIUS_MILES</code></td></tr>
+  </tbody>
+</table></div>
+<p>The distance is rendered beside <code>JobRow</code> in a <code>.job-hit</code> wrapper rather than inside it, so an ordinary search renders exactly the markup it always has. When <code>JobRow</code> is next edited, the distance should move inside it and <code>.job-hit</code> should go.</p>
+<!-- MAINT: likely next change here: the ApiGateway being hosted alongside the API (a compose service), or a bare-city branch in GeoLocationLookupService. Either changes the geocoding table and Figure 7.2. -->

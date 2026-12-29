@@ -1,0 +1,18 @@
+<Solution>
+  <Folder Name="/artifacts/">
+    <File Path="Directory.Packages.props" />
+  </Folder>
+  <Project Path="Nullref.LocumTenens.DataStorage.Migrations/Nullref.LocumTenens.DataStorage.Migrations.csproj" />
+  <Project Path="Nullref.LocumTenens.DataStorage.Services.Core/Nullref.LocumTenens.DataStorage.Services.Core.csproj" />
+  <Project Path="Nullref.LocumTenens.DataStorage.Services.Core.Tests/Nullref.LocumTenens.DataStorage.Services.Core.Tests.csproj" />
+  <Project Path="Nullref.LocumTenens.DataStorage/Nullref.LocumTenens.DataStorage.csproj" />
+  <Project Path="Nullref.LocumTenens.Domain.Types/Nullref.LocumTenens.Domain.Types.csproj" />
+  <Project Path="Nullref.LocumTenens.Infrastructure/Nullref.LocumTenens.Infrastructure.csproj" />
+  <Project Path="Nullref.LocumTenens.Integrations.Hirehub/Nullref.LocumTenens.Integrations.Hirehub.csproj" />
+  <Project Path="Nullref.LocumTenens.Integrations.Hirehub.Tests/Nullref.LocumTenens.Integrations.Hirehub.Tests.csproj" />
+  <Project Path="Nullref.LocumTenens.MockData/Nullref.LocumTenens.MockData.csproj" />
+  <Project Path="Nullref.LocumTenens.MockData.TestHarness/Nullref.LocumTenens.MockData.TestHarness.csproj" />
+  <Project Path="Nullref.LocumTenens.WebsiteApi/Nullref.LocumTenens.WebsiteApi.csproj" />
+  <Project Path="Nullref.LocumTenens.WebsiteApi.ValidatorTests/Nullref.LocumTenens.WebsiteApi.ValidatorTests.csproj" />
+  <Project Path="Nullref.LocumTenens.WebsiteApi.Tests/Nullref.LocumTenens.WebsiteApi.Tests.csproj" />
+</Solution>

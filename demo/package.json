@@ -1,0 +1,17 @@
+{
+  "name": "locumtenens-demo",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Scripted walkthrough video of locumtenens.cc: capture, Gemini voice-over, assembly",
+  "type": "module",
+  "scripts": {
+    "tts:ssml": "node scripts/tts.mjs --ssml-only",
+    "tts": "node scripts/tts.mjs",
+    "capture": "node capture/run.mjs",
+    "assemble": "node scripts/assemble.mjs",
+    "mix": "node scripts/mix.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.56.1"
+  }
+}

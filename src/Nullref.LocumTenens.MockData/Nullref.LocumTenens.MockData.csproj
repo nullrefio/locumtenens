@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Nullref.LocumTenens.DataStorage\Nullref.LocumTenens.DataStorage.csproj" />
+    <ProjectReference Include="..\Nullref.LocumTenens.Infrastructure\Nullref.LocumTenens.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\Sample_Locum_Physician_Resume.pdf" />
+    <EmbeddedResource Include="Resources\Licensing\*.csv" />
+    <EmbeddedResource Include="Resources\RateBenchmarks\*.csv" />
+    <EmbeddedResource Include="Resources\MarketData\*.csv" />
+    <EmbeddedResource Include="Resources\MarketData\*.csv.gz" />
+    <EmbeddedResource Include="Resources\MarketData\manifest.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
+      <_Parameter1>$(AssemblyName).Tests</_Parameter1>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
+      <_Parameter1>Nullref.LocumTenens.DataStorage.Services.Core.Tests</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+</Project>

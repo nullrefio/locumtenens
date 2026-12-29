@@ -1,0 +1,47 @@
+{
+  "_comment": "Voice-over lines per cut and scene. Scene start times and maximum lengths come from scenes.json. Keep lines to about 2.3 words per second or less. US spelling. Spell out letters the voice might run together (C V). Write Hire Hub as two words.",
+  "voice": {
+    "languageCode": "en-US",
+    "name": "Kore",
+    "modelName": "gemini-3.1-flash-tts-preview",
+    "stylePrompt": "Read for a professional business video."
+  },
+  "cuts": {
+    "Site": {
+      "s1": "<sub alias=\"Locum Tenens\">LocumTenens</sub> connects clinicians looking for locum work with the facilities that need them. Here is how it works, from both sides.",
+      "s2": "Clinicians search by specialty and place. Set a radius, and the results narrow to jobs within that many miles.",
+      "s3": "Each posting shows the pay, the dates, the setting, and what is required. Save it for later, or apply.",
+      "s4": "A clinician's dashboard shows how complete their profile is, and names exactly what is still missing.",
+      "s5": "Upload a C V, and the site reads it into sections: work history, education, licenses, and references. Anything it gets wrong can be corrected by hand.",
+      "s6": "Licenses and references live in one place, each with its status, so a facility can see what is current. Clinicians are alerted when a license is about to expire, so nothing lapses unnoticed.",
+      "s7": "Now the facility side. Postings are kept in one list, each marked draft, published, paused, filled, or closed.",
+      "s8": "A new posting can start from a saved template, so repeat roles take a minute. Publish it, and it is on the board.",
+      "s9": "Back with the clinician, the new job is already searchable. Applying takes a short message, and the profile does the rest.",
+      "s10": "Everything they have applied for stays in one list.",
+      "s11": "The facility sees the application the moment it arrives, on an easy-to-read Kanban board.",
+      "s12": "The detail page puts the clinician's profile, licenses, and C V in one view. Move the application along as the process advances, or archive it.",
+      "s13": "To set up an interview, the facility proposes a few times.",
+      "s14": "The clinician picks the one that suits them. No back-and-forth emails.",
+      "s15": "When the facility is ready, it extends an offer.",
+      "s16": "The clinician answers it right there. Accepting moves the application to hired.",
+      "s17": "Throughout, both sides can message each other inside the site.",
+      "s18": "The facility also sees how hiring is going: how long roles take to fill, and where applications stand.",
+      "s19": "A whole team can share the account, each person with a role that decides what they can change.",
+      "s20": "<sub alias=\"Locum Tenens\">LocumTenens</sub>. Find the work. Fill the role."
+    },
+    "HireHub": {
+      "h1": "Many facilities run their hiring in an applicant tracking system. <sub alias=\"Locum Tenens\">LocumTenens</sub> connects to Hire Hub, so the jobs and applicants on the board show up where recruiters already work.",
+      "h2": "A site administrator connects it once. The token is stored encrypted and never shown again, only its last four characters.",
+      "h3": "One click confirms Hire Hub accepts it.",
+      "h4": "Sync sends users first, then clinicians, jobs, and applications, in that order, so everything points at something Hire Hub already has. It can be repeated safely: nothing is duplicated.",
+      "h5": "The job arrives with its pay, dates, and location, and a link back to the posting.",
+      "h6": "The clinician arrives as a candidate, with their C V.",
+      "h7": "And the application carries what a recruiter needs to screen: licensed states, board status, specialty, and experience.",
+      "h8": "From then on, nobody needs to press anything. Changes go across on their own, a few minutes after they happen.",
+      "h9": "And there it is.",
+      "h10": "Every run is listed, with what was sent and anything Hire Hub refused. A switch stops all sending without removing the connection."
+    }
+  },
+  "_notes": "The HireHub cut is optional and separate. Scenes h5, h6, h7 and h9 are in the Hire Hub app and are recorded by hand.",
+  "project": "cosmic-dialect-512206-p1"
+}

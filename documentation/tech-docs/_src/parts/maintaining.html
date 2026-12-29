@@ -1,0 +1,77 @@
+<!-- MAINT: This page is the reader-facing summary of documentation/tech-docs/AGENTS.md. If you change the build (build.py flags, verifier checks, folder layout, tools/), change both. -->
+<span class="eyebrow">Section 16 · Status</span>
+<h1>Maintaining These Docs</h1>
+<p class="lede">This site is generated from page fragments, verified by a script, and tied to the source files each page describes — so that keeping it current after a code change is a short, mechanical job rather than a rewrite.</p>
+
+<h2 id="layout">How the site is built</h2>
+<div class="code-label">documentation/tech-docs/</div>
+<pre><code>AGENTS.md            <span class="c">the maintenance guide — the full version of this page</span>
+CLAUDE.md            <span class="c">pointer to AGENTS.md</span>
+*.html               <span class="c">GENERATED — never edit these</span>
+assets/styles.css    <span class="c">hand-authored; tokens in :root, dark mode by prefers-color-scheme</span>
+assets/docs.js       <span class="c">hand-authored; TOC, permalinks, active section, zoom (no storage)</span>
+assets/diagrams/     <span class="c">hand-authored SVG diagrams, edited in place</span>
+_src/build.py        <span class="c">page shell + navigation + sources panel + verifier + --stale + --notes</span>
+_src/run-build.bat   <span class="c">Windows wrapper</span>
+_src/parts/*.html    <span class="c">EDIT HERE — one body fragment per page</span>
+_src/tools/endpoints.py  <span class="c">regenerates the Endpoint Reference from the controllers</span>
+../shots/*.png       <span class="c">screenshots, shared with the platform tour</span></code></pre>
+<p><code>build.py</code> wraps each fragment in one shared shell — top bar, sidebar, on-page table of contents, a "Sources for this page" panel, previous/next links, footer — and writes the pages with CRLF line endings. It needs Python 3 and nothing else.</p>
+
+<div class="code-label">documentation\tech-docs\_src</div>
+<pre><code>run-build.bat              <span class="c">REM rebuild every page, then verify</span>
+run-build.bat --check      <span class="c">REM verify only</span>
+python build.py --stale    <span class="c">REM which pages' sources changed since BASELINE?</span>
+python build.py --notes    <span class="c">REM list the MAINT notes left in the parts</span>
+python tools\endpoints.py --write   <span class="c">REM regenerate the endpoint catalog</span></code></pre>
+
+<h2 id="workflow">Updating the docs after a code change</h2>
+<ol>
+<li><strong>Find what moved.</strong> <code>python build.py --stale</code> diffs every page's listed sources against <code>BASELINE</code> (the commit the content was last verified against) plus uncommitted work, and prints each affected page with the files that changed under it. A source path that no longer exists is reported too.</li>
+<li><strong>Read the notes.</strong> <code>python build.py --notes</code> lists the hidden <code>&lt;!-- MAINT: … --&gt;</code> comments: where each figure came from and how to re-derive it, what is provisional, and what is expected to change next.</li>
+<li><strong>Edit the fragments and diagrams.</strong> Derive every number from the code (the recipes are in <code>AGENTS.md</code>); headline figures repeat across pages and SVGs, so grep for the old value.</li>
+<li><strong>Regenerate the endpoint catalog</strong> if any controller changed: <code>python tools/endpoints.py --write</code>.</li>
+<li><strong>Update <a href="backlog.html">Known Gaps &amp; Risks</a></strong>: mark fixed items <span class="badge b-fixed">fixed</span> (keep the row), add new confirmed findings with the next free id, recount the stat strip.</li>
+<li><strong>Stamp and rebuild.</strong> Bump <code>VERSION</code>/<code>BUILT</code>, move <code>BASELINE</code> to the commit you verified against, run <code>run-build.bat</code> until it reports no problems, and add a change-log entry to <code>AGENTS.md</code>.</li>
+</ol>
+
+<h2 id="which-page">Which page describes what</h2>
+<p>Each page's "Sources for this page" panel (at the bottom of every page) lists the repository paths it was checked against; those same lists drive <code>--stale</code>. The reverse lookup — from a kind of change to the pages it affects — is the table in <code>AGENTS.md</code>. In short:</p>
+<div class="table-wrap"><table class="tight">
+<thead><tr><th>You changed…</th><th>Update</th></tr></thead>
+<tbody>
+<tr><td>a project, package or layer boundary</td><td><a href="architecture.html">Architecture</a>, <a href="applications.html">Projects &amp; Runnables</a></td></tr>
+<tr><td>an entity, enum or migration</td><td><a href="data-layer.html">Data Layer</a> and its ERDs</td></tr>
+<tr><td>a service rule or feature slice</td><td><a href="service-layer.html">Service Layer</a> + the subsystem page</td></tr>
+<tr><td>an endpoint or model</td><td><a href="api.html">REST API</a>, regenerate <a href="api-reference.html">Endpoint Reference</a></td></tr>
+<tr><td>a page, route or <code>src/lib</code> module</td><td><a href="web-app.html">Web Application</a></td></tr>
+<tr><td>URLs, slugs, search or geocoding</td><td><a href="seo-search.html">SEO URLs &amp; Search</a></td></tr>
+<tr><td>applications, interviews, offers, seats, messaging</td><td><a href="hiring-workflow.html">Hiring Workflow</a></td></tr>
+<tr><td>CV parsing or credentials</td><td><a href="clinician-profile.html">Resume &amp; Credentials</a></td></tr>
+<tr><td>auth, tokens, roles, rate limits</td><td><a href="security.html">Identity &amp; Security</a></td></tr>
+<tr><td>the seeder</td><td><a href="data-seeding.html">Seed Data</a></td></tr>
+<tr><td>tests</td><td><a href="testing.html">Testing Strategy</a></td></tr>
+<tr><td><code>deploy.bat</code>, compose, reset</td><td><a href="deployment.html">Build &amp; Deployment</a></td></tr>
+</tbody></table></div>
+
+<h2 id="verifier">What the verifier catches</h2>
+<p>The build exits non-zero on any of these, so it is safe to put in a pre-commit hook or CI job:</p>
+<ul>
+<li>SVG problems that blank a diagram silently: named HTML entities (<code>&amp;mdash;</code> is illegal in SVG), malformed XML, a CSS class overriding a presentation attribute; and a diagram without <code>role="img"</code>, <code>&lt;title&gt;</code> and <code>&lt;desc&gt;</code>.</li>
+<li>Unbalanced tags, duplicate ids, more or fewer than one <code>&lt;h1&gt;</code> per page.</li>
+<li>Broken internal links and <code>#anchors</code>, missing images (including <code>../shots/</code>), images without <code>alt</code>, and diagrams no page references.</li>
+<li>A page defined but missing from the sidebar, or the reverse.</li>
+<li>Any text file not saved with CRLF line endings.</li>
+</ul>
+
+<h2 id="writing">Writing conventions, briefly</h2>
+<ul>
+<li>Every <code>&lt;h2&gt;</code>/<code>&lt;h3&gt;</code> gets an <code>id</code> — the on-page contents and permalinks are built from them.</li>
+<li>Figures are numbered <code>Figure &lt;section&gt;.&lt;n&gt;</code>; every image has real <code>alt</code> text; diagram <code>&lt;desc&gt;</code> elements are prose.</li>
+<li>Diagrams use the product's palette (journey blue, midnight, emerald, sunflower, pomegranate, pepper) and are drawn for a white background; gray dashed boxes mean "not in this repository / not implemented".</li>
+<li>Use <code>&lt;div class="maint"&gt;</code> for provisional facts a reader must see, and <code>&lt;!-- MAINT: --&gt;</code> for notes only the next editor needs.</li>
+<li>Code is authoritative. Findings go on the backlog only once confirmed in code.</li>
+</ul>
+
+<div class="tip"><span class="tip-title">Relationship to the AGENTS.md files</span>
+<p>The <code>AGENTS.md</code> files under <code>src/</code> are the working notes for whoever changes a project next and remain the first thing to update after a change. This site is the long-form explanation built on top of them. When the two disagree, check the code, fix whichever is wrong, and record the drift on the <a href="backlog.html#doc-drift">backlog</a>.</p></div>

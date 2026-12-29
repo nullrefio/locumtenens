@@ -1,0 +1,195 @@
+<!-- MAINT: Sources are listed in build.py PAGES. This page owns the per-project inventory: role, type, folders, references, how each runs, ports, configuration keys and packages. Derived at a2605038 from: LocumTenens.slnx (11 projects), every *.csproj (ProjectReference/PackageReference/OutputType/Sdk), Directory.Packages.props, global.json, each appsettings*.json, WebsiteApi/Properties/launchSettings.json, Website/package.json and vite.config.ts. Re-derive by re-reading those files; project-graph.svg must match the ProjectReference lists exactly. -->
+<span class="eyebrow">Section 02 · Projects &amp; Runnables</span>
+<h1>Projects &amp; Runnables</h1>
+<p class="lede">All twelve projects — what each is for, what it references, what runs it, the ports and configuration keys it reads, and the packages it is built from.</p>
+
+<h2 id="inventory">The twelve projects</h2>
+<p><code>src/LocumTenens.slnx</code> holds <b>11 .NET projects</b>. The twelfth, the React website, is an npm project with its own toolchain and is deliberately not in the solution — so a solution-wide <code>dotnet build</code> proves nothing about it, and <code>npm run verify</code> proves nothing about the API. Every .NET project targets <code>net10.0</code>; the SDK is pinned by <code>src/global.json</code> to <code>10.0.100</code> with <code>rollForward: latestFeature</code>.</p>
+
+<div class="stats">
+  <div class="stat"><div class="v">6</div><div class="l">class libraries</div></div>
+  <div class="stat"><div class="v">1</div><div class="l">web API</div></div>
+  <div class="stat"><div class="v">2</div><div class="l">console apps</div></div>
+  <div class="stat"><div class="v">3 + 1</div><div class="l">.NET test projects + npm SPA</div></div>
+</div>
+
+<figure><img src="assets/diagrams/project-graph.svg" alt="Project reference graph: WebsiteApi references Services.Core, which references DataStorage and Infrastructure; DataStorage references Infrastructure, which references Domain.Types. MockData and Migrations reference DataStorage and Infrastructure; TestHarness references MockData, DataStorage and Infrastructure. The three test projects reference WebsiteApi or Services.Core, two of them also MockData. The Website has no reference, only an HTTP and openapi.json link to WebsiteApi."><figcaption><b>Figure 2.1 — Project reference graph.</b> Every arrow is a <code>&lt;ProjectReference&gt;</code>. Test projects are dashed and their references purple. Nothing references a test project, the TestHarness, the migration runner or the website.</figcaption></figure>
+
+<div class="table-wrap"><table class="tight">
+  <thead><tr><th>Project</th><th>Type</th><th>References</th><th>Run by</th></tr></thead>
+  <tbody>
+    <tr><td><code>Nullref.LocumTenens.Domain.Types</code></td><td>class library</td><td>—</td><td>—</td></tr>
+    <tr><td><code>Nullref.LocumTenens.Infrastructure</code></td><td>class library</td><td>Domain.Types</td><td>—</td></tr>
+    <tr><td><code>Nullref.LocumTenens.DataStorage</code></td><td>class library</td><td>Infrastructure</td><td>—</td></tr>
+    <tr><td><code>Nullref.LocumTenens.DataStorage.Services.Core</code></td><td>class library</td><td>DataStorage, Infrastructure</td><td>—</td></tr>
+    <tr><td><code>Nullref.LocumTenens.WebsiteApi</code></td><td>web API (<code>Microsoft.NET.Sdk.Web</code>)</td><td>Services.Core</td><td><code>dotnet run</code>; container <code>lt-api</code></td></tr>
+    <tr><td><code>Nullref.LocumTenens.DataStorage.Migrations</code></td><td>console (<code>Exe</code>)</td><td>DataStorage, Infrastructure</td><td><code>dotnet run</code>; compose <code>migrate</code> job</td></tr>
+    <tr><td><code>Nullref.LocumTenens.MockData</code></td><td>class library</td><td>DataStorage, Infrastructure</td><td>—</td></tr>
+    <tr><td><code>Nullref.LocumTenens.MockData.TestHarness</code></td><td>console (<code>Exe</code>)</td><td>MockData, DataStorage, Infrastructure</td><td><code>dotnet run</code> by hand</td></tr>
+    <tr><td><code>Nullref.LocumTenens.DataStorage.Services.Core.Tests</code></td><td>xUnit</td><td>Services.Core, MockData</td><td><code>dotnet test</code></td></tr>
+    <tr><td><code>Nullref.LocumTenens.WebsiteApi.Tests</code></td><td>xUnit</td><td>WebsiteApi, MockData</td><td><code>dotnet test</code></td></tr>
+    <tr><td><code>Nullref.LocumTenens.WebsiteApi.ValidatorTests</code></td><td>xUnit</td><td>WebsiteApi</td><td><code>dotnet test</code></td></tr>
+    <tr><td><code>Nullref.LocumTenens.Website</code></td><td>npm (Vite + React)</td><td>none — <code>openapi.json</code></td><td><code>npm run dev</code>; nginx serves <code>dist/</code></td></tr>
+  </tbody>
+</table></div>
+<p>Every non-test project declares <code>InternalsVisibleTo $(AssemblyName).Tests</code>. Infrastructure carries a <code>FrameworkReference</code> to <code>Microsoft.AspNetCore.App</code> although none of its source files import an ASP.NET Core namespace.</p>
+<!-- MAINT: Infrastructure/AGENTS.md says "Nothing here touches the database, DI, or ASP.NET"; true of the code, but the csproj has <FrameworkReference Include="Microsoft.AspNetCore.App" />. Candidate for removal — check nothing transitive needs it (HtmlSanitizer does not). -->
+
+<h2 id="project-detail">Project by project</h2>
+
+<h3 id="p-domain-types">Domain.Types</h3>
+<p>The bottom of the graph, with no references at all. Thirteen enums, each a <code>…Constants</code> file — <code>ApplicationSource</code>, <code>CompUnit</code>, <code>DevicePlatform</code>, <code>DocumentType</code>, <code>FacilityUserRole</code>, <code>InterviewMode</code>, <code>InterviewStatus</code>, <code>JobApplicationStatus</code>, <code>JobStatus</code>, <code>LicenseStatus</code>, <code>NotificationCategory</code>, <code>OfferStatus</code>, <code>ReferenceStatus</code> — plus <code>DatabaseConstantValues.CollationName</code> (<code>ci_collation</code>). Flat folder. It exists so a model, an entity, a seeder and a test can all name <code>JobStatusConstants.Published</code> without any of them seeing another layer. <code>global using Nullref.LocumTenens.Domain.Types;</code> is in every other project's <code>GlobalUsings.cs</code> (except the ValidatorTests).</p>
+
+<h3 id="p-infrastructure">Infrastructure</h3>
+<p>Helpers that must be identical in layers that cannot see each other. Flat folder plus <code>ConfigurationProviders/</code>. The load-bearing three: <code>SeoSlug</code> (the single name-to-URL-segment rule the seeder, the resolvers and the website must agree on), <code>JobReferenceIdGenerator</code> (8 characters from <code>[A-Z0-9]</code>, with an overload that takes the seeder's deterministic generator so reseeded URLs are stable) and <code>PasswordHasher</code> (PBKDF2/HMAC-SHA256, <code>{iterations}.{salt}.{hash}</code>). Also <code>PasswordPolicy</code>, <code>SecureToken</code>, <code>JwtSettings</code>, <code>GeoLocationSettings</code>, <code>AutoTrimAttribute</code>, HTML sanitizing (HtmlSanitizer), <code>Validate()</code> for UI models, <code>ModelMaxLengthValues</code> and <code>StandardConfig(args)</code>.</p>
+
+<h3 id="p-datastorage">DataStorage</h3>
+<p>The EF Core model: <code>Entity/</code> (43 mapped entities plus the abstract <code>ClinicianParsedItemBase</code>), <code>Configuration/</code> (one mapping per entity), <code>DataContext.cs</code> and <code>DataContextExtensions.cs</code>, which holds <code>UseLocumTenensNpgsql</code> — the one way every host wires Npgsql, adding the migrations assembly and a slow-query interceptor. <code>DataContext</code> derives from <code>ContextBase</code> (Nullref.EFCore.Extensions) and applies snake_case naming. See <a href="data-layer.html">Data Layer</a>.</p>
+
+<h3 id="p-services-core">DataStorage.Services.Core</h3>
+<p>All business logic. <code>Features/&lt;Feature&gt;/{Models,Services,Utilities}</code> for 18 features (Analytics, Auth, Clinician, ClinicianCredential, ClinicianDocument, Facility, FacilityUser, Interview, Job, JobApplication, JobTemplate, Location, Message, News, Notification, Offer, SavedSearch, StaticData), <code>Resolvers/</code> (Discipline, Specialty, State, Region, JobType over <code>ResolverBase</code>), <code>ServiceBase.cs</code> (<code>IServiceConfiguration</code>) and <code>DbExtensions.cs</code> (<code>WhereContainsCi</code>, the paged-count cache). The CQRS source generator runs in this project, so the generated <code>…Query</code>/<code>…Command</code> records and handlers are compiled into it and never land on disk. It is also where the external packages attach: Docuparse, the GeoLocation client, <code>System.IdentityModel.Tokens.Jwt</code> for <code>TokenService</code>, and <code>Microsoft.Extensions.Http</code>, because this project has no ASP.NET Core framework reference. See <a href="service-layer.html">Service Layer</a>.</p>
+
+<h3 id="p-websiteapi">WebsiteApi</h3>
+<p>The only host. <code>Program.cs</code> (bootstrap Serilog, en-US culture, <code>WebApplication</code>), <code>Startup.cs</code> (read it first), <code>Controllers/</code> (16 controllers, <code>AppControllerBase</code>, <code>DefaultApiResponses</code>, <code>ValidationResponseModels</code>), <code>Middleware/UserContextMiddleware.cs</code>, <code>Exceptions/</code> (<code>ExceptionHandlerMiddleware</code>, <code>BadRequestException</code>) and <code>ServiceInstallers/</code> (MediatR, rate limiting, Swagger). Listens on <code>http://localhost:6244</code> under <code>dotnet run</code> (<code>launchSettings.json</code>, <code>ASPNETCORE_ENVIRONMENT=Development</code>, opens <code>/api/swagger</code>) and on <code>:8080</code> in its container. Swagger exists only in Development. See <a href="api.html">REST API</a> and <a href="architecture.html#request-pipeline">the request pipeline</a>.</p>
+
+<h3 id="p-migrations">DataStorage.Migrations</h3>
+<p>The schema's owner and the migration runner. <code>DataMigrationContext : DataContext</code> (history table <code>__ef_migration</code>), <code>DesignTimeDbContextFactory</code> (for <code>dotnet ef</code>; reads <code>POSTGRES_CONNECTION_STRING</code>, falling back to a local <code>lt</code> database), <code>Migrations/</code> (one squashed <code>20260923223248_InitialCreate</code> plus the snapshot), <code>CalcDistanceFunction.cs</code> and <code>Program.cs</code>. The runner exits <b>1</b> without a connection string; otherwise it runs <code>Database.MigrateAsync()</code>, then <code>CalcDistanceFunction.EnsureAsync</code> — the hand-written <code>public.calc_distance</code> SQL that <code>dotnet ef</code> cannot scaffold, recreated on every run. In production it is the one-off <code>migrate</code> compose service that <code>api</code> waits for.</p>
+<div class="maint"><span class="maint-title">Maintainer note</span><code>src/AGENTS.md</code> lists "migrations have never been applied to PostgreSQL" as a known gap. The e2e environment's <code>setup-db.sh --migrate</code> does run this project against PostgreSQL, but the recorded e2e runs (19–20 September) pre-date the re-squashed <code>20260923223248_InitialCreate</code>, so treat the current migration as unproven on a real server until a run confirms it. Any database created before the squash must be dropped and recreated first.</div>
+
+<h3 id="p-mockdata">MockData</h3>
+<p>A <b>class library only</b> — no <code>OutputType</code>, no <code>appsettings</code>, no <code>Main</code>. <code>MockDataSeeder</code> (split across <code>MockDataSeeder.cs</code> and <code>MockDataSeeder.Content.cs</code>), <code>TaxonomyData</code> and <code>Resources/</code> (a sample physician CV PDF). One seeded generator (seed <code>20260903</code>) builds the whole dataset, so a reseed reproduces the same reference ids and therefore the same job URLs. Consumed by the TestHarness and by both behavioral test suites. See <a href="data-seeding.html">Data Seeding</a>.</p>
+
+<h3 id="p-testharness">MockData.TestHarness</h3>
+<p>The console app that runs <code>MockDataSeeder</code> against a real PostgreSQL database. <b>Destructive</b>: with <code>MockData:PurgeData</code> true (the default) it deletes every account, job, application and message before rebuilding. It has no in-memory fallback on purpose and exits 1 without a connection string. It logs the resulting counts and the demo logins (<code>clinician1@test.com</code> …, <code>facility1@test.com</code> …, password <code>test</code>).</p>
+
+<h3 id="p-tests">The three test projects</h3>
+<div class="table-wrap"><table class="tight">
+  <thead><tr><th>Project</th><th>What it proves</th><th>Folders</th><th>Cases</th></tr></thead>
+  <tbody>
+    <tr><td><code>Services.Core.Tests</code></td><td>Service behavior over a fresh in-memory <code>DataContext</code> seeded by <code>MockDataSeeder</code> (<code>jobsPerWeightUnit: 1</code>); seams faked in <code>TestDoubles.cs</code></td><td><code>Features/</code>, <code>Infrastructure/</code>, <code>Resolvers/</code>, <code>TestBase.cs</code></td><td>371 pass, 3 skip</td></tr>
+    <tr><td><code>WebsiteApi.Tests</code></td><td>Controllers through <code>WebApplicationFactory</code> and the real <code>Startup</code>; every registered service resolves; <code>ApiSpecTest</code> keeps <code>openapi.json</code> current; <code>SortOrderIT</code></td><td><code>Controllers/</code> (<code>*IT.cs</code>), <code>CustomWebApplicationFactory.cs</code></td><td>110</td></tr>
+    <tr><td><code>WebsiteApi.ValidatorTests</code></td><td>Convention tests by reflection, no database: controllers, models, services, data</td><td>flat: <code>ControllerConventionTests</code>, <code>ModelConventionTests</code>, <code>ServiceConventionTests</code>, <code>DataConventionTests</code></td><td>35</td></tr>
+  </tbody>
+</table></div>
+<!-- MAINT: counts from facts.md (a2605038): Services.Core.Tests 374 per dotnet test on 2026-09-28, three skipped; WebsiteApi.Tests 110 per dotnet test (MemberData expands); ValidatorTests 35 [Fact]. Confirm with dotnet test after any test change; testing.html and project-graph.svg repeat them. -->
+
+<h3 id="p-website">Website</h3>
+<p>React 18 + React Router 6, built by Vite 5, TypeScript 5.6, hand-authored CSS. Three runtime dependencies only: <code>react</code>, <code>react-dom</code>, <code>react-router-dom</code>. Key folders:</p>
+<dl class="defs">
+  <dt><code>src/pages/</code></dt><dd>Public pages at the top level; <code>clinician/</code> and <code>facility/</code> for the two signed-in areas. Every route is lazy-loaded.</dd>
+  <dt><code>src/lib/</code></dt><dd><code>api.ts</code> (the client, one failure handler), <code>api-schema.d.ts</code> (generated), <code>types.ts</code>, <code>seo.ts</code> (every URL), <code>jobSearch.ts</code>, <code>format.ts</code>, <code>geo.ts</code>, <code>analytics.ts</code>, <code>lookups.tsx</code>, <code>theme.tsx</code>, <code>jobActions.tsx</code>; Vitest unit tests sit beside them.</dd>
+  <dt><code>src/components/</code>, <code>src/auth/</code></dt><dd>Shared UI; the session provider (<code>auth.tsx</code>, session in <code>localStorage</code>).</dd>
+  <dt><code>openapi.json</code>, <code>scripts/check-api.mjs</code></dt><dd>The committed contract and the staleness check that opens <code>npm run verify</code>.</dd>
+  <dt><code>smoke/</code>, <code>e2e/</code></dt><dd>Route and flow smoke scripts, and the Playwright suite (19 spec files) with its environment scripts. Both need the real, seeded API.</dd>
+</dl>
+<p>See <a href="web-app.html">Web Application</a>.</p>
+
+<h2 id="ports">Ports and addresses</h2>
+<div class="table-wrap"><table class="tight">
+  <thead><tr><th>What</th><th>Local development</th><th>Production (Lightsail)</th></tr></thead>
+  <tbody>
+    <tr><td>WebsiteApi</td><td><code>http://localhost:6244</code></td><td>container <code>lt-api</code>, <code>:8080</code>, on the <code>shared-web</code> network</td></tr>
+    <tr><td>Swagger UI / JSON</td><td><code>/api/swagger</code>, <code>/api/swagger/v1/swagger.json</code></td><td>not served (Production environment)</td></tr>
+    <tr><td>Website</td><td>Vite <code>http://localhost:5684</code>, proxying <code>/api</code> → <code>:6244</code></td><td>static <code>dist/</code> served by the shared host's nginx at locumtenens.cc; <code>/api/</code> → <code>lt-api:8080</code></td></tr>
+    <tr><td>PostgreSQL</td><td><code>localhost:5432</code>, database <code>lt</code> (from the dev settings)</td><td><code>postgres:16-alpine</code>, host port <code>5434</code></td></tr>
+    <tr><td>GeoLocation ApiGateway</td><td><code>http://localhost:5200</code> if you run it</td><td>not deployed</td></tr>
+  </tbody>
+</table></div>
+<p>The e2e scripts (<code>e2e/scripts/lib.sh</code>) and the smoke scripts assume the same two local ports.</p>
+
+<h2 id="config-keys">Configuration keys</h2>
+<p>Keys are written <code>Section:Key</code>; as environment variables use a double underscore (<code>Jwt__SigningKey</code>). The API reads <code>appsettings.json</code> then <code>appsettings.{Environment}.json</code>; the two console apps read <code>appsettings.json</code> then, in Debug builds only, a per-developer <code>appsettings.development.json</code> (git-ignored). See <a href="architecture.html#configuration">the two configuration chains</a>.</p>
+
+<h3 id="config-api">WebsiteApi</h3>
+<div class="table-wrap"><table class="tight">
+  <thead><tr><th>Key</th><th><code>appsettings.json</code></th><th><code>appsettings.Development.json</code></th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td><code>ConnectionStrings:Default</code></td><td>empty</td><td>local <code>lt</code> database</td><td>Empty means the in-memory provider. Production sets it from the compose file.</td></tr>
+    <tr><td><code>Jwt:Issuer</code></td><td><code>https://www.locumtenens.cc</code></td><td>same</td><td></td></tr>
+    <tr><td><code>Jwt:Audience</code></td><td><code>locumtenens-api</code></td><td>same</td><td>Boot fails if empty. Compose sets it again.</td></tr>
+    <tr><td><code>Jwt:SigningKey</code></td><td><b>empty</b></td><td>a dev-only key</td><td>Boot fails if empty. Production: <code>JWT_SIGNING_KEY</code> from the server's <code>.env</code>.</td></tr>
+    <tr><td><code>Jwt:ExpirationDays</code></td><td><code>30</code></td><td><code>30</code></td><td>No refresh token.</td></tr>
+    <tr><td><code>GeoLocation:BaseUrl</code></td><td><code>http://localhost:5200</code></td><td>—</td><td>No boot guard; unreachable means silent fallback.</td></tr>
+    <tr><td><code>RateLimiting:PermitLimit</code> / <code>WindowSeconds</code> / <code>QueueLimit</code></td><td><code>100</code> / <code>60</code> / <code>0</code></td><td><code>4000</code> / <code>60</code> / <code>200</code></td><td>Development raised for the e2e suite.</td></tr>
+    <tr><td><code>Serilog:*</code></td><td>console, compact JSON</td><td>+ daily rolling file <code>logs/log.txt</code></td><td>Framework overrides to Warning, EF Core to Error.</td></tr>
+    <tr><td><code>Logging:LogLevel:*</code>, <code>AllowedHosts</code></td><td>defaults, <code>*</code></td><td>same</td><td></td></tr>
+    <tr><td><code>MockData:Seed</code></td><td>—</td><td>—</td><td>Set to <code>"true"</code> by <code>deploy-private/docker-compose.yml</code>, but <b>nothing reads it</b>.</td></tr>
+  </tbody>
+</table></div>
+<p><code>appsettings.Development.json</code> is committed (it holds only a dev-only signing key and a local connection string); <code>deploy.bat</code> deletes it from the published output.</p>
+
+<h3 id="config-consoles">Migrations and TestHarness</h3>
+<div class="table-wrap"><table class="tight">
+  <thead><tr><th>Key</th><th>Runnable</th><th>Default</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td><code>ConnectionStrings:Default</code></td><td>both</td><td>empty</td><td>Required — exit code 1 without it. Set locally in <code>appsettings.development.json</code> or <code>ConnectionStrings__Default</code>.</td></tr>
+    <tr><td><code>MockData:JobsPerWeightUnit</code></td><td>TestHarness</td><td><code>25</code></td><td>Total demand weight is 831, so roughly 20,800 jobs.</td></tr>
+    <tr><td><code>MockData:PurgeData</code></td><td>TestHarness</td><td><code>true</code></td><td>Deletes existing data first.</td></tr>
+    <tr><td><code>Serilog:*</code></td><td>both</td><td>console</td><td>Migrations: compact JSON; TestHarness: plain console.</td></tr>
+    <tr><td><code>POSTGRES_CONNECTION_STRING</code> (env)</td><td><code>dotnet ef</code> design time</td><td>local <code>lt</code></td><td>Read by <code>DesignTimeDbContextFactory</code> only.</td></tr>
+  </tbody>
+</table></div>
+
+<h3 id="config-website">Website</h3>
+<p>No runtime configuration: the client calls the relative <code>/api/v1</code>. Build and test tooling reads <code>VITE_API_TARGET</code> (the dev proxy target, default <code>http://localhost:6244</code>), and the Playwright suite reads <code>API_BASE_URL</code>, <code>BASE_URL</code> and <code>CI</code>.</p>
+
+<h2 id="dev-loop">Local development loop</h2>
+<p>From <code>src/</code>, with PostgreSQL listening locally and the connection string set in the two console apps' <code>appsettings.development.json</code>:</p>
+<div class="code-label">src/</div>
+<pre><code>dotnet build LocumTenens.slnx                                     <span class="c"># build all 11 .NET projects</span>
+dotnet run --project Nullref.LocumTenens.DataStorage.Migrations   <span class="c"># apply migrations + calc_distance</span>
+dotnet run --project Nullref.LocumTenens.MockData.TestHarness     <span class="c"># DESTRUCTIVE: purge and reseed</span>
+dotnet run --project Nullref.LocumTenens.WebsiteApi               <span class="c"># API on :6244, Swagger at /api/swagger</span>
+dotnet test LocumTenens.slnx                                      <span class="c"># all three .NET test projects</span></code></pre>
+<div class="code-label">src/Nullref.LocumTenens.Website/</div>
+<pre><code>npm run dev            <span class="c"># Vite on :5684, proxying /api to :6244</span>
+npm run verify         <span class="c"># check:api → typecheck → lint → test → build</span>
+npm run verify:smoke   <span class="c"># smoke + flows, against a running, seeded API</span>
+npm run generate:api   <span class="c"># openapi.json → src/lib/api-schema.d.ts</span>
+npm run test:e2e       <span class="c"># Playwright — see e2e/README.md</span></code></pre>
+<p>When an endpoint changes: run the API tests in <b>Debug</b> (<code>ApiSpecTest</code> rewrites <code>openapi.json</code>), then <code>npm run generate:api</code>, and commit both files together. In Release, <code>ApiSpecTest</code> fails instead. To add a migration, run from inside the Migrations project and always name the context: <code>dotnet ef migrations add &lt;Name&gt; -p . -s . --context DataMigrationContext</code>.</p>
+<div class="tip"><span class="tip-title">No mock API</span>There is no Node mock API any more; the front end is developed and tested only against the real API, which must be seeded to be useful.</div>
+
+<h2 id="packages">Packages</h2>
+<p><code>src/Directory.Packages.props</code> is Central Package Management: every version lives there, and projects reference packages without versions.</p>
+
+<h3 id="nullref-packages">Internal Nullref packages</h3>
+<p>From <code>https://nuget.nullref.io</code> (Docuparse excepted, which is still a local folder), shared with the other Nullref platforms. Because the feed is only reachable from the development machine, <code>deploy.bat</code> publishes locally and the Docker images are runtime-only — no restore happens on the server.</p>
+<div class="table-wrap"><table class="tight">
+  <thead><tr><th>Package</th><th>Version</th><th>Referenced by</th><th>What it gives the platform</th></tr></thead>
+  <tbody>
+    <tr><td><code>Nullref.Common.ModelBases</code></td><td>2026.1227.1929</td><td>Infrastructure, Services.Core</td><td>Entity base classes (e.g. <code>AuditableEntityBase</code>), the domain exceptions the API maps to status codes, <code>IModel</code>, <code>AbstractValidatableModel</code></td></tr>
+    <tr><td><code>Nullref.EFCore.Extensions</code></td><td>2026.1227.1929</td><td>DataStorage</td><td><code>ContextBase</code>/<code>ContextStartup</code>, <code>[PrimaryKeyExtended]</code>, <code>[Indexed]</code>, <code>[MaxLengthUnbounded]</code>, <code>[EnumConstraint]</code>, <code>PropertyJson</code></td></tr>
+    <tr><td><code>Nullref.Common.EFFunctional</code></td><td>2026.1227.1929</td><td>DataStorage, Services.Core</td><td>Query helpers: <code>ThrowIfNotFoundAsync</code>, <code>ThrowIfExistsAsync</code>, <code>Mapper</code>, <code>ToListModel</code>, <code>ToPagedModel</code>, <code>ApplySort</code>, <code>WhereAnyMatch</code>, <code>WhereNotNull</code></td></tr>
+    <tr><td><code>Nullref.Common.DependencyInjection</code></td><td>2026.1227.1929</td><td>Services.Core</td><td><code>[ScopedLifetime]</code>, <code>IServiceInstaller</code>, <code>InstallServicesAllAssemblies</code></td></tr>
+    <tr><td><code>Nullref.Common.Caching</code></td><td>2026.1227.1929</td><td>Services.Core</td><td><code>ICacheProvider</code>, <code>MemoryCacheProvider</code> (the paged-count cache)</td></tr>
+    <tr><td><code>Nullref.Common.Logging</code></td><td>2026.1227.1929</td><td>Services.Core</td><td><code>LoggerContainer</code> and logging helpers</td></tr>
+    <tr><td><code>Nullref.Common.Serialization</code></td><td>2026.1227.1929</td><td>Infrastructure</td><td>JSON serialization helpers; imported globally by WebsiteApi</td></tr>
+    <tr><td><code>Nullref.Common.TextToQuery</code></td><td>2026.1227.1929</td><td>Services.Core</td><td>Text-to-expression query building; imported globally</td></tr>
+    <tr><td><code>Nullref.Common.SwaggerConfiguration</code></td><td>2026.1227.1929</td><td>WebsiteApi</td><td><code>SwaggerInfo</code> and the shared Swagger setup</td></tr>
+    <tr><td><code>Nullref.Common.SwaggerGeneration</code></td><td>2026.1227.1929</td><td>WebsiteApi.Tests</td><td>Spec generation for <code>ApiSpecTest</code></td></tr>
+    <tr><td><code>Nullref.Common.Testing</code></td><td>2026.1227.1929</td><td><b>nothing</b></td><td>Pinned but unreferenced</td></tr>
+    <tr><td><code>Nullref.Analyzers.CommandQueryGenerator</code></td><td>2026.1227.2027</td><td>Services.Core</td><td>Roslyn source generator: <code>[QueryMethod]</code>/<code>[CommandMethod]</code> → MediatR request records and handlers</td></tr>
+    <tr><td><code>Nullref.Geolocation.ApiGateway.ApiClient</code></td><td>2026.1227.2106</td><td>Services.Core</td><td>Generated <code>LocationClient</code> for the GeoLocation ApiGateway</td></tr>
+    <tr><td><code>Nullref.Docuparse.Models</code> / <code>.Parsing</code></td><td>2026.905.1205</td><td>Services.Core</td><td><code>ResumeStandardItem</code> object model and the parsing engine (<code>AddDocuparse()</code>)</td></tr>
+    <tr><td><code>Nullref.Docuparse.PdfUtils</code></td><td>2026.905.1205</td><td>(transitive)</td><td>Pinned because CPM needs a version for every package in the graph</td></tr>
+  </tbody>
+</table></div>
+<!-- MAINT: at a2605038 no source file in this repo calls into Nullref.Common.TextToQuery or Nullref.Common.Serialization directly (only global usings); they may be needed transitively by other Nullref packages. Descriptions of those two come from type names in the built DLLs, not from their source. Confirm before removing either. -->
+
+<h3 id="third-party-packages">Third-party packages</h3>
+<div class="table-wrap"><table class="tight">
+  <thead><tr><th>Area</th><th>Packages (version)</th><th>Used by</th></tr></thead>
+  <tbody>
+    <tr><td>EF Core</td><td>Microsoft.EntityFrameworkCore (+ .Design, .InMemory, .Relational) 10.0.5; Npgsql + Npgsql.EntityFrameworkCore.PostgreSQL 10.0.3; EFCore.NamingConventions 10.0.1</td><td>DataStorage, Migrations, MockData; InMemory in WebsiteApi and the tests</td></tr>
+    <tr><td>ASP.NET Core / OpenAPI</td><td>JwtBearer 10.0.5; Mvc.Versioning + ApiExplorer 5.1.0; Swashbuckle.AspNetCore (+ Annotations) 6.9.0; MicroElements.Swashbuckle.NodaTime 4.0.1; System.IdentityModel.Tokens.Jwt 8.19.1</td><td>WebsiteApi; JWT creation in Services.Core</td></tr>
+    <tr><td>CQRS</td><td>MediatR + MediatR.Extensions.Microsoft.DependencyInjection <b>11.1.0</b></td><td>Services.Core, WebsiteApi — pinned to the generator's 11.x handler shape</td></tr>
+    <tr><td>Time</td><td>NodaTime 3.3.7; NodaTime.Serialization.SystemTextJson 1.3.1</td><td>Infrastructure, Services.Core, WebsiteApi</td></tr>
+    <tr><td>Logging</td><td>Serilog.AspNetCore 9.0.0; Serilog.Extensions.Logging 10.0.0; Serilog.Formatting.Compact 3.0.0; Serilog.Settings.Configuration 10.0.1; Serilog.Sinks.Console 6.0.0</td><td>WebsiteApi, Migrations, TestHarness</td></tr>
+    <tr><td>Configuration</td><td>Microsoft.Extensions.Configuration (+ Json, CommandLine, EnvironmentVariables) 10.0.5; Microsoft.Extensions.Http 10.0.5</td><td>The two console apps; Http for the GeoLocation client</td></tr>
+    <tr><td>Other</td><td>HtmlSanitizer 9.0.892</td><td>Infrastructure</td></tr>
+    <tr><td>Test</td><td>xunit 2.9.3; xunit.runner.visualstudio 3.1.0; Microsoft.NET.Test.Sdk 18.3.0; Moq 4.18.4; Microsoft.AspNetCore.Mvc.Testing 10.0.5; coverlet 6.0.4</td><td>The three test projects</td></tr>
+    <tr><td>Website (npm)</td><td>react / react-dom ^18.3.1; react-router-dom ^6.30; dev: vite ^5.4, typescript ~5.6, vitest ^3.2, eslint 9, prettier 3, openapi-typescript ^7.13, @playwright/test ^1.63</td><td>Website</td></tr>
+  </tbody>
+</table></div>
+<!-- MAINT: versions copied from Directory.Packages.props and package.json at a2605038. Serilog.Formatting.Compact is referenced by WebsiteApi, Migrations and TestHarness csprojs even though TestHarness's appsettings uses the plain console sink. -->

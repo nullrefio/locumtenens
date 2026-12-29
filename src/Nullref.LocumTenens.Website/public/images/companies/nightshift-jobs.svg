@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 56" role="img">
+<rect width="240" height="56" rx="10" fill="#fff"/>
+<g fill="#4338ca"><path d="M30 6a22 22 0 1 0 20 30 18 18 0 0 1-20-30z"/></g>
+<text x="60" y="37" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#1f2937">NightShift</text>
+</svg>

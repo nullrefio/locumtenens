@@ -1,0 +1,3134 @@
+{
+ "disciplines": [
+  {
+   "code": "Physician",
+   "name": "Physician",
+   "longName": "Physician",
+   "slug": "physician",
+   "sortOrder": 1,
+   "isFeatured": true
+  },
+  {
+   "code": "NP",
+   "name": "NP",
+   "longName": "Nurse Practitioner",
+   "slug": "nurse-practitioner",
+   "sortOrder": 2,
+   "isFeatured": true
+  },
+  {
+   "code": "PA",
+   "name": "PA",
+   "longName": "Physician Assistant",
+   "slug": "physician-assistant",
+   "sortOrder": 3,
+   "isFeatured": true
+  },
+  {
+   "code": "CRNA",
+   "name": "CRNA",
+   "longName": "Certified Registered Nurse Anesthetist",
+   "slug": "crna",
+   "sortOrder": 4,
+   "isFeatured": true
+  },
+  {
+   "code": "CAA",
+   "name": "CAA",
+   "longName": "Certified Anesthesiologist Assistant",
+   "slug": "anesthesiologist-assistant",
+   "sortOrder": 5,
+   "isFeatured": true
+  },
+  {
+   "code": "DNP",
+   "name": "DNP",
+   "longName": "Doctor of Nursing Practice",
+   "slug": "dnp",
+   "sortOrder": 6,
+   "isFeatured": true
+  },
+  {
+   "code": "CNM",
+   "name": "CNM",
+   "longName": "Certified Nurse-Midwife",
+   "slug": "nurse-midwife",
+   "sortOrder": 7,
+   "isFeatured": true
+  },
+  {
+   "code": "CNS",
+   "name": "CNS",
+   "longName": "Clinical Nurse Specialist",
+   "slug": "clinical-nurse-specialist",
+   "sortOrder": 8,
+   "isFeatured": false
+  },
+  {
+   "code": "DNAP",
+   "name": "DNAP",
+   "longName": "Doctor of Nurse Anesthesia Practice",
+   "slug": "dnap",
+   "sortOrder": 9,
+   "isFeatured": false
+  },
+  {
+   "code": "PsyD",
+   "name": "PsyD",
+   "longName": "Doctor of Psychology",
+   "slug": "psyd",
+   "sortOrder": 10,
+   "isFeatured": true
+  },
+  {
+   "code": "PhD",
+   "name": "PhD",
+   "longName": "Doctor of Philosophy",
+   "slug": "phd",
+   "sortOrder": 11,
+   "isFeatured": false
+  },
+  {
+   "code": "LCSW",
+   "name": "LCSW",
+   "longName": "Licensed Clinical Social Worker",
+   "slug": "lcsw",
+   "sortOrder": 12,
+   "isFeatured": true
+  },
+  {
+   "code": "LMSW",
+   "name": "LMSW",
+   "longName": "Licensed Master Social Worker",
+   "slug": "lmsw",
+   "sortOrder": 13,
+   "isFeatured": false
+  },
+  {
+   "code": "LPC",
+   "name": "LPC",
+   "longName": "Licensed Professional Counselor",
+   "slug": "lpc",
+   "sortOrder": 14,
+   "isFeatured": true
+  },
+  {
+   "code": "LCPC",
+   "name": "LCPC",
+   "longName": "Licensed Clinical Professional Counselor",
+   "slug": "lcpc",
+   "sortOrder": 15,
+   "isFeatured": false
+  },
+  {
+   "code": "LMHC",
+   "name": "LMHC",
+   "longName": "Licensed Mental Health Counselor",
+   "slug": "lmhc",
+   "sortOrder": 16,
+   "isFeatured": false
+  },
+  {
+   "code": "LMFT",
+   "name": "LMFT",
+   "longName": "Licensed Marriage and Family Therapist",
+   "slug": "lmft",
+   "sortOrder": 17,
+   "isFeatured": false
+  },
+  {
+   "code": "BCBA",
+   "name": "BCBA",
+   "longName": "Board Certified Behavior Analyst",
+   "slug": "bcba",
+   "sortOrder": 18,
+   "isFeatured": false
+  },
+  {
+   "code": "AuD",
+   "name": "AuD",
+   "longName": "Doctor of Audiology",
+   "slug": "audiologist",
+   "sortOrder": 19,
+   "isFeatured": false
+  },
+  {
+   "code": "DDS",
+   "name": "DDS",
+   "longName": "Doctor of Dental Surgery",
+   "slug": "dds",
+   "sortOrder": 20,
+   "isFeatured": false
+  },
+  {
+   "code": "DMD",
+   "name": "DMD",
+   "longName": "Doctor of Dental Medicine",
+   "slug": "dmd",
+   "sortOrder": 21,
+   "isFeatured": false
+  },
+  {
+   "code": "RDH",
+   "name": "RDH",
+   "longName": "Registered Dental Hygienist",
+   "slug": "dental-hygienist",
+   "sortOrder": 22,
+   "isFeatured": false
+  },
+  {
+   "code": "DPM",
+   "name": "DPM",
+   "longName": "Doctor of Podiatric Medicine",
+   "slug": "podiatrist",
+   "sortOrder": 23,
+   "isFeatured": false
+  },
+  {
+   "code": "MP",
+   "name": "MP",
+   "longName": "Medical Physicist",
+   "slug": "medical-physicist",
+   "sortOrder": 24,
+   "isFeatured": false
+  },
+  {
+   "code": "CMD",
+   "name": "CMD",
+   "longName": "Certified Medical Dosimetrist",
+   "slug": "dosimetrist",
+   "sortOrder": 25,
+   "isFeatured": false
+  },
+  {
+   "code": "CCP",
+   "name": "CCP",
+   "longName": "Certified Clinical Perfusionist",
+   "slug": "perfusionist",
+   "sortOrder": 26,
+   "isFeatured": false
+  },
+  {
+   "code": "SFA",
+   "name": "SFA",
+   "longName": "Surgical First Assistant",
+   "slug": "surgical-first-assistant",
+   "sortOrder": 27,
+   "isFeatured": false
+  },
+  {
+   "code": "Assistant",
+   "name": "Assistant",
+   "longName": "Clinical Assistant",
+   "slug": "clinical-assistant",
+   "sortOrder": 28,
+   "isFeatured": false
+  },
+  {
+   "code": "Path Asst",
+   "name": "Path Asst",
+   "longName": "Pathologists' Assistant",
+   "slug": "pathologists-assistant",
+   "sortOrder": 29,
+   "isFeatured": false
+  },
+  {
+   "code": "EdD",
+   "name": "EdD",
+   "longName": "Doctor of Education",
+   "slug": "edd",
+   "sortOrder": 30,
+   "isFeatured": false
+  },
+  {
+   "code": "ScD",
+   "name": "ScD",
+   "longName": "Doctor of Science",
+   "slug": "scd",
+   "sortOrder": 31,
+   "isFeatured": false
+  },
+  {
+   "code": "QMP",
+   "name": "QMP",
+   "longName": "Qualified Mental Health Professional",
+   "slug": "qmp",
+   "sortOrder": 32,
+   "isFeatured": false
+  },
+  {
+   "code": "Student",
+   "name": "Student",
+   "longName": "Student",
+   "slug": "student",
+   "sortOrder": 33,
+   "isFeatured": false
+  },
+  {
+   "code": "Other",
+   "name": "Other",
+   "longName": "Other",
+   "slug": "other",
+   "sortOrder": 34,
+   "isFeatured": false
+  }
+ ],
+ "regions": [
+  {
+   "name": "Northeast",
+   "slug": "northeast",
+   "sortOrder": 1
+  },
+  {
+   "name": "Midwest",
+   "slug": "midwest",
+   "sortOrder": 2
+  },
+  {
+   "name": "South",
+   "slug": "south",
+   "sortOrder": 3
+  },
+  {
+   "name": "West",
+   "slug": "west",
+   "sortOrder": 4
+  },
+  {
+   "name": "Territories",
+   "slug": "territories",
+   "sortOrder": 5
+  },
+  {
+   "name": "Military",
+   "slug": "military",
+   "sortOrder": 6
+  }
+ ],
+ "jobTypes": [
+  {
+   "name": "Locum Tenens",
+   "slug": "locum-tenens",
+   "sortOrder": 1
+  },
+  {
+   "name": "Permanent",
+   "slug": "permanent",
+   "sortOrder": 2
+  },
+  {
+   "name": "Locum or Permanent",
+   "slug": "locum-or-permanent",
+   "sortOrder": 3
+  }
+ ],
+ "states": [
+  {
+   "name": "Alabama",
+   "abbr": "AL",
+   "slug": "alabama",
+   "regionName": "South",
+   "isJobLocation": true,
+   "cities": [
+    "Birmingham",
+    "Montgomery",
+    "Huntsville",
+    "Mobile"
+   ]
+  },
+  {
+   "name": "Alaska",
+   "abbr": "AK",
+   "slug": "alaska",
+   "regionName": "West",
+   "isJobLocation": true,
+   "cities": [
+    "Anchorage",
+    "Fairbanks",
+    "Juneau"
+   ]
+  },
+  {
+   "name": "American Samoa",
+   "abbr": "AS",
+   "slug": "american-samoa",
+   "regionName": "Territories",
+   "isJobLocation": false,
+   "cities": [
+    "Pago Pago"
+   ]
+  },
+  {
+   "name": "Arizona",
+   "abbr": "AZ",
+   "slug": "arizona",
+   "regionName": "West",
+   "isJobLocation": true,
+   "cities": [
+    "Phoenix",
+    "Tucson",
+    "Mesa",
+    "Flagstaff"
+   ]
+  },
+  {
+   "name": "Arkansas",
+   "abbr": "AR",
+   "slug": "arkansas",
+   "regionName": "South",
+   "isJobLocation": true,
+   "cities": [
+    "Little Rock",
+    "Fayetteville",
+    "Jonesboro",
+    "Fort Smith"
+   ]
+  },
+  {
+   "name": "Armed Forces Americas",
+   "abbr": "AA",
+   "slug": "armed-forces-americas",
+   "regionName": "Military",
+   "isJobLocation": false,
+   "cities": [
+    "APO"
+   ]
+  },
+  {
+   "name": "Armed Forces East",
+   "abbr": "AE",
+   "slug": "armed-forces-east",
+   "regionName": "Military",
+   "isJobLocation": false,
+   "cities": [
+    "APO"
+   ]
+  },
+  {
+   "name": "Armed Forces Pacific",
+   "abbr": "AP",
+   "slug": "armed-forces-pacific",
+   "regionName": "Military",
+   "isJobLocation": false,
+   "cities": [
+    "FPO"
+   ]
+  },
+  {
+   "name": "California",
+   "abbr": "CA",
+   "slug": "california",
+   "regionName": "West",
+   "isJobLocation": true,
+   "cities": [
+    "Los Angeles",
+    "San Diego",
+    "Sacramento",
+    "Fresno",
+    "Bakersfield"
+   ]
+  },
+  {
+   "name": "Colorado",
+   "abbr": "CO",
+   "slug": "colorado",
+   "regionName": "West",
+   "isJobLocation": true,
+   "cities": [
+    "Denver",
+    "Colorado Springs",
+    "Fort Collins",
+    "Pueblo"
+   ]
+  },
+  {
+   "name": "Connecticut",
+   "abbr": "CT",
+   "slug": "connecticut",
+   "regionName": "Northeast",
+   "isJobLocation": true,
+   "cities": [
+    "Hartford",
+    "New Haven",
+    "Stamford",
+    "Waterbury"
+   ]
+  },
+  {
+   "name": "Delaware",
+   "abbr": "DE",
+   "slug": "delaware",
+   "regionName": "South",
+   "isJobLocation": true,
+   "cities": [
+    "Wilmington",
+    "Dover",
+    "Newark"
+   ]
+  },
+  {
+   "name": "District of Columbia",
+   "abbr": "DC",
+   "slug": "district-of-columbia",
+   "regionName": "South",
+   "isJobLocation": true,
+   "cities": [
+    "Washington"
+   ]
+  },
+  {
+   "name": "Florida",
+   "abbr": "FL",
+   "slug": "florida",
+   "regionName": "South",
+   "isJobLocation": true,
+   "cities": [
+    "Miami",
+    "Tampa",
+    "Orlando",
+    "Jacksonville",
+    "Fort Myers"
+   ]
+  },
+  {
+   "name": "Georgia",
+   "abbr": "GA",
+   "slug": "georgia",
+   "regionName": "South",
+   "isJobLocation": true,
+   "cities": [
+    "Atlanta",
+    "Savannah",
+    "Augusta",
+    "Macon",
+    "Columbus"
+   ]
+  },
+  {
+   "name": "Guam",
+   "abbr": "GU",
+   "slug": "guam",
+   "regionName": "Territories",
+   "isJobLocation": false,
+   "cities": [
+    "Hagatna"
+   ]
+  },
+  {
+   "name": "Hawaii",
+   "abbr": "HI",
+   "slug": "hawaii",
+   "regionName": "West",
+   "isJobLocation": true,
+   "cities": [
+    "Honolulu",
+    "Hilo",
+    "Kailua"
+   ]
+  },
+  {
+   "name": "Idaho",
+   "abbr": "ID",
+   "slug": "idaho",
+   "regionName": "West",
+   "isJobLocation": true,
+   "cities": [
+    "Boise",
+    "Idaho Falls",
+    "Coeur d'Alene",
+    "Twin Falls"
+   ]
+  },
+  {
+   "name": "Illinois",
+   "abbr": "IL",
+   "slug": "illinois",
+   "regionName": "Midwest",
+   "isJobLocation": true,
+   "cities": [
+    "Chicago",
+    "Peoria",
+    "Springfield",
+    "Rockford"
+   ]
+  },
+  {
+   "name": "Indiana",
+   "abbr": "IN",
+   "slug": "indiana",
+   "regionName": "Midwest",
+   "isJobLocation": true,
+   "cities": [
+    "Indianapolis",
+    "Fort Wayne",
+    "Evansville",
+    "South Bend"
+   ]
+  },
+  {
+   "name": "Iowa",
+   "abbr": "IA",
+   "slug": "iowa",
+   "regionName": "Midwest",
+   "isJobLocation": true,
+   "cities": [
+    "Des Moines",
+    "Cedar Rapids",
+    "Davenport",
+    "Sioux City"
+   ]
+  },
+  {
+   "name": "Kansas",
+   "abbr": "KS",
+   "slug": "kansas",
+   "regionName": "Midwest",
+   "isJobLocation": true,
+   "cities": [
+    "Wichita",
+    "Overland Park",
+    "Topeka",
+    "Salina"
+   ]
+  },
+  {
+   "name": "Kentucky",
+   "abbr": "KY",
+   "slug": "kentucky",
+   "regionName": "South",
+   "isJobLocation": true,
+   "cities": [
+    "Louisville",
+    "Lexington",
+    "Bowling Green",
+    "Owensboro"
+   ]
+  },
+  {
+   "name": "Louisiana",
+   "abbr": "LA",
+   "slug": "louisiana",
+   "regionName": "South",
+   "isJobLocation": true,
+   "cities": [
+    "New Orleans",
+    "Baton Rouge",
+    "Lafayette",
+    "Shreveport"
+   ]
+  },
+  {
+   "name": "Maine",
+   "abbr": "ME",
+   "slug": "maine",
+   "regionName": "Northeast",
+   "isJobLocation": true,
+   "cities": [
+    "Portland",
+    "Bangor",
+    "Lewiston",
+    "Augusta"
+   ]
+  },
+  {
+   "name": "Maryland",
+   "abbr": "MD",
+   "slug": "maryland",
+   "regionName": "South",
+   "isJobLocation": true,
+   "cities": [
+    "Baltimore",
+    "Annapolis",
+    "Rockville",
+    "Frederick"
+   ]
+  },
+  {
+   "name": "Massachusetts",
+   "abbr": "MA",
+   "slug": "massachusetts",
+   "regionName": "Northeast",
+   "isJobLocation": true,
+   "cities": [
+    "Boston",
+    "Worcester",
+    "Springfield",
+    "Lowell"
+   ]
+  },
+  {
+   "name": "Michigan",
+   "abbr": "MI",
+   "slug": "michigan",
+   "regionName": "Midwest",
+   "isJobLocation": true,
+   "cities": [
+    "Detroit",
+    "Grand Rapids",
+    "Ann Arbor",
+    "Lansing",
+    "Traverse City"
+   ]
+  },
+  {
+   "name": "Minnesota",
+   "abbr": "MN",
+   "slug": "minnesota",
+   "regionName": "Midwest",
+   "isJobLocation": true,
+   "cities": [
+    "Minneapolis",
+    "Rochester",
+    "Duluth",
+    "St. Cloud"
+   ]
+  },
+  {
+   "name": "Mississippi",
+   "abbr": "MS",
+   "slug": "mississippi",
+   "regionName": "South",
+   "isJobLocation": true,
+   "cities": [
+    "Jackson",
+    "Gulfport",
+    "Hattiesburg",
+    "Tupelo"
+   ]
+  },
+  {
+   "name": "Missouri",
+   "abbr": "MO",
+   "slug": "missouri",
+   "regionName": "Midwest",
+   "isJobLocation": true,
+   "cities": [
+    "St. Louis",
+    "Kansas City",
+    "Springfield",
+    "Columbia"
+   ]
+  },
+  {
+   "name": "Montana",
+   "abbr": "MT",
+   "slug": "montana",
+   "regionName": "West",
+   "isJobLocation": true,
+   "cities": [
+    "Billings",
+    "Missoula",
+    "Bozeman",
+    "Great Falls"
+   ]
+  },
+  {
+   "name": "Nebraska",
+   "abbr": "NE",
+   "slug": "nebraska",
+   "regionName": "Midwest",
+   "isJobLocation": true,
+   "cities": [
+    "Omaha",
+    "Lincoln",
+    "Grand Island",
+    "Kearney"
+   ]
+  },
+  {
+   "name": "Nevada",
+   "abbr": "NV",
+   "slug": "nevada",
+   "regionName": "West",
+   "isJobLocation": true,
+   "cities": [
+    "Las Vegas",
+    "Reno",
+    "Henderson",
+    "Carson City"
+   ]
+  },
+  {
+   "name": "New Hampshire",
+   "abbr": "NH",
+   "slug": "new-hampshire",
+   "regionName": "Northeast",
+   "isJobLocation": true,
+   "cities": [
+    "Manchester",
+    "Nashua",
+    "Concord",
+    "Dover"
+   ]
+  },
+  {
+   "name": "New Jersey",
+   "abbr": "NJ",
+   "slug": "new-jersey",
+   "regionName": "Northeast",
+   "isJobLocation": true,
+   "cities": [
+    "Newark",
+    "Jersey City",
+    "Trenton",
+    "Camden"
+   ]
+  },
+  {
+   "name": "New Mexico",
+   "abbr": "NM",
+   "slug": "new-mexico",
+   "regionName": "West",
+   "isJobLocation": true,
+   "cities": [
+    "Albuquerque",
+    "Santa Fe",
+    "Las Cruces",
+    "Roswell"
+   ]
+  },
+  {
+   "name": "New York",
+   "abbr": "NY",
+   "slug": "new-york",
+   "regionName": "Northeast",
+   "isJobLocation": true,
+   "cities": [
+    "New York City",
+    "Buffalo",
+    "Rochester",
+    "Albany",
+    "Syracuse"
+   ]
+  },
+  {
+   "name": "North Carolina",
+   "abbr": "NC",
+   "slug": "north-carolina",
+   "regionName": "South",
+   "isJobLocation": true,
+   "cities": [
+    "Charlotte",
+    "Raleigh",
+    "Greensboro",
+    "Asheville",
+    "Wilmington"
+   ]
+  },
+  {
+   "name": "North Dakota",
+   "abbr": "ND",
+   "slug": "north-dakota",
+   "regionName": "Midwest",
+   "isJobLocation": true,
+   "cities": [
+    "Fargo",
+    "Bismarck",
+    "Grand Forks",
+    "Minot"
+   ]
+  },
+  {
+   "name": "Northern Mariana Islands",
+   "abbr": "MP",
+   "slug": "northern-mariana-islands",
+   "regionName": "Territories",
+   "isJobLocation": false,
+   "cities": [
+    "Saipan"
+   ]
+  },
+  {
+   "name": "Ohio",
+   "abbr": "OH",
+   "slug": "ohio",
+   "regionName": "Midwest",
+   "isJobLocation": true,
+   "cities": [
+    "Columbus",
+    "Cleveland",
+    "Cincinnati",
+    "Toledo",
+    "Dayton"
+   ]
+  },
+  {
+   "name": "Oklahoma",
+   "abbr": "OK",
+   "slug": "oklahoma",
+   "regionName": "South",
+   "isJobLocation": true,
+   "cities": [
+    "Oklahoma City",
+    "Tulsa",
+    "Norman",
+    "Lawton"
+   ]
+  },
+  {
+   "name": "Oregon",
+   "abbr": "OR",
+   "slug": "oregon",
+   "regionName": "West",
+   "isJobLocation": true,
+   "cities": [
+    "Portland",
+    "Eugene",
+    "Salem",
+    "Medford",
+    "Bend"
+   ]
+  },
+  {
+   "name": "Pennsylvania",
+   "abbr": "PA",
+   "slug": "pennsylvania",
+   "regionName": "Northeast",
+   "isJobLocation": true,
+   "cities": [
+    "Philadelphia",
+    "Pittsburgh",
+    "Harrisburg",
+    "Allentown",
+    "Erie"
+   ]
+  },
+  {
+   "name": "Puerto Rico",
+   "abbr": "PR",
+   "slug": "puerto-rico",
+   "regionName": "Territories",
+   "isJobLocation": false,
+   "cities": [
+    "San Juan",
+    "Ponce"
+   ]
+  },
+  {
+   "name": "Rhode Island",
+   "abbr": "RI",
+   "slug": "rhode-island",
+   "regionName": "Northeast",
+   "isJobLocation": true,
+   "cities": [
+    "Providence",
+    "Warwick",
+    "Newport"
+   ]
+  },
+  {
+   "name": "South Carolina",
+   "abbr": "SC",
+   "slug": "south-carolina",
+   "regionName": "South",
+   "isJobLocation": true,
+   "cities": [
+    "Columbia",
+    "Charleston",
+    "Greenville",
+    "Myrtle Beach"
+   ]
+  },
+  {
+   "name": "South Dakota",
+   "abbr": "SD",
+   "slug": "south-dakota",
+   "regionName": "Midwest",
+   "isJobLocation": true,
+   "cities": [
+    "Sioux Falls",
+    "Rapid City",
+    "Aberdeen",
+    "Brookings"
+   ]
+  },
+  {
+   "name": "Tennessee",
+   "abbr": "TN",
+   "slug": "tennessee",
+   "regionName": "South",
+   "isJobLocation": true,
+   "cities": [
+    "Nashville",
+    "Memphis",
+    "Knoxville",
+    "Chattanooga"
+   ]
+  },
+  {
+   "name": "Texas",
+   "abbr": "TX",
+   "slug": "texas",
+   "regionName": "South",
+   "isJobLocation": true,
+   "cities": [
+    "Houston",
+    "Dallas",
+    "Austin",
+    "San Antonio",
+    "El Paso",
+    "Lubbock"
+   ]
+  },
+  {
+   "name": "Utah",
+   "abbr": "UT",
+   "slug": "utah",
+   "regionName": "West",
+   "isJobLocation": true,
+   "cities": [
+    "Salt Lake City",
+    "Provo",
+    "Ogden",
+    "St. George"
+   ]
+  },
+  {
+   "name": "Vermont",
+   "abbr": "VT",
+   "slug": "vermont",
+   "regionName": "Northeast",
+   "isJobLocation": true,
+   "cities": [
+    "Burlington",
+    "Montpelier",
+    "Rutland"
+   ]
+  },
+  {
+   "name": "Virgin Islands",
+   "abbr": "VI",
+   "slug": "virgin-islands",
+   "regionName": "Territories",
+   "isJobLocation": false,
+   "cities": [
+    "Charlotte Amalie"
+   ]
+  },
+  {
+   "name": "Virginia",
+   "abbr": "VA",
+   "slug": "virginia",
+   "regionName": "South",
+   "isJobLocation": true,
+   "cities": [
+    "Richmond",
+    "Virginia Beach",
+    "Norfolk",
+    "Roanoke",
+    "Charlottesville"
+   ]
+  },
+  {
+   "name": "Washington",
+   "abbr": "WA",
+   "slug": "washington",
+   "regionName": "West",
+   "isJobLocation": true,
+   "cities": [
+    "Seattle",
+    "Spokane",
+    "Tacoma",
+    "Vancouver",
+    "Yakima"
+   ]
+  },
+  {
+   "name": "West Virginia",
+   "abbr": "WV",
+   "slug": "west-virginia",
+   "regionName": "South",
+   "isJobLocation": true,
+   "cities": [
+    "Charleston",
+    "Morgantown",
+    "Huntington",
+    "Parkersburg"
+   ]
+  },
+  {
+   "name": "Wisconsin",
+   "abbr": "WI",
+   "slug": "wisconsin",
+   "regionName": "Midwest",
+   "isJobLocation": true,
+   "cities": [
+    "Milwaukee",
+    "Madison",
+    "Green Bay",
+    "Appleton"
+   ]
+  },
+  {
+   "name": "Wyoming",
+   "abbr": "WY",
+   "slug": "wyoming",
+   "regionName": "West",
+   "isJobLocation": true,
+   "cities": [
+    "Cheyenne",
+    "Casper",
+    "Laramie",
+    "Gillette"
+   ]
+  }
+ ],
+ "specialties": [
+  {
+   "name": "Abdominal Radiology",
+   "slug": "abdominal-radiology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Abdominal Surgery",
+   "slug": "abdominal-surgery",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Addiction Medicine",
+   "slug": "addiction-medicine",
+   "disciplineCode": "Physician",
+   "demandWeight": 7,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.AdvancedPractice"
+  },
+  {
+   "name": "Addiction Psychiatry",
+   "slug": "addiction-psychiatry",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Administration",
+   "slug": "administration",
+   "disciplineCode": "Other",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Adolescent Medicine",
+   "slug": "adolescent-medicine",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Adult Cardiac Anesthesiology",
+   "slug": "adult-cardiac-anesthesiology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.Anesthesia"
+  },
+  {
+   "name": "Adult Congenital Heart Disease",
+   "slug": "adult-congenital-heart-disease",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Adult Reconstructive Orthopedics",
+   "slug": "adult-reconstructive-orthopedics",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Advanced Heart Failure and Transplant Cardiology",
+   "slug": "advanced-heart-failure-and-transplant-cardiology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Aerospace Medicine",
+   "slug": "aerospace-medicine",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Allergy",
+   "slug": "allergy",
+   "disciplineCode": "Physician",
+   "demandWeight": 8,
+   "isFeatured": true,
+   "flags": "SpecialtyFlags.AdvancedPractice"
+  },
+  {
+   "name": "Allergy/Immunology",
+   "slug": "allergy-immunology",
+   "disciplineCode": "Physician",
+   "demandWeight": 7,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.AdvancedPractice"
+  },
+  {
+   "name": "Anatomic Pathology",
+   "slug": "anatomic-pathology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Anatomic/Clinical Pathology",
+   "slug": "anatomic-clinical-pathology",
+   "disciplineCode": "Physician",
+   "demandWeight": 6,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Anesthesiology",
+   "slug": "anesthesiology",
+   "disciplineCode": "Physician",
+   "demandWeight": 22,
+   "isFeatured": true,
+   "flags": "SpecialtyFlags.Anesthesia"
+  },
+  {
+   "name": "Anesthesiology Critical Care Medicine",
+   "slug": "anesthesiology-critical-care-medicine",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.Anesthesia"
+  },
+  {
+   "name": "Anterior Segment",
+   "slug": "anterior-segment",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Applied Behavioral Analysis",
+   "slug": "applied-behavioral-analysis",
+   "disciplineCode": "BCBA",
+   "demandWeight": 4,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Behavioral and Cognitive Psychology",
+   "slug": "behavioral-and-cognitive-psychology",
+   "disciplineCode": "PsyD",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Bloodbanking/Transfusion Medicine",
+   "slug": "bloodbanking-transfusion-medicine",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Brain Injury Medicine",
+   "slug": "brain-injury-medicine",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Breast Surgery",
+   "slug": "breast-surgery",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Burn Surgery",
+   "slug": "burn-surgery",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Cardiac Electrophysiology",
+   "slug": "cardiac-electrophysiology",
+   "disciplineCode": "Physician",
+   "demandWeight": 5,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Cardiothoracic Radiology",
+   "slug": "cardiothoracic-radiology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Cardiothoracic Surgery",
+   "slug": "cardiothoracic-surgery",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Cardiovascular Diseases",
+   "slug": "cardiovascular-diseases",
+   "disciplineCode": "Physician",
+   "demandWeight": 13,
+   "isFeatured": true,
+   "flags": "SpecialtyFlags.AdvancedPractice"
+  },
+  {
+   "name": "Career Counseling",
+   "slug": "career-counseling",
+   "disciplineCode": "LPC",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Chemical Pathology",
+   "slug": "chemical-pathology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Child & Adolescent Psychiatry",
+   "slug": "child-and-adolescent-psychiatry",
+   "disciplineCode": "Physician",
+   "demandWeight": 9,
+   "isFeatured": true,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Child & Adolescent Social Work",
+   "slug": "child-and-adolescent-social-work",
+   "disciplineCode": "LCSW",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Child & Family Welfare",
+   "slug": "child-and-family-welfare",
+   "disciplineCode": "LCSW",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Child Abuse Pediatrics",
+   "slug": "child-abuse-pediatrics",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Child Neurology",
+   "slug": "child-neurology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Clinical & Lab Derm Immunology",
+   "slug": "clinical-and-lab-derm-immunology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Clinical Audiology",
+   "slug": "clinical-audiology",
+   "disciplineCode": "AuD",
+   "demandWeight": 4,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Clinical Biochemical Genetics",
+   "slug": "clinical-biochemical-genetics",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Clinical Child and Adolescent Psychology",
+   "slug": "clinical-child-and-adolescent-psychology",
+   "disciplineCode": "PsyD",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Clinical Counseling",
+   "slug": "clinical-counseling",
+   "disciplineCode": "LPC",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Clinical Cytogenetics",
+   "slug": "clinical-cytogenetics",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Clinical Genetics",
+   "slug": "clinical-genetics",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Clinical Health Psychology",
+   "slug": "clinical-health-psychology",
+   "disciplineCode": "PsyD",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Clinical Informatics",
+   "slug": "clinical-informatics",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Clinical Lab Immunology & Allergy",
+   "slug": "clinical-lab-immunology-and-allergy",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Clinical Mental Health Counseling",
+   "slug": "clinical-mental-health-counseling",
+   "disciplineCode": "LPC",
+   "demandWeight": 5,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Clinical Molecular Genetics",
+   "slug": "clinical-molecular-genetics",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Clinical Neurophysiology",
+   "slug": "clinical-neurophysiology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Clinical Neuropsychology",
+   "slug": "clinical-neuropsychology",
+   "disciplineCode": "PsyD",
+   "demandWeight": 4,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Clinical Pathology",
+   "slug": "clinical-pathology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Clinical Psychopharmacology",
+   "slug": "clinical-psychopharmacology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Clinical Social Work",
+   "slug": "clinical-social-work",
+   "disciplineCode": "LCSW",
+   "demandWeight": 5,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Clinical/Laboratory Immunology",
+   "slug": "clinical-laboratory-immunology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Cochlear Implant Audiology",
+   "slug": "cochlear-implant-audiology",
+   "disciplineCode": "AuD",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Colon & Rectal Surgery",
+   "slug": "colon-and-rectal-surgery",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Community Organizing/Welfare",
+   "slug": "community-organizing-welfare",
+   "disciplineCode": "LCSW",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Complex Family Planning",
+   "slug": "complex-family-planning",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Comprehensive Ophthalmology",
+   "slug": "comprehensive-ophthalmology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Congenital Cardiac Surgery",
+   "slug": "congenital-cardiac-surgery",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Consultation-Liaison Psychiatry",
+   "slug": "consultation-liaison-psychiatry",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Cosmetic Surgery",
+   "slug": "cosmetic-surgery",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Counseling Psychology",
+   "slug": "counseling-psychology",
+   "disciplineCode": "PsyD",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Couple and Family Psychology",
+   "slug": "couple-and-family-psychology",
+   "disciplineCode": "PsyD",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Couples Therapy",
+   "slug": "couples-therapy",
+   "disciplineCode": "LPC",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Craniofacial Surgery",
+   "slug": "craniofacial-surgery",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Criminal Justice/Corrections",
+   "slug": "criminal-justice-corrections",
+   "disciplineCode": "LCSW",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Crisis Social Work",
+   "slug": "crisis-social-work",
+   "disciplineCode": "LCSW",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Critical Care Medicine",
+   "slug": "critical-care-medicine",
+   "disciplineCode": "Physician",
+   "demandWeight": 11,
+   "isFeatured": true,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Cytopathology",
+   "slug": "cytopathology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Dermatologic Surgery",
+   "slug": "dermatologic-surgery",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Dermatology",
+   "slug": "dermatology",
+   "disciplineCode": "Physician",
+   "demandWeight": 11,
+   "isFeatured": true,
+   "flags": "SpecialtyFlags.AdvancedPractice"
+  },
+  {
+   "name": "Dermatopathology",
+   "slug": "dermatopathology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Developmental-Behavioral Pediatrics",
+   "slug": "developmental-behavioral-pediatrics",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Diabetes",
+   "slug": "diabetes",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.AdvancedPractice"
+  },
+  {
+   "name": "Diagnostic Radiology",
+   "slug": "diagnostic-radiology",
+   "disciplineCode": "Physician",
+   "demandWeight": 9,
+   "isFeatured": true,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Dosimetry",
+   "slug": "dosimetry",
+   "disciplineCode": "CMD",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Emergency Medical Services",
+   "slug": "emergency-medical-services",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Emergency Medicine",
+   "slug": "emergency-medicine",
+   "disciplineCode": "Physician",
+   "demandWeight": 28,
+   "isFeatured": true,
+   "flags": "SpecialtyFlags.AdvancedPractice"
+  },
+  {
+   "name": "Emergency Radiology",
+   "slug": "emergency-radiology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Endocrinology",
+   "slug": "endocrinology",
+   "disciplineCode": "Physician",
+   "demandWeight": 8,
+   "isFeatured": true,
+   "flags": "SpecialtyFlags.AdvancedPractice"
+  },
+  {
+   "name": "Endodontics",
+   "slug": "endodontics",
+   "disciplineCode": "DDS",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Endovascular Neurosurgery",
+   "slug": "endovascular-neurosurgery",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Epilepsy",
+   "slug": "epilepsy",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Facial Plastic Surgery",
+   "slug": "facial-plastic-surgery",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Family Practice",
+   "slug": "family-practice",
+   "disciplineCode": "Physician",
+   "demandWeight": 30,
+   "isFeatured": true,
+   "flags": "SpecialtyFlags.AdvancedPractice"
+  },
+  {
+   "name": "Female Pelvic Medicine and Reconstructive Surgery",
+   "slug": "female-pelvic-medicine-and-reconstructive-surgery",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Foot & Ankle Orthopedics",
+   "slug": "foot-and-ankle-orthopedics",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Forensic Pathology",
+   "slug": "forensic-pathology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Forensic Psychiatry",
+   "slug": "forensic-psychiatry",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Forensic Psychology",
+   "slug": "forensic-psychology",
+   "disciplineCode": "PsyD",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Forensic Social Work",
+   "slug": "forensic-social-work",
+   "disciplineCode": "LCSW",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Gastroenterology",
+   "slug": "gastroenterology",
+   "disciplineCode": "Physician",
+   "demandWeight": 12,
+   "isFeatured": true,
+   "flags": "SpecialtyFlags.AdvancedPractice"
+  },
+  {
+   "name": "General Dentistry",
+   "slug": "general-dentistry",
+   "disciplineCode": "DDS",
+   "demandWeight": 4,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "General Practice",
+   "slug": "general-practice",
+   "disciplineCode": "Physician",
+   "demandWeight": 10,
+   "isFeatured": true,
+   "flags": "SpecialtyFlags.AdvancedPractice"
+  },
+  {
+   "name": "General Preventive Medicine",
+   "slug": "general-preventive-medicine",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "General Surgery",
+   "slug": "general-surgery",
+   "disciplineCode": "Physician",
+   "demandWeight": 15,
+   "isFeatured": true,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Geriatric Audiology",
+   "slug": "geriatric-audiology",
+   "disciplineCode": "AuD",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Geriatric Medicine - FP",
+   "slug": "geriatric-medicine-fp",
+   "disciplineCode": "Physician",
+   "demandWeight": 6,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.AdvancedPractice"
+  },
+  {
+   "name": "Geriatric Medicine - IM",
+   "slug": "geriatric-medicine-im",
+   "disciplineCode": "Physician",
+   "demandWeight": 6,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.AdvancedPractice"
+  },
+  {
+   "name": "Geriatric Psychiatry",
+   "slug": "geriatric-psychiatry",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Gerontology",
+   "slug": "gerontology",
+   "disciplineCode": "LCSW",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Geropsychology",
+   "slug": "geropsychology",
+   "disciplineCode": "PsyD",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Glaucoma",
+   "slug": "glaucoma",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Group Therapy",
+   "slug": "group-therapy",
+   "disciplineCode": "LPC",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Gynecological Oncology",
+   "slug": "gynecological-oncology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Gynecology",
+   "slug": "gynecology",
+   "disciplineCode": "Physician",
+   "demandWeight": 5,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Hand Surgery",
+   "slug": "hand-surgery",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Head & Neck Surgery",
+   "slug": "head-and-neck-surgery",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Healthcare & Hospice Social Work",
+   "slug": "healthcare-and-hospice-social-work",
+   "disciplineCode": "LCSW",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Hearing Aid Specialist",
+   "slug": "hearing-aid-specialist",
+   "disciplineCode": "AuD",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Hematology",
+   "slug": "hematology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Hematology/Oncology",
+   "slug": "hematology-oncology",
+   "disciplineCode": "Physician",
+   "demandWeight": 8,
+   "isFeatured": true,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Hematopathology",
+   "slug": "hematopathology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Hepatology",
+   "slug": "hepatology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Hospice and Palliative Care",
+   "slug": "hospice-and-palliative-care",
+   "disciplineCode": "Physician",
+   "demandWeight": 6,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.AdvancedPractice"
+  },
+  {
+   "name": "Hospitalist",
+   "slug": "hospitalist",
+   "disciplineCode": "Physician",
+   "demandWeight": 26,
+   "isFeatured": true,
+   "flags": "SpecialtyFlags.AdvancedPractice"
+  },
+  {
+   "name": "IM/Pediatrics",
+   "slug": "im-pediatrics",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Immunology",
+   "slug": "immunology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Industrial/Organizational Psychology",
+   "slug": "industrial-organizational-psychology",
+   "disciplineCode": "PsyD",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Infectious Disease",
+   "slug": "infectious-disease",
+   "disciplineCode": "Physician",
+   "demandWeight": 8,
+   "isFeatured": true,
+   "flags": "SpecialtyFlags.AdvancedPractice"
+  },
+  {
+   "name": "Internal Medicine",
+   "slug": "internal-medicine",
+   "disciplineCode": "Physician",
+   "demandWeight": 24,
+   "isFeatured": true,
+   "flags": "SpecialtyFlags.AdvancedPractice"
+  },
+  {
+   "name": "Internal Medicine-Critical Care Medicine",
+   "slug": "internal-medicine-critical-care-medicine",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Interventional Cardiology",
+   "slug": "interventional-cardiology",
+   "disciplineCode": "Physician",
+   "demandWeight": 5,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Interventional Neurology",
+   "slug": "interventional-neurology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Interventional Radiology and Diagnostic Radiology",
+   "slug": "interventional-radiology-and-diagnostic-radiology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "LGBTQIA+ Identities",
+   "slug": "lgbtqia-plus-identities",
+   "disciplineCode": "LPC",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Marriage & Family Therapy",
+   "slug": "marriage-and-family-therapy",
+   "disciplineCode": "LPC",
+   "demandWeight": 4,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Maternal & Fetal Medicine",
+   "slug": "maternal-and-fetal-medicine",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Medical Genetics",
+   "slug": "medical-genetics",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Medical Microbiology",
+   "slug": "medical-microbiology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Medical Oncology",
+   "slug": "medical-oncology",
+   "disciplineCode": "Physician",
+   "demandWeight": 8,
+   "isFeatured": true,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Medical Physics (Diagnostic/Nuclear/Therapeutic)",
+   "slug": "medical-physics-diagnostic-nuclear-therapeutic",
+   "disciplineCode": "MP",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Medical Retina",
+   "slug": "medical-retina",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Medical Toxicology",
+   "slug": "medical-toxicology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Mental Health & Substance Abuse",
+   "slug": "mental-health-and-substance-abuse",
+   "disciplineCode": "LPC",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Molecular Genetic Pathology",
+   "slug": "molecular-genetic-pathology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Musculoskeletal Oncology",
+   "slug": "musculoskeletal-oncology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Musculoskeletal Radiology",
+   "slug": "musculoskeletal-radiology",
+   "disciplineCode": "Physician",
+   "demandWeight": 4,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Neonatal-Perinatal Medicine",
+   "slug": "neonatal-perinatal-medicine",
+   "disciplineCode": "Physician",
+   "demandWeight": 6,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Nephrology",
+   "slug": "nephrology",
+   "disciplineCode": "Physician",
+   "demandWeight": 10,
+   "isFeatured": true,
+   "flags": "SpecialtyFlags.AdvancedPractice"
+  },
+  {
+   "name": "Neurocritical Care",
+   "slug": "neurocritical-care",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Neurodevelopmental Disabilities",
+   "slug": "neurodevelopmental-disabilities",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Neurointerventional Radiology",
+   "slug": "neurointerventional-radiology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Neurological Surgery",
+   "slug": "neurological-surgery",
+   "disciplineCode": "Physician",
+   "demandWeight": 7,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Neurology",
+   "slug": "neurology",
+   "disciplineCode": "Physician",
+   "demandWeight": 12,
+   "isFeatured": true,
+   "flags": "SpecialtyFlags.AdvancedPractice"
+  },
+  {
+   "name": "Neurology/Diag Rad/Neuroradiology",
+   "slug": "neurology-diag-rad-neuroradiology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Neuromuscular Medicine",
+   "slug": "neuromuscular-medicine",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Neuro-Ophthalmology",
+   "slug": "neuro-ophthalmology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Neuropathology",
+   "slug": "neuropathology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Neuroradiology",
+   "slug": "neuroradiology",
+   "disciplineCode": "Physician",
+   "demandWeight": 5,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Nuclear Cardiology",
+   "slug": "nuclear-cardiology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Nuclear Medicine",
+   "slug": "nuclear-medicine",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Nuclear Radiology",
+   "slug": "nuclear-radiology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Nutrition",
+   "slug": "nutrition",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.AdvancedPractice"
+  },
+  {
+   "name": "Obstetric Critical Care Medicine",
+   "slug": "obstetric-critical-care-medicine",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Obstetrics",
+   "slug": "obstetrics",
+   "disciplineCode": "Physician",
+   "demandWeight": 5,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Obstetrics & Gynecology",
+   "slug": "obstetrics-and-gynecology",
+   "disciplineCode": "Physician",
+   "demandWeight": 16,
+   "isFeatured": true,
+   "flags": "SpecialtyFlags.AdvancedPractice"
+  },
+  {
+   "name": "Occupational Medicine",
+   "slug": "occupational-medicine",
+   "disciplineCode": "Physician",
+   "demandWeight": 6,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.AdvancedPractice"
+  },
+  {
+   "name": "Oculoplastic",
+   "slug": "oculoplastic",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Ophthalmic Trauma",
+   "slug": "ophthalmic-trauma",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Ophthalmology",
+   "slug": "ophthalmology",
+   "disciplineCode": "Physician",
+   "demandWeight": 9,
+   "isFeatured": true,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Oral & Maxillofacial Surgery",
+   "slug": "oral-and-maxillofacial-surgery",
+   "disciplineCode": "DDS",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Orthodontics",
+   "slug": "orthodontics",
+   "disciplineCode": "DDS",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Orthopedic Hand Surgery",
+   "slug": "orthopedic-hand-surgery",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Orthopedic Surgery",
+   "slug": "orthopedic-surgery",
+   "disciplineCode": "Physician",
+   "demandWeight": 14,
+   "isFeatured": true,
+   "flags": "SpecialtyFlags.AdvancedPractice"
+  },
+  {
+   "name": "Orthopedic Trauma Surgery",
+   "slug": "orthopedic-trauma-surgery",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Otolaryngology",
+   "slug": "otolaryngology",
+   "disciplineCode": "Physician",
+   "demandWeight": 9,
+   "isFeatured": true,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Otology",
+   "slug": "otology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Otology/Neurotology",
+   "slug": "otology-neurotology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Pain Management",
+   "slug": "pain-management",
+   "disciplineCode": "Physician",
+   "demandWeight": 10,
+   "isFeatured": true,
+   "flags": "SpecialtyFlags.AdvancedPractice"
+  },
+  {
+   "name": "Pain Medicine",
+   "slug": "pain-medicine",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Pediatric Allergy",
+   "slug": "pediatric-allergy",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Pediatric Anesthesiology",
+   "slug": "pediatric-anesthesiology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.Anesthesia"
+  },
+  {
+   "name": "Pediatric Audiology",
+   "slug": "pediatric-audiology",
+   "disciplineCode": "AuD",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Pediatric Cardiology",
+   "slug": "pediatric-cardiology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Pediatric Cardiothoracic Surgery",
+   "slug": "pediatric-cardiothoracic-surgery",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Pediatric Clinical & Lab Immunology",
+   "slug": "pediatric-clinical-and-lab-immunology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Pediatric Critical Care Medicine",
+   "slug": "pediatric-critical-care-medicine",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Pediatric Dentistry",
+   "slug": "pediatric-dentistry",
+   "disciplineCode": "DDS",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Pediatric Dermatology",
+   "slug": "pediatric-dermatology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Pediatric Emergency Medicine",
+   "slug": "pediatric-emergency-medicine",
+   "disciplineCode": "Physician",
+   "demandWeight": 6,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Pediatric Endocrinology",
+   "slug": "pediatric-endocrinology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Pediatric Gastroenterology",
+   "slug": "pediatric-gastroenterology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Pediatric Hematology/Oncology",
+   "slug": "pediatric-hematology-oncology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Pediatric Hospitalist",
+   "slug": "pediatric-hospitalist",
+   "disciplineCode": "Physician",
+   "demandWeight": 6,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Pediatric Infectious Disease",
+   "slug": "pediatric-infectious-disease",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Pediatric Medical Toxicology",
+   "slug": "pediatric-medical-toxicology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Pediatric Nephrology",
+   "slug": "pediatric-nephrology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Pediatric Ophthalmology",
+   "slug": "pediatric-ophthalmology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Pediatric Orthopedics",
+   "slug": "pediatric-orthopedics",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Pediatric Otolaryngology",
+   "slug": "pediatric-otolaryngology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Pediatric Pathology",
+   "slug": "pediatric-pathology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Pediatric Pulmonology",
+   "slug": "pediatric-pulmonology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Pediatric Radiology",
+   "slug": "pediatric-radiology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Pediatric Rehabilitation Medicine",
+   "slug": "pediatric-rehabilitation-medicine",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Pediatric Rheumatology",
+   "slug": "pediatric-rheumatology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Pediatric Surgery",
+   "slug": "pediatric-surgery",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Pediatric Surgery - Neurological",
+   "slug": "pediatric-surgery-neurological",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Pediatric Transplant Hepatology",
+   "slug": "pediatric-transplant-hepatology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Pediatric Urology",
+   "slug": "pediatric-urology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Pediatrics",
+   "slug": "pediatrics",
+   "disciplineCode": "Physician",
+   "demandWeight": 16,
+   "isFeatured": true,
+   "flags": "SpecialtyFlags.AdvancedPractice"
+  },
+  {
+   "name": "Periodontics",
+   "slug": "periodontics",
+   "disciplineCode": "DDS",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Physical Medicine & Rehabilitation",
+   "slug": "physical-medicine-and-rehabilitation",
+   "disciplineCode": "Physician",
+   "demandWeight": 10,
+   "isFeatured": true,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Plastic Surgery",
+   "slug": "plastic-surgery",
+   "disciplineCode": "Physician",
+   "demandWeight": 6,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Plastic Surgery within Head & Neck",
+   "slug": "plastic-surgery-within-head-and-neck",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Podiatry",
+   "slug": "podiatry",
+   "disciplineCode": "DPM",
+   "demandWeight": 6,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Police & Public Safety Psychology",
+   "slug": "police-and-public-safety-psychology",
+   "disciplineCode": "PsyD",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Proctology",
+   "slug": "proctology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Prosthodontics",
+   "slug": "prosthodontics",
+   "disciplineCode": "DDS",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Psychiatry",
+   "slug": "psychiatry",
+   "disciplineCode": "Physician",
+   "demandWeight": 26,
+   "isFeatured": true,
+   "flags": "SpecialtyFlags.AdvancedPractice"
+  },
+  {
+   "name": "Psychoanalysis",
+   "slug": "psychoanalysis",
+   "disciplineCode": "PsyD",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Psychology",
+   "slug": "psychology",
+   "disciplineCode": "PsyD",
+   "demandWeight": 5,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Public Health & General Prev. Med",
+   "slug": "public-health-and-general-prev-med",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Pulmonary Critical Care Medicine",
+   "slug": "pulmonary-critical-care-medicine",
+   "disciplineCode": "Physician",
+   "demandWeight": 11,
+   "isFeatured": true,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Pulmonary Disease",
+   "slug": "pulmonary-disease",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.AdvancedPractice"
+  },
+  {
+   "name": "Radiation Oncology",
+   "slug": "radiation-oncology",
+   "disciplineCode": "Physician",
+   "demandWeight": 7,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Radiological Physics",
+   "slug": "radiological-physics",
+   "disciplineCode": "MP",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Radiology",
+   "slug": "radiology",
+   "disciplineCode": "Physician",
+   "demandWeight": 18,
+   "isFeatured": true,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Refractive Ophthalmology",
+   "slug": "refractive-ophthalmology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Rehabilitation Counseling",
+   "slug": "rehabilitation-counseling",
+   "disciplineCode": "LPC",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Rehabilitation Psychology",
+   "slug": "rehabilitation-psychology",
+   "disciplineCode": "PsyD",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Reproductive Endocrinology",
+   "slug": "reproductive-endocrinology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Rheumatology",
+   "slug": "rheumatology",
+   "disciplineCode": "Physician",
+   "demandWeight": 8,
+   "isFeatured": true,
+   "flags": "SpecialtyFlags.AdvancedPractice"
+  },
+  {
+   "name": "School Counseling",
+   "slug": "school-counseling",
+   "disciplineCode": "LPC",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "School Psychology",
+   "slug": "school-psychology",
+   "disciplineCode": "PsyD",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "School Social Work",
+   "slug": "school-social-work",
+   "disciplineCode": "LCSW",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Selective Pathology",
+   "slug": "selective-pathology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Sleep Medicine",
+   "slug": "sleep-medicine",
+   "disciplineCode": "Physician",
+   "demandWeight": 6,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.AdvancedPractice"
+  },
+  {
+   "name": "Spinal Cord Injury",
+   "slug": "spinal-cord-injury",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Spine Surgery",
+   "slug": "spine-surgery",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Sports Medicine - (PM & R)",
+   "slug": "sports-medicine-pm-and-r",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Sports Medicine - EM",
+   "slug": "sports-medicine-em",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Sports Medicine - FP",
+   "slug": "sports-medicine-fp",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Sports Medicine - Orthopedics",
+   "slug": "sports-medicine-orthopedics",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Sports Medicine - Pediatric",
+   "slug": "sports-medicine-pediatric",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Sports Medicine-IM",
+   "slug": "sports-medicine-im",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Substance Abuse & Addiction Counseling",
+   "slug": "substance-abuse-and-addiction-counseling",
+   "disciplineCode": "LPC",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Surgical Critical Care",
+   "slug": "surgical-critical-care",
+   "disciplineCode": "Physician",
+   "demandWeight": 5,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Surgical Oncology",
+   "slug": "surgical-oncology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Thoracic Surgery",
+   "slug": "thoracic-surgery",
+   "disciplineCode": "Physician",
+   "demandWeight": 5,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Transplant Hepatology",
+   "slug": "transplant-hepatology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Transplant Surgery",
+   "slug": "transplant-surgery",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Trauma",
+   "slug": "trauma",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Trauma Surgery",
+   "slug": "trauma-surgery",
+   "disciplineCode": "Physician",
+   "demandWeight": 5,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Undersea & Hyperbaric Medicine",
+   "slug": "undersea-and-hyperbaric-medicine",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Urgent Care",
+   "slug": "urgent-care",
+   "disciplineCode": "Physician",
+   "demandWeight": 15,
+   "isFeatured": true,
+   "flags": "SpecialtyFlags.AdvancedPractice"
+  },
+  {
+   "name": "Urogynecology",
+   "slug": "urogynecology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Urological Surgery",
+   "slug": "urological-surgery",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Urology",
+   "slug": "urology",
+   "disciplineCode": "Physician",
+   "demandWeight": 11,
+   "isFeatured": true,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Uveitis",
+   "slug": "uveitis",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Vascular Medicine",
+   "slug": "vascular-medicine",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Vascular Neurology",
+   "slug": "vascular-neurology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Vascular Surgery",
+   "slug": "vascular-surgery",
+   "disciplineCode": "Physician",
+   "demandWeight": 7,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Vascular/Interventional Radiology",
+   "slug": "vascular-interventional-radiology",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Vitreoretinal",
+   "slug": "vitreoretinal",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Women's Imaging",
+   "slug": "women-s-imaging",
+   "disciplineCode": "Physician",
+   "demandWeight": 1,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.None"
+  },
+  {
+   "name": "Wound Care",
+   "slug": "wound-care",
+   "disciplineCode": "Physician",
+   "demandWeight": 6,
+   "isFeatured": false,
+   "flags": "SpecialtyFlags.AdvancedPractice"
+  }
+ ]
+}

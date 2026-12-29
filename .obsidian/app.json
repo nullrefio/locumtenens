@@ -1,0 +1,19 @@
+{
+  "userIgnoreFilters": [
+    "bin/",
+    "obj/",
+    "node_modules/",
+    ".git/",
+    ".github/",
+    "deploy-out/",
+    "packages/",
+    "out/",
+    "out-db/",
+    "out-task/",
+    ".vs/",
+    "TestResults/"
+  ],
+  "attachmentFolderPath": "Claude outputs/shots",
+  "newFileLocation": "root",
+  "useMarkdownLinks": false
+}

@@ -1,0 +1,144 @@
+<!-- MAINT: Sources are listed in build.py PAGES. This page owns resume upload and parsing, credentials, profile completeness, the facility's read of an applicant and the public profile. Read against the code at a2605038: WebsiteApi/Controllers/ClinicianDocumentController.cs and ClinicianCredentialController.cs; Services.Core/Features/ClinicianDocument/Services/ClinicianDocumentService.cs and Utilities/ResumeImporter.cs; Features/ClinicianCredential/Services/ClinicianCredentialService.cs and Utilities/Extensions.cs (EffectiveStatus); Features/Clinician/Utilities/ProfileCompleteness.cs (the check table below is transcribed from its Checks array — re-read it if a check is added); Features/Clinician/Services/ClinicianService.cs (UniqueClinicianSlug, GetPublicProfile); Features/JobApplication/Services/JobApplicationService.cs (GetApplicationResume). Neither ClinicianDocumentService nor ClinicianCredentialService has a service test at a2605038 — the two defects flagged on this page were found by reading, not by a failing test. -->
+<span class="eyebrow">Section 09 · Resume Parsing, Credentials &amp; Profiles</span>
+<h1>Resume Parsing, Credentials &amp; Profiles</h1>
+<p class="lede">How a clinician's CV is uploaded, stored and parsed into structured tables in one request; how licenses and references become credentials a facility can trust; how profile completeness is computed; and exactly what a facility and the anonymous public can see.</p>
+
+<h2 id="overview">What this subsystem owns, and what it does not</h2>
+<p>A clinician uploads a CV at <code>/clinician/resume</code>. The API stores the file and parses it into structured tables in the <strong>same request</strong>, and the page shows back what was read. The parsing engine itself is not in this repository: it is <strong>Docuparse</strong> (<code>Nullref.Docuparse.Models</code> for the <code>ResumeStandardItem</code> object model and <code>Nullref.Docuparse.Parsing</code> for the engine), a private package registered by <code>services.AddDocuparse()</code> in <code>Startup</code> and consumed through <code>IResumeDocumentParser</code>. This repository owns the schema the result lands in, the mapping into it, the credential workflow layered on two of those tables, and the pages that show it.</p>
+<p>The reference implementation is Locumfy's candidate tables, with three deliberate differences: a clinician is called a clinician, places on parsed rows are free text rather than half-resolved foreign keys, and there is one <code>ClinicianDocument</code> table with a <code>DocumentTypeConstants</code> enum rather than a document table plus a lookup.</p>
+
+<h2 id="upload">The upload path</h2>
+<figure><img src="assets/diagrams/resume-parse.svg" alt="Sequence: the browser posts the CV as multipart through sendForm; ClinicianDocumentController checks the clinician role, the 15 MB request limit and an empty file, and copies the stream to a byte array; ClinicianDocumentService checks the extension, demotes the current resume and adds the new document; Docuparse parses it with a text pass and a Windows-only structured pass; ResumeImporter adds rows to nineteen tables without saving; one SaveChanges commits everything; the response is the parsed resume with its warnings. If the parse throws, a warning is recorded and the upload still succeeds."><figcaption><b>Figure 9.1 — Upload and parse, in one request.</b> Nothing is saved until the end, so the document and everything parsed out of it land together. A parse failure is a warning on the row, never a failed upload.</figcaption></figure>
+
+<ol>
+  <li><strong>The browser</strong> sends <code>POST api/v1/clinician-document/resume</code> as <code>multipart/form-data</code> through <code>sendForm</code>, which leaves <code>Content-Type</code> for the browser to set — setting it by hand drops the multipart boundary and every upload becomes a 400 (see <a href="web-app.html#data-layer">Web Application</a>).</li>
+  <li><strong>The controller boundary.</strong> <code>ClinicianDocumentController</code> is <code>[Authorize(Roles = "clinician")]</code> and <strong>self-only</strong>: no route takes a clinician id, so there is no way to fetch another clinician's CV by guessing one. The upload action overrides the base controller's JSON <code>[Consumes]</code> for itself alone and carries <code>[RequestSizeLimit]</code> of <strong>15 MB</strong> (<code>ClinicianDocument.MaxLengthValues.ContentBytes</code>). Multipart rather than base64 in JSON, because base64 would inflate a 5 MB CV to 6.7 MB and push it all through the JSON parser. An empty file is a 400. The action copies the stream into a <code>byte[]</code> and sends that through MediatR, so the service layer keeps no dependency on ASP.NET Core.</li>
+  <li><strong>The service</strong>, <code>ClinicianDocumentService.UploadDocument</code>, refuses an extension the parser cannot read with a 422 naming the supported types — at upload time is the only moment that message is useful. It demotes the clinician's current resume (superseded resumes are kept, because a facility that already read one should still be able to open what it read) and adds a new <code>ClinicianDocument</code> holding the bytes (<code>bytea</code>), byte count and an MD5 content hash.</li>
+  <li><strong>The parse runs inline</strong> with OCR allowed for scanned PDFs. Docuparse takes a second or two on a normal CV and the clinician is waiting for the result; a background worker would add only a spinner and a polling endpoint, and there is no worker host in this solution. If an OCR path ever takes tens of seconds, this is the method to split.</li>
+  <li><strong><code>ResumeImporter.Import</code></strong> turns the <code>ResumeStandardItem</code> into rows for nineteen section tables and fills profile fields. <strong>It saves nothing</strong> — the caller owns the transaction — so a parse lands whole or not at all. A half-imported CV would show work history with no education under it and no way to tell the rest failed.</li>
+  <li><strong>One <code>SaveChangesAsync</code></strong> commits the document and every row. The action returns <strong>200 with the parsed result</strong> rather than 204: what came out of the document is the point of the request, and a client that had to make a second call would show a blank CV in between.</li>
+</ol>
+
+<p><strong>Truncation, not validation.</strong> Every string the importer writes is cut to its column width. A resume is arbitrary text from an arbitrary layout: a 900-character "employer" is a parse artifact, and failing the whole upload over one is the wrong trade when the other forty rows are fine. Rows the parser returns as empty shells (<code>NotSet()</code>) are skipped rather than stored as blank lines.</p>
+
+<h3 id="three-rules">The three rules</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Rule</th><th>How the code keeps it</th><th>Why</th></tr></thead>
+  <tbody>
+    <tr><td><strong>1. The parser never overwrites something a person typed.</strong></td><td>Profile scalars (NPI, DEA, FCVS, Medicaid, visa, city, postcode, home state, mobile, years of experience) are filled only when empty. <code>LicensedStateAbbrs</code> is only ever added to. Parsed rows carry <code>AutoGenerated = true</code>; a row the clinician created or edited carries <code>false</code>.</td><td>Getting this backwards means an upload silently reverts a correction someone made last week.</td></tr>
+    <tr><td><strong>2. A failed parse does not fail the upload.</strong></td><td>If the parser throws or returns nothing, the error is logged, <code>ParseWarnings</code> is set to "The document could not be read. It has been saved, but nothing was extracted from it.", the import is skipped, and the document is saved anyway.</td><td>The document is what the clinician asked to store, and a facility can read it either way. A parser that cannot handle one layout must not cost someone their CV.</td></tr>
+    <tr><td><strong>3. An empty section is not evidence of an empty CV.</strong></td><td>Docuparse's own warnings land in <code>ClinicianDocument.ParseWarnings</code> and come back on the response. The page renders only non-empty sections, and when warnings are present says an empty section means "not extracted", not "not present".</td><td>Nineteen headings over nineteen "none found" lines reads as a broken parse; claiming the clinician has no work history reads as a fact.</td></tr>
+  </tbody>
+</table></div>
+<p>The board-certified and board-eligible flags are the one set of profile values the parser owns outright: they are not editable by the clinician, and each parse sets them from the document.</p>
+
+<div class="danger"><span class="danger-title">Rule 1 has two holes in the code</span>
+<p><strong>Re-parse and delete remove corrected rows.</strong> <code>DeleteParsedRows</code> deletes by <code>ClinicianDocumentId</code> alone. When a clinician edits a parsed license or reference, <code>ClinicianCredentialService</code> flips <code>AutoGenerated</code> to <code>false</code> but deliberately leaves <code>ClinicianDocumentId</code> on the row — and its comment says "ClinicianDocumentService only deletes rows that are also AutoGenerated", which is not what the query does. A re-parse, or deleting that resume, therefore deletes the clinician's corrections.</p>
+<p><strong>A new upload does not clear the previous upload's rows.</strong> <code>ResumeImporter</code> "assumes the caller has already deleted the previous document's rows", but <code>UploadDocument</code> only demotes the old document. Its parsed rows stay, and <code>BuildParsedResume</code> loads rows by clinician rather than by document, so after a second upload the CV page and the credentials page list both CVs' rows. Both are on the <a href="backlog.html#gaps">backlog</a>; neither service has a unit test.</p></div>
+<!-- MAINT: the fix for both is one predicate: DeleteParsedRows should add `and x.AutoGenerated` (every parsed table has the column), and UploadDocument should call DeleteParsedRows for the demoted document before importing. When fixed, mark the backlog items b-fixed and soften this callout. -->
+
+<h3 id="windows-only">The structured pass is Windows-only — a deployment decision</h3>
+<p>Docuparse runs two passes. The text pass extracts licenses, certifications, residencies, publications, awards, memberships, languages, skills, contact details and board status. The structured (hrXML) pass extracts <strong>employment history and education</strong>, and it loads <code>SrpAllInOne</code>, which P/Invokes <code>kernel32.dll</code>. On Linux it throws <code>DllNotFoundException</code>, which Docuparse reports as a warning rather than a failure:</p>
+<blockquote><p>The structured (hrXML) pass could not run, so employment history, education and skills were not extracted. This pass requires the Windows-only SrpAllInOne library in the output directory.</p></blockquote>
+<p>The code handles it correctly — rule 3 above — but <strong><code>clinician_employment</code> and <code>clinician_education</code> come out empty on a Linux host</strong>, and the deployment target is Ubuntu on Lightsail, in Docker (see <a href="deployment.html">Deployment</a>). The feature is materially weaker there than on a Windows development machine, and the public profile's work-history section with it. Nothing in this repository can change that; the options are a Windows host for the API, a Windows sidecar for the parse, or a Docuparse build without <code>SrpAllInOne</code>. It should be decided deliberately, not discovered in production.</p>
+
+<figure class="shot"><img src="../shots/cand-resume.png" alt="The clinician CV page at /clinician/resume in its pre-upload empty state, with no parsed sections yet." loading="lazy"><figcaption>The CV page in its pre-upload empty state — the capture was taken before any file was uploaded, so it shows none of the parsed sections. After an upload, each non-empty section is listed read-only below the control, with the parse warnings above them.</figcaption></figure>
+
+<h3 id="reparse-delete">Re-parse, delete and download</h3>
+<div class="table-wrap"><table class="tight">
+  <thead><tr><th></th><th>Route (under <code>api/v1/clinician-document</code>)</th><th>Does</th></tr></thead>
+  <tbody>
+    <tr><td><span class="badge b-get">GET</span></td><td><code>/</code></td><td>The caller's documents, current first</td></tr>
+    <tr><td><span class="badge b-get">GET</span></td><td><code>resume/parsed</code></td><td>The structured CV (empty model before any upload)</td></tr>
+    <tr><td><span class="badge b-post">POST</span></td><td><code>resume</code></td><td>Upload, store and parse (multipart)</td></tr>
+    <tr><td><span class="badge b-get">GET</span></td><td><code>{id}/content</code></td><td>The original bytes; overrides <code>[Produces]</code>. Fetched into an object URL, since a bearer-token route cannot be a plain link.</td></tr>
+    <tr><td><span class="badge b-put">PUT</span></td><td><code>{id}/reparse</code></td><td>Deletes that document's parsed rows, re-runs the parser, makes it current</td></tr>
+    <tr><td><span class="badge b-delete">DELETE</span></td><td><code>{id}</code></td><td>Deletes the parsed rows, then the document; promotes the newest surviving resume to current</td></tr>
+  </tbody>
+</table></div>
+<p><strong>Every delete is explicit.</strong> The schema disables cascade delete everywhere, so every relationship is <code>Restrict</code>, and <code>ClinicianDocumentService</code> removes each of the nineteen tables' rows for the document before the document itself. That is also what makes the in-memory test provider behave like PostgreSQL. A document id belonging to someone else is a 404, not a 403, so a probe cannot learn that it exists. Promoting a survivor on delete matters: a clinician with two resumes on file and neither current has an empty CV page and no way to fix it.</p>
+
+<h3 id="tables">Twenty tables</h3>
+<p>One <code>ClinicianDocument</code> (the blob plus how its parse went: <code>IsCurrent</code>, <code>IsParsed</code>, <code>ParsedItemCount</code>, <code>UsedOcr</code>, <code>ParserVersion</code>, <code>ParseWarnings</code>, the extracted plain text) and nineteen section tables: <code>ClinicianEmployment</code>, <code>ClinicianEducation</code>, <code>ClinicianSkill</code>, <code>ClinicianLanguage</code>, <code>ClinicianReference</code>, <code>ClinicianStateLicense</code>, and thirteen free-form sections that inherit their columns from the abstract, unmapped <code>ClinicianParsedItemBase</code>. Why twenty tables rather than one wide one, why places are free text, and the column-level detail are on <a href="data-layer.html">Data Layer</a>.</p>
+
+<h2 id="credentials">Credentials</h2>
+<p><code>ClinicianStateLicense</code> and <code>ClinicianReference</code> are read and written by two things: the resume importer, and <code>ClinicianCredentialService</code> — the clinician maintaining their own credentials at <code>/clinician/credentials</code>. They are <strong>both the CV projection and the credential of record</strong>. Two near-identical table pairs would give two answers to "is this clinician licensed in Texas?", and the honest answer has to be one query. <code>AutoGenerated</code> keeps the two kinds of row apart: every row the service creates is <code>false</code>, and <strong>editing a parsed row flips it to <code>false</code></strong>, which is how a correction becomes the clinician's own. Lists put the clinician's own rows first, then what the CV claimed.</p>
+
+<div class="table-wrap"><table>
+  <thead><tr><th>Credential</th><th>Statuses</th><th>A parsed row starts as</th><th>What moves it</th></tr></thead>
+  <tbody>
+    <tr><td>State license</td><td><code>Unverified</code> · <code>Verified</code> · <code>Expired</code> · <code>Rejected</code></td><td><code>Unverified</code></td><td><code>SetLicenseVerification</code> — a service method <strong>with no route and no caller</strong>. Editing state, discipline, number or expiry of a verified license sends it back to <code>Unverified</code>.</td></tr>
+    <tr><td>Reference</td><td><code>Pending</code> · <code>Contacted</code> · <code>Responded</code> · <code>Declined</code></td><td><code>Pending</code></td><td>The clinician's "request" moves it to <code>Contacted</code>. <code>RecordReferenceResponse</code> — again no route, no caller — is the only way to <code>Responded</code>. Changing a contacted referee's address returns it to <code>Pending</code>.</td></tr>
+  </tbody>
+</table></div>
+<p><strong>A parsed row is always <code>Unverified</code> / <code>Pending</code>.</strong> What a CV claims is a claim, and credentialing is the single biggest reason a locums placement falls through. <strong>Nothing in this codebase verifies anything</strong>: there is no credentialing back office, no verifier account type, no board integration and no referee-facing form. The two seam methods are deliberately not endpoints — exposing them would mean inventing an authorization story for "the credentialing team", a role that would exist for one endpoint and that nobody would maintain. A back-office tool, a board-check job or an inbound-mail hook is what would call them.</p>
+<p><code>Expired</code> is <strong>computed at read time</strong>, not stored: <code>EffectiveStatus</code> reports a license whose expiry date has passed as <code>Expired</code> (a <code>Rejected</code> one stays rejected — it was never good), because nothing sweeps for lapsed licenses. The model therefore carries both <code>status</code> (true today) and <code>recordedStatus</code> (what is stored); they differ exactly when an expiry has overtaken a verification. Status is never editable from the clinician's page — a clinician cannot verify their own license, and a control that let them would make the badge worthless.</p>
+
+<div class="table-wrap"><table class="tight">
+  <thead><tr><th>Limit</th><th>Value</th><th>Counts</th></tr></thead>
+  <tbody>
+    <tr><td><code>MaxLicensesPerClinician</code></td><td>60</td><td>clinician-maintained rows only; a CV listing thirty licenses is the parser's problem</td></tr>
+    <tr><td><code>MaxReferencesPerClinician</code></td><td>12</td><td>clinician-maintained rows only</td></tr>
+    <tr><td><code>MaxCredentialDocumentsPerClinician</code></td><td>40</td><td>non-resume documents</td></tr>
+  </tbody>
+</table></div>
+<p>A license is also unique per state and discipline among the clinician's own rows, which makes a renewal an edit rather than a second row. There is no unique index behind that — the same table holds parsed rows, and a CV may say anything. The 12-reference cap is the one the e2e suite ran into: repeated runs that never removed the referees they added hit it and left the add dialog open with an error that read like a timeout (see <a href="testing.html">Testing</a>).</p>
+<!-- MAINT: limits are private consts at the top of ClinicianCredentialService.cs (MaxLicensesPerClinician 60, MaxReferencesPerClinician 12, MaxCredentialDocumentsPerClinician 40). -->
+
+<h3 id="credential-documents">Credentialing documents</h3>
+<p><code>POST api/v1/clinician-credential/document</code> takes a state-license scan, DEA certificate, CV, malpractice history, W-9, immunization record or certification (<code>DocumentTypeConstants</code> 2–8) into the same <code>clinician_document</code> table under its own type, with the same 15 MB limit. <strong>These are never parsed.</strong> A <code>Resume</code> type on this route is refused with a 400 pointing at the CV page, and deleting a resume through the credential service is a 403: a resume delete has to remove nineteen tables of parsed rows, and that belongs to <code>ClinicianDocumentService</code>. One document table, one way to read the bytes (<code>clinician-document/{id}/content</code>).</p>
+
+<h2 id="completeness">Profile completeness</h2>
+<p><code>GET api/v1/clinician-credential/profile-completeness</code> returns a percentage <em>and</em> a ranked list of what is missing. It is <strong>computed on every read, never stored</strong> — there is no column and no cache, so it cannot drift from the fields it counts, and adding a check changes every surface at once. <code>ProfileCompleteness.Evaluate</code> is a pure function over the clinician row and three pre-counted tallies, which is what makes it testable without a database.</p>
+<p>The checks are <strong>weighted</strong>. Equal weights would make a mobile number worth as much as a verified license; the weights are an editorial judgment written down in one place so it can be argued with.</p>
+<div class="table-wrap"><table class="tight">
+  <thead><tr><th>Check</th><th>Weight</th><th>Met when</th></tr></thead>
+  <tbody>
+    <tr><td>Verified state license</td><td><b>20</b></td><td>at least one license stored as <code>Verified</code> and not past its expiry date</td></tr>
+    <tr><td>Current resume</td><td>14</td><td>a current <code>Resume</code> document exists</td></tr>
+    <tr><td>Discipline</td><td>10</td><td>set</td></tr>
+    <tr><td>Completed reference</td><td>10</td><td>at least one reference <code>Responded</code></td></tr>
+    <tr><td>Specialty</td><td>8</td><td>set</td></tr>
+    <tr><td>Headline</td><td>8</td><td>non-blank</td></tr>
+    <tr><td>Years of experience</td><td>6</td><td>&gt; 0</td></tr>
+    <tr><td>CV summary</td><td>6</td><td>non-blank</td></tr>
+    <tr><td>NPI number</td><td>5</td><td>non-blank</td></tr>
+    <tr><td>Availability date</td><td>5</td><td>set</td></tr>
+    <tr><td>Home state</td><td>4</td><td>set</td></tr>
+    <tr><td>Mobile number</td><td>4</td><td>non-blank</td></tr>
+  </tbody>
+</table></div>
+<!-- MAINT: transcribed from ProfileCompleteness.Checks at a2605038; the weights sum to 100. The label strings are also the keys ProfileCompleteness.tsx maps to routes — a renamed check falls through to /clinician/account. -->
+<p>Gaps come back ordered by weight, heaviest first, and <code>components/ProfileCompleteness.tsx</code> never shows the number without the list: a bare "62%" tells a clinician off without telling them anything. Each gap links to the page that fixes it — most to <code>/clinician/account</code>, the license and reference to <code>/clinician/credentials</code>, the resume to <code>/clinician/resume</code>.</p>
+<p><strong>Only verified licenses and responded references count.</strong> A CV that lists four licenses produces four parsed <code>Unverified</code> rows and moves the meter by nothing; counting them would let a clinician reach 100% by uploading a document, which is exactly the number a facility must not misread. The expiry rule is re-applied in the count, so a stored <code>Verified</code> on a license that lapsed last month does not earn its twenty points.</p>
+<div class="note"><span class="note-title">The ceiling today is 70%</span>
+<p>Because nothing moves a license to <code>Verified</code> or a reference to <code>Responded</code> (see <a href="#credentials">Credentials</a>), no clinician on this platform can currently score above 70. That is the honest number until a credentialing seam is wired. Separately, an older unweighted ten-field figure still exists as <code>ClinicianModel.ProfileCompleteness</code> (<code>Clinician/Utilities/Extensions.cs</code>); the new type's own remarks say it supersedes it, but the mapper change was not made, and the clinician dashboard falls back to the old number while the meter loads.</p></div>
+
+<h2 id="facility-access">What a facility can see</h2>
+<p>There is deliberately <strong>no facility-side document or clinician route keyed on a clinician id</strong> — that would be a way to read any clinician's CV without having received an application. A facility reaches an applicant through the application, and through two narrow doors:</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Route</th><th>Rule</th><th>Returns</th></tr></thead>
+  <tbody>
+    <tr><td><span class="badge b-get">GET</span> <code>application/{applicationId}/resume</code> <span class="badge b-fac">facility</span></td><td>Re-derives the caller's facility from the token and runs the same <code>EnsureOwnedByFacility</code> check every single-application method uses; then finds the clinician's <strong>current</strong> resume.</td><td>The original file, name on <code>Content-Disposition</code>. The UI shows "Download resume" only when <code>clinicianHasResume</code> is true, so the button never 404s.</td></tr>
+    <tr><td><span class="badge b-get">GET</span> <code>clinician-credential/applicant/{clinicianId}</code> <span class="badge b-fac">facility</span></td><td>Unknown clinician: 404. A real clinician who has never applied to one of the caller's postings: 403. A withdrawn application still counts — withdrawing is about availability, not a retraction.</td><td><strong>Only</strong> currently verified licenses (expiry re-applied) and <code>Responded</code> references, with <strong>referee email and phone suppressed</strong>; whether a current resume exists. No unverified or lapsed license, no unanswered reference, no credentialing document.</td></tr>
+  </tbody>
+</table></div>
+<p>The referee's contact details are withheld because a facility needs to know a reference came back, not how to phone the referee.</p>
+
+<figure class="shot"><img src="../shots/emp-application-detail.png" alt="Facility application detail: applicant name, pipeline stage bar, their message, a Profile card with email, mobile, NPI, availability and home city, and a State licenses row showing self-declared state abbreviations; a stage selector, archive button and private note on the right." loading="lazy"><figcaption>The facility's application detail page. The "State licenses" row is the clinician's <em>self-declared</em> list (<code>LicensedStateAbbrs</code>), not verified credentials.</figcaption></figure>
+<div class="maint"><span class="maint-title">Maintainer note</span>
+<p>The facility UI does not call the applicant-credentials route yet. <code>fetchApplicantCredentials</code> exists in <code>src/lib/api.ts</code>, but no page imports it, so the application detail page answers only "what does this clinician say they hold" and never "what has anyone checked". Since nothing is verified today the verified list would be empty anyway — but the page should show both once it is not.</p></div>
+
+<h2 id="public-profile">The public profile: /lt/{slug}</h2>
+<p><code>/lt/{slug}</code> (<code>ClinicianProfilePage.tsx</code>) is a LinkedIn-style, read-only page built from a clinician's profile and parsed CV — anonymous, unlike every other clinician-facing page. It is served by <code>GET api/v1/clinician/profile/slug/{slug}</code>, an <code>[AllowAnonymous]</code> action on a controller otherwise gated to the clinician role, and <code>fetchClinicianPublicProfile</code> is the one call on that page that carries no token.</p>
+<dl class="defs">
+  <dt>The slug</dt>
+  <dd><code>Clinician.Slug</code> is generated <strong>once, at registration</strong>, from the clinician's name through <code>SeoSlug.From</code>, with a numeric suffix if taken (the same scheme as <code>Facility.Slug</code>). It is never recomputed: a public URL that changed when someone corrected their name would 404 every link to it. Only active clinicians resolve.</dd>
+  <dt>Why it is not an enumeration hole</dt>
+  <dd>It is a narrow exception to "there is no get-clinician-by-id endpoint": it is reached by the slug a clinician was given, not by walking ids.</dd>
+  <dt>What it shows</dt>
+  <dd><code>ClinicianPublicProfileModel</code>: name, headline, city and state, discipline and specialty, years of experience, board flags, CV summary, LinkedIn URL, <strong>self-reported</strong> licensed states, availability, open-to-work, and the parsed employment, education and certifications. <strong>Not</strong>: email, phone, NPI/DEA/Medicaid numbers, references, or the credential-of-record license rows. It reuses the parsed-row models rather than a parallel set.</dd>
+  <dt>Who links to it</dt>
+  <dd>Only the facility <code>Messages</code> pane, under the clinician's initials in the conversation list, always in a new tab so the recruiter's place in the app is never lost (and the row is a keyboard-operable <code>div role="button"</code>, because a <code>&lt;button&gt;</code> cannot contain an <code>&lt;a&gt;</code>). The application detail page used to link to it too; the link was removed as redundant.</dd>
+</dl>
+<p>On a Linux deployment the profile's employment and education sections are empty for the reason given in <a href="#windows-only">the structured pass</a>; the page renders what exists rather than empty headings.</p>

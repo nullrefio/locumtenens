@@ -1,0 +1,340 @@
+{
+ "beats": [
+  {
+   "id": "home",
+   "narration": "LocumTenens connects clinicians looking for locum work with the facilities that need them. Here is how it works, from both sides.",
+   "frames": [
+    {
+     "file": "d01-home-hero.png",
+     "motion": "in"
+    },
+    {
+     "file": "d02-home-search-and-specialties.png",
+     "motion": "down"
+    }
+   ]
+  },
+  {
+   "id": "search",
+   "narration": "Clinicians search by specialty and place. Give a city or a ZIP code, choose a radius, and the results narrow to jobs within that many miles.",
+   "frames": [
+    {
+     "file": "d03-search-all.png",
+     "motion": "in"
+    },
+    {
+     "file": "d04-search-radius-50.png",
+     "motion": "in"
+    }
+   ]
+  },
+  {
+   "id": "seo",
+   "narration": "Every specialty and every state has a page of its own too, so the work is easy to find from a search engine as well.",
+   "frames": [
+    {
+     "file": "d06-search-specialty-page.png",
+     "motion": "down"
+    }
+   ]
+  },
+  {
+   "id": "job",
+   "narration": "Each posting shows the pay, the dates, the setting and what is required. Save it for later, or apply.",
+   "frames": [
+    {
+     "file": "d07-job-detail.png",
+     "motion": "in"
+    },
+    {
+     "file": "d08-job-detail-pay-and-requirements.png",
+     "motion": "down"
+    }
+   ]
+  },
+  {
+   "id": "pay",
+   "narration": "What does a job usually pay? The pay page shows the typical range for a specialty and state, and how it has moved lately, from advertised rates on the site. On any posting, a calculator works out the weekly package.",
+   "frames": [
+    {
+     "file": "e01-pay-specialty-range.png",
+     "motion": "in"
+    },
+    {
+     "file": "e02-pay-trend.png",
+     "motion": "in"
+    },
+    {
+     "file": "e03-job-weekly-calculator.png",
+     "motion": "in"
+    }
+   ]
+  },
+  {
+   "id": "dashboard",
+   "narration": "A clinician's dashboard shows where every application stands, and how complete the profile is. It names exactly what is still missing: a state license, a referee.",
+   "frames": [
+    {
+     "file": "d09-clinician-dashboard.png",
+     "motion": "in"
+    },
+    {
+     "file": "d10-clinician-dashboard-completeness.png",
+     "motion": "in"
+    }
+   ]
+  },
+  {
+   "id": "cv",
+   "narration": "Upload a CV and the site reads it into the profile: work history, training, licenses and references. Anything entered by hand stays as the clinician left it.",
+   "frames": [
+    {
+     "file": "d11-clinician-resume.png",
+     "motion": "down"
+    }
+   ]
+  },
+  {
+   "id": "credentials",
+   "narration": "Licenses and references live in one place, each with its status, so a facility can see what is current and what is still waiting.",
+   "frames": [
+    {
+     "file": "d13-clinician-credentials.png",
+     "motion": "in"
+    }
+   ]
+  },
+  {
+   "id": "licensing",
+   "narration": "The license planner shows a clinician where they can work. Choose a credential and the states they hold, and the map shows where they can practise now, where a compact offers a faster route, and where they would apply to the board. The same answer is on their credentials page.",
+   "frames": [
+    {
+     "file": "e04-licensing-planner.png",
+     "motion": "in"
+    },
+    {
+     "file": "e05-licensing-state-page.png",
+     "motion": "down"
+    },
+    {
+     "file": "e06-clinician-where-can-i-work.png",
+     "motion": "in"
+    }
+   ]
+  },
+  {
+   "id": "facility",
+   "narration": "Now the facility side. The dashboard shows the pipeline and the latest applicants. Postings are kept in one list, and each can be paused, marked filled or closed from there.",
+   "frames": [
+    {
+     "file": "d15-facility-dashboard.png",
+     "motion": "in"
+    },
+    {
+     "file": "d16-facility-jobs.png",
+     "motion": "down"
+    }
+   ]
+  },
+  {
+   "id": "templates",
+   "narration": "A new posting can start from a saved template, so repeat roles take a minute. The specialty, the setting and the pay are already filled in.",
+   "frames": [
+    {
+     "file": "d17-facility-templates.png",
+     "motion": "in"
+    },
+    {
+     "file": "d18-facility-template-edit.png",
+     "motion": "down"
+    }
+   ]
+  },
+  {
+   "id": "ratecheck",
+   "narration": "While the pay is being set, the editor compares it with similar open postings and says whether it is low, typical or high.",
+   "frames": [
+    {
+     "file": "e07-facility-rate-check.png",
+     "motion": "in"
+    }
+   ]
+  },
+  {
+   "id": "publish",
+   "narration": "Set the dates, publish, and the posting is live on the board.",
+   "frames": [
+    {
+     "file": "d19-facility-new-posting-editor.png",
+     "motion": "in"
+    },
+    {
+     "file": "d20-facility-jobs-with-new-posting.png",
+     "motion": "in"
+    }
+   ]
+  },
+  {
+   "id": "apply",
+   "narration": "Back with the clinician, the new job is already searchable. Applying takes a short message to the recruiter, and the profile goes with it. Everything they have applied for stays in one list.",
+   "frames": [
+    {
+     "file": "d21-clinician-finds-new-job.png",
+     "motion": "in"
+    },
+    {
+     "file": "d22-clinician-apply-form.png",
+     "motion": "in"
+    },
+    {
+     "file": "d23-clinician-my-applications.png",
+     "motion": "in"
+    }
+   ]
+  },
+  {
+   "id": "arrives",
+   "narration": "The facility sees the application the moment it arrives, on a board that runs from new to hired, or as a list.",
+   "frames": [
+    {
+     "file": "d24-facility-applications-board.png",
+     "motion": "in"
+    },
+    {
+     "file": "d25-facility-application-detail.png",
+     "motion": "in"
+    }
+   ]
+  },
+  {
+   "id": "detail",
+   "narration": "The detail page puts the message, the profile and the licenses in one view, and the stage moves along as the process advances. The clinician's own profile page shows the same summary and the states where they are licensed.",
+   "frames": [
+    {
+     "file": "d26-facility-application-detail-credentials.png",
+     "motion": "in"
+    },
+    {
+     "file": "d27-clinician-public-profile.png",
+     "motion": "in"
+    }
+   ]
+  },
+  {
+   "id": "interview",
+   "narration": "To set up an interview, the facility proposes a few times. The clinician sees them on their own page and picks the one that suits. No back-and-forth emails.",
+   "frames": [
+    {
+     "file": "d29-facility-interview-proposed.png",
+     "motion": "in"
+    },
+    {
+     "file": "d30-clinician-interview-awaiting.png",
+     "motion": "in"
+    },
+    {
+     "file": "d31-clinician-interview-confirmed.png",
+     "motion": "in"
+    }
+   ]
+  },
+  {
+   "id": "offer",
+   "narration": "Then the offer: the rate, the start date, how long it runs, and the terms. The clinician sees it right away, with room for a note, and answers it there.",
+   "frames": [
+    {
+     "file": "d40-facility-offer-extended.png",
+     "motion": [
+      0.41,
+      0.76,
+      2.1,
+      0.41,
+      0.78,
+      2.1
+     ]
+    },
+    {
+     "file": "d41-clinician-offer-received.png",
+     "motion": "in"
+    }
+   ]
+  },
+  {
+   "id": "hired",
+   "narration": "Accepting moves the application to hired, and the board shows it.",
+   "frames": [
+    {
+     "file": "d42-clinician-offer-accepted.png",
+     "motion": "in"
+    },
+    {
+     "file": "d43-facility-application-hired.png",
+     "motion": [
+      0.76,
+      0.24,
+      2.4,
+      0.76,
+      0.26,
+      2.4
+     ]
+    },
+    {
+     "file": "d44-facility-board-hired.png",
+     "motion": "in"
+    }
+   ]
+  },
+  {
+   "id": "messages",
+   "narration": "Throughout, both sides can message each other inside the site. The clinician's first message arrives as the start of a thread.",
+   "frames": [
+    {
+     "file": "d33-facility-messages.png",
+     "motion": "in"
+    },
+    {
+     "file": "d37-clinician-messages.png",
+     "motion": "in"
+    }
+   ]
+  },
+  {
+   "id": "analytics",
+   "narration": "And the facility sees how hiring is going: how long roles take to fill, how quickly it responds, and how far applications get at each stage. It also lists postings priced below typical.",
+   "frames": [
+    {
+     "file": "d34-facility-analytics.png",
+     "motion": "in"
+    },
+    {
+     "file": "d35-facility-analytics-scrolled.png",
+     "motion": "in"
+    },
+    {
+     "file": "e08-facility-underpriced-jobs.png",
+     "motion": "in"
+    }
+   ]
+  },
+  {
+   "id": "team",
+   "narration": "A whole team can share the account, each person with a role that decides what they can change.",
+   "frames": [
+    {
+     "file": "d36-facility-team-seats.png",
+     "motion": "in"
+    }
+   ]
+  },
+  {
+   "id": "close",
+   "narration": "LocumTenens: find the work, fill the role.",
+   "frames": [
+    {
+     "file": "d38-home-closing.png",
+     "motion": "in"
+    }
+   ]
+  }
+ ]
+}

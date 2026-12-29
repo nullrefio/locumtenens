@@ -1,0 +1,220 @@
+<!-- MAINT: Sources are listed in build.py PAGES. This page owns Nullref.LocumTenens.DataStorage.Services.Core: the feature-slice layout, ServiceBase/IServiceConfiguration, the caller, CQRS generation, registration, resolvers, model and query conventions, the exception vocabulary, the seams, and the "rules worth not rediscovering". Everything was read from the code at a2605038, not from Services.Core/AGENTS.md. Re-derive the per-slice Q/C counts with: for f in Features/*/Services/*.cs; do echo $f $(grep -c '\[QueryMethod' $f) $(grep -c '\[CommandMethod' $f); done. The totals (55 / 66 / 121) also appear on index, architecture and api. -->
+<span class="eyebrow">Section 04 · Service Layer</span>
+<h1>Service Layer</h1>
+<p class="lede">Where every business rule and every authorization decision lives: eighteen feature slices behind interfaces that a source generator turns into the API's MediatR requests, a caller that is never a parameter, and the rules that took an incident to learn.</p>
+
+<p>The API above this layer passes route values and bodies through and nothing else; the data layer below it holds no rules. If a behavior is worth arguing about, it is implemented in <code>Nullref.LocumTenens.DataStorage.Services.Core</code>. That concentration is the point: one place to read, one place to test (the 371 in-memory service tests), and one place a reviewer has to check when a rule changes.</p>
+
+<div class="stats">
+  <div class="stat"><div class="v">18</div><div class="l">feature slices</div></div>
+  <div class="stat"><div class="v">121</div><div class="l">CQRS methods</div></div>
+  <div class="stat"><div class="v">55 / 66</div><div class="l">queries / commands</div></div>
+  <div class="stat"><div class="v">5</div><div class="l">taxonomy resolvers</div></div>
+</div>
+<!-- MAINT: 18 = ls Services.Core/Features; 121/55/66 = grep -c "\[QueryMethod" / "\[CommandMethod" over Features/*/Services/*.cs; 5 = ls Resolvers minus ResolverBase.cs. -->
+
+<h2 id="layout">Layout: one feature per folder</h2>
+<p>Each feature is a vertical slice named with a singular noun. A slice owns its request and response models, its service interface and implementation, and the mappers that turn entities into models. Nothing outside the slice constructs its response models, because their setters are <code>internal</code>.</p>
+
+<div class="code-label">Services.Core/</div>
+<pre><code>ServiceBase.cs        <span class="c">IServiceConfiguration, ServiceConfiguration, ServiceBase, UserContextModel</span>
+DbExtensions.cs       <span class="c">WhereContainsCi, the query-count cache</span>
+Resolvers/            <span class="c">per-request memo of each taxonomy table</span>
+Features/&lt;Feature&gt;/
+  Models/             <span class="c">request and response models - never entities</span>
+  Services/           <span class="c">&lt;Feature&gt;Service.cs: the I&lt;Feature&gt;Service interface and its class</span>
+  Utilities/          <span class="c">Extensions.cs: the entity -&gt; model mappers and shared Include sets</span></code></pre>
+
+<figure><img src="assets/diagrams/cqrs-flow.svg" alt="A feature slice with Models, Services and Utilities folders on the left. At compile time the CommandQueryGenerator reads ISavedSearchService.Update, marked CommandMethod, and emits UpdateSavedSearchCommand, a handler and a registration. At runtime the browser's PUT reaches SavedSearchController, which sends the command through MediatR; the generated handler resolves ISavedSearchService and calls SavedSearchService.Update, which uses DataContext."><figcaption><b>Figure 4.1 — From interface method to running request.</b> The generated types exist only in the compiled assembly. The box at the bottom left lists the services that are deliberately outside CQRS because no controller ever calls them.</figcaption></figure>
+
+<h3 id="feature-table">The eighteen slices</h3>
+<p>Q/C is the number of <code>[QueryMethod]</code> / <code>[CommandMethod]</code> methods on the slice's controller-facing interfaces.</p>
+<div class="table-wrap"><table class="tight">
+<thead><tr><th>Feature</th><th>Service(s)</th><th>Q/C</th><th>Owns</th><th>Notable rules</th></tr></thead>
+<tbody>
+<tr><td><code>Analytics</code></td><td><code>HiringAnalyticsService</code></td><td>1/0</td><td>The facility hiring report</td><td>One request per window; facility from the token; default window 90 days, maximum 730. Every seat reads it, Viewer included.</td></tr>
+<tr><td><code>Auth</code></td><td><code>PasswordService</code>, <code>TokenService</code></td><td>0/2</td><td>Password reset and invitation redemption; JWT minting</td><td>One failure for an unknown, expired, spent or mismatched token. Reset tokens live one hour; a second request inside a minute re-uses the outstanding one. <code>ITokenService</code> is not CQRS.</td></tr>
+<tr><td><code>Clinician</code></td><td><code>ClinicianService</code></td><td>4/8</td><td>Registration, login, profile, public profile, saved jobs, apply, withdraw</td><td>Applying opens the message thread in the same call. Login failure is identical for every cause.</td></tr>
+<tr><td><code>ClinicianCredential</code></td><td><code>ClinicianCredentialService</code></td><td>7/11</td><td>Licenses, references, credential documents, profile completeness, the facility's applicant view</td><td>Only verified licenses and responded references count or are shown. Caps: 60 licenses, 12 references, 40 documents.</td></tr>
+<tr><td><code>ClinicianDocument</code></td><td><code>ClinicianDocumentService</code></td><td>3/3</td><td>Resume upload, Docuparse parse, the parsed-resume read</td><td>The parse runs inline and a failed parse does not fail the upload. <code>ResumeImporter</code> saves nothing; the caller owns the transaction.</td></tr>
+<tr><td><code>Facility</code></td><td><code>FacilityService</code></td><td>3/1</td><td>Facility profile: public by id or slug, and the caller's own</td><td>A rename never rewrites the slug.</td></tr>
+<tr><td><code>FacilityUser</code></td><td><code>FacilityUserService</code></td><td>3/7</td><td>Facility registration and login, profile, contacts, seats</td><td>Seat management is Admin-only; the last active Admin cannot be demoted or removed; removal deactivates.</td></tr>
+<tr><td><code>Interview</code></td><td><code>InterviewService</code></td><td>3/7</td><td>Interview rounds and their slots</td><td>2 to 5 slots. Only the clinician selects; only the facility proposes, reschedules, cancels or records an outcome.</td></tr>
+<tr><td><code>Job</code></td><td><code>JobService</code></td><td>8/7</td><td>Search, detail, facets, featured, related, the owner's board, lifecycle, bulk status, duplicate, view counts</td><td>Coordinates are derived, never submitted. <code>GetMine</code> scopes from the token. <code>FilledDate</code> is stamped once.</td></tr>
+<tr><td><code>JobApplication</code></td><td><code>JobApplicationService</code></td><td>6/2</td><td>The facility pipeline, application detail, resume download, both dashboards</td><td>Opening promotes New to Reviewed once. Withdrawn is frozen. Null note keeps, empty note clears.</td></tr>
+<tr><td><code>JobTemplate</code></td><td><code>JobTemplateService</code></td><td>2/4</td><td>Posting templates and "create a job from this"</td><td>Creation goes through <code>IJobService.Create</code>, so validation and geocoding are shared; <code>UseCount</code> and <code>LastUsedTimestamp</code> are bumped.</td></tr>
+<tr><td><code>Location</code></td><td><code>ILocationLookupService</code> (<code>GeoLocationLookupService</code>)</td><td>0/0</td><td>Geocoding through the external ApiGateway</td><td>Never throws: every failure is <code>null</code> and both callers have a fallback. No models, no mappers.</td></tr>
+<tr><td><code>Message</code></td><td><code>MessageService</code></td><td>3/4</td><td>Threads, messages, per-participant read and archive marks, unread count</td><td>Membership is checked before existence. <code>GetUnreadCount</code> returns <code>UnreadCountModel</code>.</td></tr>
+<tr><td><code>News</code></td><td><code>NewsService</code></td><td>2/0</td><td>News articles</td><td>Anonymous reads only; one entity, no foreign keys.</td></tr>
+<tr><td><code>Notification</code></td><td><code>DeviceTokenService</code>; seams <code>INotificationService</code>, <code>IPasswordResetDelivery</code></td><td>1/2</td><td>Device tokens, and the two delivery seams</td><td>Both seams only log. Up to 12 active devices per account. A notification never fails the operation that raised it.</td></tr>
+<tr><td><code>Offer</code></td><td><code>OfferService</code></td><td>2/5</td><td>Offers on an application</td><td>A draft is invisible to the clinician; expiry is computed at read time; accepting rescinds, hires and may fill the posting.</td></tr>
+<tr><td><code>SavedSearch</code></td><td><code>SavedSearchService</code></td><td>2/3</td><td>Saved searches and the alert sweep</td><td>Up to 25 per clinician. Running the results clears the badge. <code>DispatchAlerts</code> is written and has no caller.</td></tr>
+<tr><td><code>StaticData</code></td><td><code>StaticDataService</code></td><td>5/0</td><td>Disciplines, specialties, states, regions, job types</td><td>Anonymous. It is also the marker type <code>Startup</code> uses to include this assembly in the service scan.</td></tr>
+</tbody></table></div>
+<!-- MAINT: Caps come from private consts: ClinicianCredentialService MaxLicensesPerClinician/MaxReferencesPerClinician/MaxCredentialDocumentsPerClinician, DeviceTokenService MaxActiveDevicesPerAccount, SavedSearchService MaxSavedSearchesPerClinician, PasswordService TokenLifetime/ReissueWindow. grep "private const\|TimeSpan.From" Features/*/Services/*.cs. -->
+
+<h2 id="service-base">ServiceBase and IServiceConfiguration</h2>
+<p>Every service derives from <code>ServiceBase</code> and takes <code>IServiceConfiguration</code> as its <b>first</b> constructor argument. The configuration is a bundle of the ten things every service needs, so that adding one shared dependency is a change to one class rather than to eighteen constructors and every test that builds them.</p>
+<div class="table-wrap"><table class="tight">
+<thead><tr><th>#</th><th>Member</th><th>Type</th><th>Reached in a service as</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><code>Context</code></td><td><code>DataContext</code></td><td><code>_context</code></td></tr>
+<tr><td>2</td><td><code>LoggerFactory</code></td><td><code>ILoggerFactory</code></td><td><code>_logger</code> (via <code>LoggerContainer</code>)</td></tr>
+<tr><td>3</td><td><code>UserContextService</code></td><td><code>IUserContextService</code></td><td><code>_userContextService</code></td></tr>
+<tr><td>4</td><td><code>LocalCache</code></td><td><code>ICacheProvider</code></td><td><code>_localCache</code></td></tr>
+<tr><td>5</td><td><code>DateService</code></td><td><code>IDateService</code></td><td><code>_dateService</code> — the clock</td></tr>
+<tr><td>6–10</td><td><code>DisciplineResolver</code>, <code>SpecialtyResolver</code>, <code>StateResolver</code>, <code>RegionResolver</code>, <code>JobTypeResolver</code></td><td>the resolver interfaces</td><td><code>_serviceConfiguration.XResolver</code></td></tr>
+</tbody></table></div>
+<p><code>ServiceConfiguration</code>'s constructor takes them in exactly that order. A service must not inject any of them a second time beside the configuration (a validator test enforces it). Anything else — <code>ILocationLookupService</code>, <code>INotificationService</code>, <code>IPasswordResetDelivery</code>, <code>ITokenService</code>, another feature's service — is a further constructor argument after it, and adding one means updating <code>TestBase</code> and the construction calls in the service tests in the same change.</p>
+<div class="note"><span class="note-title">The clock</span>A service reads "now" as <code>_dateService.CurrentDate</code>, never <code>DateTime.UtcNow</code>, so a test can pin it. A handful of places still read the system clock: <code>Job/Utilities/Extensions.ToPostedDaysAgo</code>, <code>ProfileCompleteness</code>, <code>AnalyticsQueryModel</code>, <code>ProposeInterviewModel</code>, <code>CreateOfferModel</code> and <code>TokenService</code>. Pinning <code>DateService</code> does not move those.</div>
+
+<h2 id="caller">The caller is never a parameter</h2>
+<p>The calling account is <code>_userContextService.UserId</code>: a <code>Guid</code> that is either a <code>Clinician.Id</code> or a <code>FacilityUser.Id</code>, the only two account types that can sign in. <code>UserContextMiddleware</code> copies it from the validated token's name-identifier claim once per request (see <a href="security.html#user-context">Identity &amp; Security</a>), and an anonymous request leaves it at <code>Guid.Empty</code>, which matches no row.</p>
+<p>No service method takes a caller id, and no controller passes one. A caller id that travels as an argument is a caller id that a future call site can get wrong — and every authorization check in this layer depends on it being right. Each service resolves it through a private helper that throws <code>ForbiddenException</code> when the caller is not the kind of account the service serves:</p>
+<div class="table-wrap"><table class="tight">
+<thead><tr><th>Helper</th><th>Where</th><th>What it adds</th></tr></thead>
+<tbody>
+<tr><td><code>GetCallerFacilityId()</code></td><td>Facility, Job, JobTemplate, Interview, Offer, ClinicianCredential</td><td>Loads the <code>FacilityUser</code> row by <code>UserId</code>; 403 if there is none. A clinician's token on a facility endpoint gets a 403, never an empty list.</td></tr>
+<tr><td><code>GetCallerJobWriter()</code> and its siblings (<code>GetCallerTemplateWriter</code>, <code>GetCallerInterviewWriter</code>, <code>GetCallerOfferWriter</code>)</td><td>Job, JobTemplate, Interview, Offer</td><td>Also refuses an inactive seat and any role outside Admin, Recruiter, HiringManager. This is where seat roles are enforced.</td></tr>
+<tr><td><code>GetCallerPartyId()</code></td><td>Message</td><td>Resolves either account type to its single <code>Party</code> row, the one place the two types are unified.</td></tr>
+</tbody></table></div>
+
+<h2 id="cqrs">CQRS by source generation</h2>
+<p>Every controller-facing interface method carries <code>[QueryMethod]</code> (a read) or <code>[CommandMethod]</code> (anything that writes). <code>Nullref.Analyzers.CommandQueryGenerator</code>, a Roslyn source generator, turns each into a request record, its MediatR handler and its registration, in <code>Features.&lt;Folder&gt;.Queries</code> or <code>.Commands</code>. Nothing is written to disk; do not look for the files. The payoff is that a controller cannot drift from its service: the request type <em>is</em> the method signature, regenerated on every build.</p>
+
+<div class="code-label">Features/SavedSearch/Services/SavedSearchService.cs</div>
+<pre><code><span class="k">public interface</span> <span class="t">ISavedSearchService</span>
+{
+    <span class="hl">[QueryMethod]</span>
+    Task&lt;ListItemsModel&lt;SavedSearchModel&gt;&gt; Get();
+    <span class="hl">[CommandMethod]</span>
+    Task&lt;SavedSearchModel&gt; Create(WriteSavedSearchModel model);
+    <span class="hl">[CommandMethod]</span>
+    Task&lt;SavedSearchModel&gt; Update(Guid savedSearchId, WriteSavedSearchModel model);
+    <span class="hl">[CommandMethod]</span>
+    Task Delete(Guid savedSearchId);
+    <span class="hl">[QueryMethod]</span>
+    Task&lt;PaginatedResponseModel&lt;JobListModel&gt;&gt; GetResults(Guid savedSearchId);
+    Task&lt;<span class="k">int</span>&gt; DispatchAlerts(<span class="k">int</span> maxSearches = <span class="n">500</span>);   <span class="c">// no attribute: never reached from a controller</span>
+}</code></pre>
+<p>…and the controller side, which is all a controller action ever is:</p>
+<div class="code-label">WebsiteApi/Controllers/SavedSearchController.cs</div>
+<pre><code><span class="k">public async</span> Task&lt;ActionResult&lt;SavedSearchModel&gt;&gt; Update(
+    [FromRoute][Required] Guid savedSearchId,
+    [FromBody][Required] WriteSavedSearchModel model)
+    =&gt; Ok(<span class="k">await</span> _mediator.Send(<span class="k">new</span> <span class="hl">UpdateSavedSearchCommand</span>(savedSearchId, model)));</code></pre>
+
+<h3 id="cqrs-naming">Naming, aliases and the null-result rule</h3>
+<dl class="defs">
+  <dt>Name</dt>
+  <dd><code>{Method}{Noun}Query</code> or <code>{Method}{Noun}Command</code>, where Noun is the interface name minus <code>I</code> and <code>Service</code>. <code>ISavedSearchService.Get</code> becomes <code>GetSavedSearchQuery</code>; <code>IMessageService.Send</code> becomes <code>SendMessageCommand</code>; <code>IJobApplicationService.GetApplication</code> becomes <code>GetApplicationJobApplicationQuery</code>. Because the noun is added for you, method names do not repeat it: <code>IFacilityService.Get</code>, not <code>GetFacility</code>.</dd>
+  <dt>Overloads need an alias</dt>
+  <dd>Two methods with one name would generate one type twice. <code>IJobService</code> has <code>Get(JobListQueryModel)</code> and <code>Get(Guid)</code>, so the second is <code>[QueryMethod("Find")]</code> and generates <code>FindJobQuery</code>; <code>GetMine(Guid)</code> is <code>[QueryMethod("FindMine")]</code>. These are the only two aliases in the codebase.</dd>
+  <dt>Arguments</dt>
+  <dd>The generated constructor calls <code>.Validate()</code> on any <code>IValidatableObject</code> argument and throws <code>ArgumentNullException</code> for a null reference argument, so a malformed request fails before the handler runs.</dd>
+  <dt>Results</dt>
+  <dd>The handler treats a null result as an error. Only <code>Guid</code> and <code>Unit</code> (a <code>Task</code> with no value) are exempt, so a method returning <code>int</code> or <code>bool</code> <b>does not compile</b>. That is why <code>IMessageService.GetUnreadCount</code> returns <code>UnreadCountModel { Count }</code>. Do not unwrap it: the wire shape <code>{"count": n}</code> is what the website reads.</dd>
+</dl>
+
+<h3 id="not-cqrs">What is deliberately not CQRS</h3>
+<p><code>ISavedSearchService.DispatchAlerts</code> (a background sweep with no caller to authorize), <code>ITokenService</code>, <code>ILocationLookupService</code>, <code>INotificationService</code>, <code>IPasswordResetDelivery</code> and the five resolvers. They are called by other services, never by a controller, so a generated request for them would be an endpoint-shaped hole waiting for someone to route to it.</p>
+
+<h2 id="registration">Registration by attribute</h2>
+<p>Services register themselves with <code>[ScopedLifetime]</code>, discovered by <code>InstallServicesAllAssemblies</code> (Startup includes this assembly through the <code>StaticDataService</code> marker). There is no installer list to edit — convenient right up until someone forgets the attribute, which is not a compile error but a runtime failure on the first request that touches the service. Two guards turn it into a red build: <code>WebsiteApi.Tests/ServiceInstallerTests.cs</code> resolves every service in the layer, and <code>WebsiteApi.ValidatorTests</code> fails any service class without the attribute.</p>
+<div class="danger"><span class="danger-title">The UserContextModel double-registration trap</span><code>UserContextModel</code> deliberately has <b>no</b> <code>[ScopedLifetime]</code>. <code>Startup</code> registers it scoped and forwards <code>IUserContextService</code> to the same instance. When the attribute was present, the scan registered it a second time: the middleware wrote the caller into one instance and the services read the other, so every authenticated request looked anonymous. <code>ServiceConventionTests.UserContextModel_IsNotAttributeRegistered</code> and <code>ServiceInstallerTests.TheUserContextIsOneInstancePerScope_UnderBothShapes</code> now fail if it comes back.</div>
+
+<h2 id="resolvers">Resolvers</h2>
+<p>A resolver is a per-request memo that turns a key — an id, a URL slug, a credential code — into a taxonomy row. Every SEO landing page has to turn URL segments into lookup rows before it can run a query, and the taxonomy is a few hundred rows that never change within a request; reading each table once and answering from memory is the difference between one round trip and four. All five derive from <code>ResolverBase&lt;Guid, Entity?&gt;</code> and return <code>null</code> for an unknown key rather than throwing, so the page answers 404.</p>
+<div class="table-wrap"><table class="tight">
+<thead><tr><th>Resolver</th><th>String keys accepted</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td><code>SpecialtyResolver</code></td><td>the stored slug, or the public <code>-jobs</code> suffixed form</td><td>The URL carries the suffix; the column does not.</td></tr>
+<tr><td><code>DisciplineResolver</code></td><td>the slug, then the credential code (<code>ResolveByCode</code>)</td><td>A job-detail URL's second segment is the code (<code>/allergy-jobs/dnp/…</code>).</td></tr>
+<tr><td><code>StateResolver</code></td><td>the slug or the two-letter abbreviation</td><td>Landing pages pass slugs; the search filter passes abbreviations.</td></tr>
+<tr><td><code>RegionResolver</code></td><td>the slug</td><td>—</td></tr>
+<tr><td><code>JobTypeResolver</code></td><td>the slug</td><td>—</td></tr>
+</tbody></table></div>
+<p>Matching is ordinal and case-insensitive, done in memory over the cached rows. See <a href="seo-search.html">SEO &amp; Search</a> for how the routes use them.</p>
+
+<h2 id="models">Models</h2>
+<ul>
+  <li><b>One-way.</b> Request models have public setters and implement <code>IValidatableObject</code>; response models have <code>internal set</code> and are built only by the mappers in the slice's <code>Utilities/Extensions.cs</code>. <b>An entity never leaves this layer.</b> Every model implements <code>IModel</code> (response models via <code>AbstractValidatableModel</code>).</li>
+  <li><b>NodaTime only.</b> No model that crosses the API carries <code>System.DateTime</code>. <code>LocalDateTime</code> is a timestamp (meaning UTC, serialized without an offset); <code>LocalDate</code> is a date with no time, such as an availability date or a license expiry. Mappers convert on the way out with <code>.ToLocalDateTime()</code> / <code>.ToLocalDate()</code>. A resolved <code>DateTime</code> a model needs internally stays <code>internal</code> (<code>AnalyticsQueryModel.ResolvedFrom</code>/<code>ResolvedTo</code>).</li>
+  <li><b>Attributes are complete</b>, because the validator tests check each one: <code>[MaxLength]</code> on every string, taken from the entity's <code>MaxLengthValues</code> (or <code>PasswordPolicy.MaximumLength</code>), never a literal; <code>[EnumDataType]</code> on every enum; <code>[LocalDateRange]</code>/<code>[LocalDateTimeRange]</code> on every NodaTime property; <code>[Required]</code> on every non-nullable value type of an input model; <code>[AutoTrim]</code> only on an <code>IValidatableObject</code>.</li>
+  <li><b><code>model.Validate()</code> is the first line</b> of any method taking a request model. It trims <code>[AutoTrim]</code> strings, runs every attribute and nested model, rejects <code>Guid.Empty</code> and default dates, and throws <code>RequestValidationException</code> (422).</li>
+</ul>
+<div class="warn"><span class="warn-title">Never <code>.ToDateTimeUnspecified()</code> onto an entity</span>It produces a <code>DateTime</code> of kind <code>Unspecified</code>, which Npgsql rejects (or mishandles) against a <code>timestamp with time zone</code> column — far from where the bug was introduced. Convert explicitly: <code>.InUtc().ToDateTimeUtc()</code>, via <code>.AtMidnight()</code> first for a <code>LocalDate</code>.</div>
+
+<h2 id="queries">Queries: the functional EF helpers and text search</h2>
+<p>Use the shared helpers rather than hand-rolling the same shapes: <code>.ThrowIfNotFoundAsync()</code>, <code>.ThrowIfExistsAsync()</code>, <code>.Mapper()</code>, <code>.ToListModel()</code>, <code>.ToPagedModel()</code>, <code>.ApplySort()</code>, <code>.WhereAnyMatch()</code>, <code>.WhereNotNull()</code>, <code>.WhereNotNullOrEmpty()</code>. Lazy loading is off, so every navigation a mapper touches needs an <code>Include</code>; the shared sets live as extensions (<code>WithCardIncludes()</code>, <code>WithDetailIncludes()</code>, <code>WithThreadIncludes()</code>…) so a new call site cannot forget one.</p>
+<p>Text search is <code>WhereContainsCi(term, x =&gt; x.ColA, x =&gt; x.ColB…)</code> in <code>DbExtensions.cs</code>. Every string column carries the non-deterministic <code>ci_collation</code>, and PostgreSQL refuses <code>LIKE</code>/<code>ILIKE</code> against a non-deterministic collation with SQLSTATE <code>0A000</code>. The helper builds one expression tree that re-collates each column to <code>"C"</code> for the comparison and ORs an <code>ILIKE '%term%'</code> across them. Never <code>.ToLower().Contains(…)</code> (it defeats the index) and never a raw <code>Contains</code> (it throws on PostgreSQL). <code>ApplySearch()</code>, which some notes mention alongside it, is not called anywhere in this repository.</p>
+<div class="maint"><span class="maint-title">Maintainer note</span><code>WhereContainsCi</code> and the <code>calc_distance</code> radius search have never run against PostgreSQL: the service tests use the in-memory provider, and the collation test is the suite's one skip. Treat both as unverified until an integration run against a real server.</div>
+<!-- MAINT: WhereContainsCi does not escape % or _ in the user's term, so they act as wildcards. Harmless for search, but worth knowing if it is ever used for an equality-like check. -->
+
+<h2 id="exceptions">Exceptions, not status codes</h2>
+<p>A service never returns a status code and never returns <code>null</code> to mean "no". It throws, and the API's <code>ExceptionHandlerMiddleware</code> maps:</p>
+<div class="table-wrap"><table class="tight">
+<thead><tr><th>Exception</th><th>Status</th><th>Thrown when</th></tr></thead>
+<tbody>
+<tr><td><code>ForbiddenException</code></td><td>403</td><td>The caller is authenticated but may not do this: wrong account type, another facility's row, a Viewer writing, a withdrawn application, a thread they are not in.</td></tr>
+<tr><td><code>EntityNotFoundException</code></td><td>404</td><td>The row does not exist (usually via <code>ThrowIfNotFoundAsync</code>).</td></tr>
+<tr><td><code>RequestValidationException</code></td><td>422</td><td><code>model.Validate()</code> or a rule check; carries field errors.</td></tr>
+<tr><td><code>EntityExistsException</code>, <code>EntityInUseException</code></td><td>409</td><td>A duplicate (already applied, email taken) or a row still referenced.</td></tr>
+<tr><td><code>UnauthorizedException</code></td><td>401</td><td>Login and password-reset failures.</td></tr>
+<tr><td><code>InvalidTokenException</code></td><td>423</td><td>Mapped, but <b>nothing in this repository throws it</b>.</td></tr>
+</tbody></table></div>
+<p>A 400 never comes from this layer: it is ASP.NET's own attribute validation, before the service runs. See <a href="api.html">REST API</a> for both error shapes.</p>
+
+<h2 id="market-data">Market data feature</h2>
+<p>Phase 4: <code>GetStateBuyers</code> (V5, V6: counts and shares, no names, nothing published from fewer than five reports), <code>GetFacilityMarket</code> (V10: the calling facility; county from city via the ZIP table, else the modal county of its jobs; hospitals in its <code>BedCount</code> band, widened to the state under five) and, in <code>MarketIntelService</code>, <code>GetBuyerTargets</code> (site admin only; hospital list merged with the NpiData employers by normalised name + city + state, no fuzzy matching). Pure arithmetic in <code>BuyerStatistics</code>. The rural/urban split is geographic; the buyer-targets rows carry <code>MedicareRuralClass</code> only where it differs.</p>
+<p><code>Features/MarketData</code> holds <code>MarketDataService</code> (<code>GetSources</code>, <code>GetProfessions</code>, <code>GetStateMetric</code>, <code>GetPostingsIndex</code>, <code>GetShortagePay</code>) and <code>MarketProfessionMap</code>, which ties each of the 16 offered professions to HRSA's profession name, a BLS SOC code and the board's discipline and specialty codes. Every response carries the sources its figures came from. A missing value stays null and is never zero; hospital contract labor is contract labor over salaries and needs at least five reports; an unknown metric or profession is a 422 through <code>RequestValidationException</code>.</p>
+<p>Phase 2 (<code>MarketDataService.Counties.cs</code>): <code>GetCountyShortage</code> returns every county of a state with its designation for one discipline (an undesignated county has <code>IsDesignated</code> false and no score, never a zero), and <code>GetLocationInsight</code> explains one posting's county: the three shortage kinds, rent against income, state price parity and the state's 2038 outlook for the posting's profession (<code>MarketProfessionMap.FindForPosting</code>). <code>JobService.AttachShortageAreas</code> sets the primary care badge fields on list and detail models, the <code>ShortageArea</code> search filter keeps jobs whose county has a primary care designation, and create, update and duplicate set <code>CountyFips</code> from the ZIP through <code>ZipPlaceIndex</code>. The county comes from the embedded ZIP table because the GeoLocation client's ZIP model carries coordinates and no county.</p>
+
+<p>Phase 3: <code>GetProjection</code> (<code>MarketDataService.Projection.cs</code>) returns HRSA supply and demand 2023 to 2038 for a profession key, nationally or for a state (422 for an unknown profession or state; a state HRSA does not cover answers <code>HasData = false</code> with no points). <code>RateBenchmarkService.GetPayContext</code> (the service is now <code>partial</code>) puts the BLS staff wage for the occupation (<code>OccupationMap</code> in Infrastructure) beside the advertised snapshot converted to an hourly figure (day ÷ 8, week ÷ 40, year ÷ 2,080), the BEA price parity of the state and the demo pay factor the seeder applied. A suppressed or top-coded BLS cell is a null with a note, never a zero. The shortage badge and filter now count only geographic designations: <code>JobService.AttachShortageAreas</code> reads <code>HasGeographic</code> rows and sets <code>PrimaryCareShortageCoverage</code> (Whole or Partial); the location and county models carry the geographic score, coverage and the separate population-group or facility score.</p>
+
+<h2 id="dashboards">A dashboard is one request</h2>
+<p><code>GetClinicianDashboard</code> and <code>GetFacilityDashboard</code> (on <code>JobApplicationService</code>) assemble counts, recent rows and recommendations server-side, rather than letting the page make six calls and visibly assemble itself over the first second. Both project the caller's rows once and count in memory instead of issuing five <code>COUNT</code>s over the same rows. The hiring analytics report follows the same rule: one response feeds every panel, so no two panels can disagree.</p>
+
+<h2 id="rules">Rules worth not rediscovering</h2>
+<p>Each of these is enforced in code today and each has a reason that is not obvious from the code alone.</p>
+<div class="table-wrap"><table class="tight">
+<thead><tr><th>Rule</th><th>Where</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>A null <code>FacilityNote</code> leaves the note alone; an empty string clears it</td><td><code>JobApplicationService.UpdateApplicationStatus</code>; same pattern on interview fields</td><td>The board sends a status change on every card drag; an empty string there would silently wipe what the recruiter typed.</td></tr>
+<tr><td>A withdrawn application is frozen (403)</td><td><code>UpdateApplicationStatus</code>, <code>InterviewService.Propose</code></td><td>Withdrawal is the clinician's statement about their own availability; a facility does not overrule it by dragging a card.</td></tr>
+<tr><td>Opening an application promotes New to Reviewed, once</td><td><code>GetApplication</code> (keyed on <code>ViewedTimestamp</code>)</td><td>Reading it is reviewing it. Re-opening one already at Offer must not rewind it.</td></tr>
+<tr><td>Archiving preserves the stage</td><td><code>UpdateApplicationArchived</code></td><td>"We archived them at Interviewing" is the part worth knowing next year.</td></tr>
+<tr><td>A facility rename does not rewrite its slug</td><td><code>FacilityService.UpdateOwn</code></td><td>The slug is a public URL that search engines and saved links point at.</td></tr>
+<tr><td>Applying opens the message thread</td><td><code>ClinicianService.ApplyJob</code></td><td>A facility that can see an applicant but cannot reply is the most common complaint about boards like this.</td></tr>
+<tr><td><code>GetMine</code> scopes from the token, never the query string</td><td><code>JobService.GetMine</code></td><td>A client-supplied facility filter may only narrow the caller's own results, never widen them.</td></tr>
+<tr><td>Saved-search results clear the badge; an equivalent search does not</td><td><code>SavedSearchService.GetResults</code></td><td>The count drops only because the clinician actually opened them.</td></tr>
+<tr><td>Login and reset failures are indistinguishable</td><td><code>Login</code>, <code>PasswordService</code></td><td>Each distinguishable failure is an oracle for who has an account (but see the registration caveat on <a href="security.html#risks">Identity &amp; Security</a>).</td></tr>
+<tr><td>A posting's coordinates are derived</td><td><code>JobService.Create</code>/<code>Update</code></td><td>A facility that could type a latitude could put a posting somewhere it is not; the pin and the address cannot disagree.</td></tr>
+<tr><td><code>Job.FilledDate</code> is stamped once</td><td><code>ApplyStatus</code>, <code>FillJobIfPositionsExhausted</code> (<code>??=</code>)</td><td>A posting reopened and refilled would otherwise report a two-day time-to-fill.</td></tr>
+<tr><td>A job status change is legal unless the assignment has ended</td><td><code>IsTransitionAllowed</code></td><td>Reopening and un-filling are a facility correcting itself; refusing them forces new postings and loses reference ids already in inboxes.</td></tr>
+<tr><td>Accepting an offer rescinds the application's other live offers and hires</td><td><code>OfferService.Accept</code></td><td>Rescinded, not expired: the acceptance ended them, not a date.</td></tr>
+<tr><td>Only the clinician selects a slot; only the facility proposes, reschedules, cancels or records outcomes</td><td><code>InterviewService</code></td><td>A facility that could confirm on the clinician's behalf is a facility that will.</td></tr>
+<tr><td>An interview's <code>FacilityNote</code> never reaches a clinician model</td><td><code>Interview/Utilities/Extensions.cs</code> only</td><td>One place to check, instead of one per call site.</td></tr>
+<tr><td>Only verified licenses and responded references count</td><td><code>ClinicianCredentialService</code>, profile completeness</td><td>A row the resume parser produced is a claim, not a credential.</td></tr>
+<tr><td><code>DispatchAlerts</code> advances <code>LastMatchTimestamp</code> only for searches it notified</td><td><code>SavedSearchService</code></td><td>It stamps <code>LastRunTimestamp</code> on everything it evaluated; advancing both would swallow a posting that appeared mid-sweep.</td></tr>
+</tbody></table></div>
+<!-- MAINT: JobService.ApplyStatus carries a comment "Re-posting resets the clock" but only sets PostedDate when it is default, and Create/Duplicate always set it, so a re-published posting keeps its original PostedDate. Code and comment disagree; recorded on the backlog. -->
+
+<h2 id="seams">The seams: written, and wired to nothing</h2>
+<p>Three pieces exist so the platform can be finished without pretending it already is. Each is real code with a real interface; what is missing is the transport or the host.</p>
+<div class="table-wrap"><table class="tight">
+<thead><tr><th>Seam</th><th>Default</th><th>What it actually does</th><th>What is missing</th></tr></thead>
+<tbody>
+<tr><td><code>INotificationService</code></td><td><code>LoggingNotificationService</code></td><td>Resolves the recipient and their live <code>DeviceToken</code> rows for real, then logs what it would have sent. Never throws: a notification is a side effect of something already committed.</td><td>Anything that turns a <code>NotificationMessage</code> into an FCM, APNs or Web Push request. No push credentials exist.</td></tr>
+<tr><td><code>IPasswordResetDelivery</code></td><td><code>LoggingPasswordResetDelivery</code></td><td>Logs the raw reset or invitation token at <b>Warning</b>, and says so in the message.</td><td>Email. A token in a log is a token anyone with log access can redeem.</td></tr>
+<tr><td><code>SavedSearchService.DispatchAlerts</code></td><td>—</td><td>The job-alert sweep, written and tested.</td><td>A caller. There is no scheduler, Hangfire or hosted service; it is deliberately not an endpoint, because a scheduled job calling a public endpoint is a job with a credential to leak.</td></tr>
+</tbody></table></div>
+<h3 id="replacing-a-seam">Replacing a seam</h3>
+<ol>
+  <li>Write the new class implementing the interface, deriving from <code>ServiceBase</code> if it needs the database.</li>
+  <li>Put <code>[ScopedLifetime]</code> on it <b>and remove it from the logging default in the same commit.</b> Two attributed implementations of one interface are not an error — the last one registered silently wins.</li>
+  <li>Keep the "never throws" contract for notifications: catch and log transport failures inside the implementation.</li>
+  <li>Add any credentials as configuration read at startup, never committed (see <a href="deployment.html">Deployment</a>).</li>
+</ol>
+<p>For <code>DispatchAlerts</code>, the work is a host, not a class: when a worker process exists, the sweep becomes a task there. Do not add a half-wired timer or an endpoint to "fix" it.</p>
+<!-- MAINT: NotificationCategoryConstants has nine values but only five are raised anywhere (FacilitySeatInvite, InterviewInvite, OfferExtended, OfferResponse, JobAlert). ApplicationReceived, ApplicationStatus, Message and LicenseExpiring are never sent. grep "Category = NotificationCategoryConstants" Features. OfferService.Rescind reuses OfferExtended for "An offer has been withdrawn". -->
